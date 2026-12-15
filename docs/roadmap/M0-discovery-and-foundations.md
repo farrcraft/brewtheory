@@ -22,7 +22,7 @@ An agent can pick up an accepted spec and implement it with no further setup.
 - [x] `CLAUDE.md` at the repo root pointing agents at the process and commands
 - [x] Legacy 2022 code moved out of the working tree (archived or removed) so the new scaffold starts clean
 - [x] Repo skeleton with CI (build, lint, test, doc lint, secret scanning) running green on an empty project
-  ([PLAN-0001](../plans/0001-repo-skeleton.md); `ci` and `build` green on PR #4)
+  ([PLAN-0001](../plans/0001-repo-skeleton.md), done; `ci` and `build` green on PR #4 and required on `main`; secret scanning and push protection on)
 
 ## Specs
 | Spec | Title | Status |
