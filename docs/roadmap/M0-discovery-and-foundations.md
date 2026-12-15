@@ -19,9 +19,10 @@ An agent can pick up an accepted spec and implement it with no further setup.
 - [ ] Inventory open questions answered or deliberately deferred
 - [ ] Foundational ADRs accepted: platform, core language/runtime, frameworks, storage, domain model/interchange, repo layout and tooling
 - [ ] M1 defined, with its specs drafted
-- [ ] `CLAUDE.md` at the repo root pointing agents at the process and commands
+- [x] `CLAUDE.md` at the repo root pointing agents at the process and commands
 - [x] Legacy 2022 code moved out of the working tree (archived or removed) so the new scaffold starts clean
-- [ ] Repo skeleton with CI (build, lint, test, doc lint, secret scanning) running green on an empty project
+- [x] Repo skeleton with CI (build, lint, test, doc lint, secret scanning) running green on an empty project
+  ([PLAN-0001](../plans/0001-repo-skeleton.md); `ci` and `build` green on PR #4)
 
 ## Specs
 | Spec | Title | Status |

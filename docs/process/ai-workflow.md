@@ -29,10 +29,12 @@ it needs:
 
 And ends by:
 
-1. Updating the artifact it worked on (status, checklist, changelog)
-2. Recording any **new decision** as a `proposed` ADR. Don't bury decisions in code or PR text.
-3. Recording **open questions** in the artifact, not just in chat
-4. Summarizing what was done, what was verified, and what is left
+1. Running `just check` (and `just e2e` if the UI changed) when it changed code or docs. Green means
+   `just check` passes.
+2. Updating the artifact it worked on (status, checklist, changelog)
+3. Recording any **new decision** as a `proposed` ADR. Don't bury decisions in code or PR text.
+4. Recording **open questions** in the artifact, not just in chat
+5. Summarizing what was done, what was verified, and what is left
 
 ## Prompts by stage (starting points)
 
@@ -65,11 +67,16 @@ And ends by:
 - If an implementation needs to deviate from an accepted spec or ADR, **stop and
   surface it** rather than quietly diverging.
 - Prefer deterministic checks (tests, linters, schema validation) over agent judgment
-  for verification wherever possible.
+  for verification wherever possible. `just check` runs them all; a task isn't done until it is green.
+- Agents don't `git push`. They commit locally on a task branch, and the owner pushes.
 
-## Future automation (candidates)
+## Automation
 
-- A doc linter in CI: front matter schema, valid statuses, resolvable links, index tables in sync
+In place (PLAN-0001):
+- The docs lint (`just docs-lint`, part of `just check` and CI): front matter schema, valid statuses, resolvable links,
+  index tables in sync
+- A PR template that requires plan, task, and AC references (`.github/pull_request_template.md`)
+
+Candidates:
 - Slash commands or skills for each prompt above (`/spec-draft`, `/plan`, `/implement-task`)
-- PR template that requires plan, task, and AC references
 - A dashboard generated from front matter (milestone → spec → plan → task status)

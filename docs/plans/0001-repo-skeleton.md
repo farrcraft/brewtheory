@@ -206,8 +206,7 @@ This is infrastructure, so it has no product spec. Its verification targets are 
 - **Verification:**
   - All three workflows are green on the PR. `security.yml` is triggered manually once.
   - The Renovate config validates (`renovate-config-validator`).
-- [ ] done (branch `plan-0001/t8-ci`; see the 2026-12-15 T8 changelog entry. Awaiting green runs on the PR and a manual
-      `security` dispatch)
+- [x] done (PR #4 merged; `ci` and `build` green on all three OSes; manual `security` run 49629168068 green)
 
 ### T9: `CLAUDE.md` and process docs alignment
 - **Criteria:** PC-10
@@ -222,7 +221,7 @@ This is infrastructure, so it has no product spec. Its verification targets are 
 - **Verification:**
   - The docs lint passes.
   - A fresh agent session, given only `CLAUDE.md`, can state how to run checks and where the process lives (manual check by the owner).
-- [ ] done
+- [x] done (branch `plan-0001/t9-claude-md`; see the 2026-12-15 T9 changelog entry. The fresh-session check is the owner's)
 
 ### T10: Repository protection settings
 - **Criteria:** PC-9
@@ -370,6 +369,18 @@ This is infrastructure, so it has no product spec. Its verification targets are 
     weekly schedule. Validated with `renovate-config-validator --strict` (renovate 45.28.5) as repo config.
   - **Verification so far:** `just check` green on Windows; actionlint 1.7.12 clean; Prettier clean. The CI runs themselves
     happen when the owner pushes the branch.
+
+- 2026-12-15: T9 implemented:
+  - **`CLAUDE.md`:** the Commands section lists the real recipes and says `just check` defines green. A short layout map
+    replaces "Repository state"; the `legacy-2022` warning moved into the legacy hard rule.
+  - **Hard rules checked against the configuration.** "Exact versions" was wrong for Rust: ADR-0005 makes JS versions exact
+    and leaves Rust to `Cargo.lock`, so the rule now says that. Core purity names the lints and xtasks that enforce it.
+    The owner-pushes rule (2026-12-14 entry) became a hard rule. The formula-citation rule has no mechanical check yet;
+    it stays a review item until calculation code exists (PLAN-0002).
+  - **Process docs:** the lifecycle DoD now requires `just check` green locally and the `ci` and `build` checks on the PR.
+    The ai-workflow session protocol runs `just check` before closing; its automation list moves the docs lint and the
+    PR template from "candidates" to "in place".
+  - **M0:** the `CLAUDE.md` and "repo skeleton with CI green" exit criteria are ticked. CI was green on PR #4.
 
 ## Retro (on completion)
 _TBD_
