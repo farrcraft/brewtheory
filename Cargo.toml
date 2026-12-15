@@ -1,0 +1,30 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "xtask"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/farrcraft/brewtheory"
+publish = false
+
+[workspace.dependencies]
+# Workspace crates. Allowed directions are enforced by `cargo xtask check-arch`.
+bt-units = { path = "crates/bt-units" }
+bt-calc = { path = "crates/bt-calc" }
+
+# Tooling (xtask only)
+cargo_metadata = "0.23.1"
+
+# Baseline lints for every crate. CI runs clippy with `-D warnings`, so `warn` fails the build.
+# Core crates (`bt-*`) don't inherit this table: they repeat it in their own manifests and add the
+# stricter ADR-0003 lints, because Cargo can't extend an inherited lint table.
+[workspace.lints.rust]
+unsafe_code = "deny"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"

@@ -1,9 +1,9 @@
 ---
 id: PLAN-0001
 title: Repository skeleton — clean slate, workspaces, tooling, CI
-status: approved
+status: in-progress
 created: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-15
 spec: null               # infrastructure plan; implements ADR-0005 (no product spec)
 milestone: M0
 adrs: [ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0005]
@@ -85,7 +85,7 @@ This is infrastructure, so it has no product spec. Its verification targets are 
 - **Work:** Commit the inventory, process, templates, ADR-0001 to ADR-0005, vision, roadmap, this plan, the `docs/legacy/`
   move, and the `.gitignore` entry for `reference/`, to `master`. Push.
 - **Verification:** `git status` is clean, apart from untracked `reference/` (ignored). Owner pushes manually; `git status -sb` shows `master` level with `origin/master`.
-- [ ] done
+- [x] done (`ded85b0`)
 
 ### T2: Rename the default branch to `main`
 - **Criteria:** PC-1
@@ -96,14 +96,14 @@ This is infrastructure, so it has no product spec. Its verification targets are 
 - **Verification:**
   - `gh repo view --json defaultBranchRef` shows `main`.
   - `git ls-remote --heads origin` lists no `master`.
-- [ ] done
+- [x] done (verified: GitHub default branch `main`, no remote `master`)
 
 ### T3: Tag the legacy code
 - **Criteria:** PC-2
 - **Depends on:** T2 · **Parallel:** no · **Actor:** agent, with approval to push the tag
 - **Work:** `git tag -a legacy-2022 -m "Final state of the 2022 Go/Electron codebase (GPL-3.0)"` on the current `main` head. The owner pushes the tag.
 - **Verification:** `git ls-remote --tags origin legacy-2022` resolves to the expected commit.
-- [ ] done
+- [x] tag created locally on `ded85b0`; awaiting owner push
 
 ### T4: Clean slate and MIT license
 - **Criteria:** PC-3
@@ -118,7 +118,7 @@ This is infrastructure, so it has no product spec. Its verification targets are 
   - `git ls-files` shows only `docs/`, `LICENSE`, `README.md`, and dotfiles.
   - `LICENSE` is MIT.
   - `git show legacy-2022 --stat` still has the legacy code.
-- [ ] done
+- [x] done (local commit; awaiting owner push)
 
 ### T5: Rust workspace and core crates
 - **Criteria:** PC-4 (partial), PC-5 (partial), PC-7a/b/c/f
@@ -143,7 +143,7 @@ This is infrastructure, so it has no product spec. Its verification targets are 
   - `cargo test --workspace`, `cargo clippy --workspace -- -D warnings`, and `cargo deny check` all pass.
   - PC-7a, PC-7b, PC-7c, and PC-7f are each shown failing on a deliberate violation, which is then reverted. Record the
     output in the PR description.
-- [ ] done
+- [x] done (branch `plan-0001/t5-rust-workspace`; see the 2026-12-15 changelog entry)
 
 ### T6: Tauri + React app scaffold with generated bindings and mock commands
 - **Criteria:** PC-4, PC-6, PC-7d
@@ -274,7 +274,22 @@ This is infrastructure, so it has no product spec. Its verification targets are 
 - 2026-12-14: drafted
 - 2026-12-14: approved by owner
 - 2026-12-14: the owner performs all `git push` operations (branches and tags) manually; agents commit or tag locally and hand off the push
+- 2026-12-14: T1–T4 executed; T4 also updated `CLAUDE.md` "Repository state" (no longer describes legacy code in the root)
 - 2026-12-14: `CLAUDE.md` created ahead of the plan at the owner's request; T9 now finishes it rather than creating it
+- 2026-12-15: T5 implemented. How it differs from the task text:
+  - **Core-purity bans live in `deny.core.toml`, not `deny.toml`.** cargo-deny can't scope a ban to some workspace members,
+    and the app crate (T6) legitimately pulls in Tauri and Tokio. `cargo xtask deny-core` runs `cargo deny check bans` with
+    that config once per `bt-*` crate, using the crate as the only graph root and excluding dev-dependencies. This is the
+    fallback the Risks section anticipated; it is still cargo-deny `[bans]`, as ADR-0005 Decision 5 requires.
+  - **The crate-direction check is a Rust `xtask`** (`cargo xtask check-arch`, using `cargo_metadata`). Besides the layer
+    direction (dev-dependencies included), it enforces ADR-0003's per-layer allowlist of direct external dependencies
+    (normal and build) for `bt-*` crates, rejects any dependency on a non-core workspace crate, and asserts
+    `license = "MIT"` in every workspace manifest (PC-3).
+  - **Added:** `crates/clippy.toml` exempts tests from the no-panic lints (ADR-0003) and uses `disallowed_types` and
+    `disallowed_methods` to ban std file, network, process, clock, thread, and environment access in core crates. The core
+    lints also deny `float_cmp`, `unreachable`, `unimplemented`, and printing to stdout or stderr.
+  - The core crates repeat the workspace lint baseline in their own `[lints]` tables, because Cargo can't extend an inherited table.
+  - cargo-deny 0.22.3 is a local prerequisite (`cargo install --locked cargo-deny`) until `just setup` (T7) checks for it.
 
 ## Retro (on completion)
 _TBD_

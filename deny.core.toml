@@ -1,0 +1,56 @@
+# Core-purity bans for the bt-* crates (ADR-0003 Decision 5, ADR-0005 Decision 5).
+#
+# cargo-deny can't scope a ban to some workspace members, so `cargo xtask deny-core` runs
+# `cargo deny check bans` with this config once per core crate, with that crate as the only root.
+# The app crate legitimately pulls in Tauri and Tokio, so these bans can't go in deny.toml.
+# `cargo xtask check-arch` complements this with a positive allowlist of direct dependencies.
+
+[graph]
+all-features = true
+# Tests may use crates that touch the OS or randomness (e.g. proptest pulls in rand).
+exclude-dev = true
+
+[bans]
+multiple-versions = "allow"
+wildcards = "allow"
+deny = [
+    # Tauri and the webview stack
+    { crate = "tauri", reason = "core crates are platform-free (ADR-0003)" },
+    { crate = "tauri-runtime", reason = "core crates are platform-free (ADR-0003)" },
+    { crate = "tauri-runtime-wry", reason = "core crates are platform-free (ADR-0003)" },
+    { crate = "tauri-utils", reason = "core crates are platform-free (ADR-0003)" },
+    { crate = "tauri-specta", reason = "bindings belong to the app crate's DTOs (ADR-0003)" },
+    { crate = "wry", reason = "core crates are platform-free (ADR-0003)" },
+    { crate = "tao", reason = "core crates are platform-free (ADR-0003)" },
+    # Async runtimes
+    { crate = "tokio", reason = "core crates are synchronous (ADR-0003)" },
+    { crate = "async-std", reason = "core crates are synchronous (ADR-0003)" },
+    { crate = "smol", reason = "core crates are synchronous (ADR-0003)" },
+    { crate = "async-executor", reason = "core crates are synchronous (ADR-0003)" },
+    { crate = "mio", reason = "core crates do no I/O (ADR-0003)" },
+    # Network I/O
+    { crate = "reqwest", reason = "core crates do no network I/O (ADR-0003)" },
+    { crate = "hyper", reason = "core crates do no network I/O (ADR-0003)" },
+    { crate = "ureq", reason = "core crates do no network I/O (ADR-0003)" },
+    { crate = "curl", reason = "core crates do no network I/O (ADR-0003)" },
+    { crate = "isahc", reason = "core crates do no network I/O (ADR-0003)" },
+    { crate = "socket2", reason = "core crates do no network I/O (ADR-0003)" },
+    # File system and storage
+    { crate = "walkdir", reason = "core crates do no file I/O (ADR-0003)" },
+    { crate = "tempfile", reason = "core crates do no file I/O (ADR-0003)" },
+    { crate = "notify", reason = "core crates do no file I/O (ADR-0003)" },
+    { crate = "dirs", reason = "core crates do no file I/O (ADR-0003)" },
+    { crate = "rusqlite", reason = "storage is an app-layer adapter (ADR-0003)" },
+    { crate = "sqlx", reason = "storage is an app-layer adapter (ADR-0003)" },
+    # Randomness
+    { crate = "rand", reason = "core crates are deterministic (ADR-0003)" },
+    { crate = "rand_core", reason = "core crates are deterministic (ADR-0003)" },
+    { crate = "getrandom", reason = "core crates are deterministic (ADR-0003)" },
+    { crate = "uuid", reason = "ID generation is an app-layer concern (ADR-0003)" },
+    # Clocks
+    { crate = "iana-time-zone", reason = "core crates read no clock (ADR-0003)" },
+]
+
+[licenses]
+# Licenses are checked by deny.toml; this config only runs the bans check.
+allow = ["MIT"]

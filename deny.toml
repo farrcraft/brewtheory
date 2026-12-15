@@ -1,0 +1,50 @@
+# cargo-deny policy for the whole workspace (ADR-0005 Decision 6). Run: `cargo deny check`.
+# Core-purity bans for the bt-* crates live in deny.core.toml (`cargo xtask deny-core`).
+
+[graph]
+all-features = true
+
+[advisories]
+# RustSec. Vulnerabilities, unsound crates, and yanked versions fail; unmaintained crates fail
+# only when they are direct dependencies of a workspace crate.
+yanked = "deny"
+unmaintained = "workspace"
+ignore = [
+    # { id = "RUSTSEC-0000-0000", reason = "why it doesn't apply, and when to revisit" },
+]
+
+[licenses]
+# A permissive allowlist so the shipped apps can be distributed under MIT terms. Anything not
+# listed (including every GPL, LGPL, and AGPL version) is denied. An exception needs an
+# [[licenses.exceptions]] entry with a reason.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "0BSD",
+    "BSL-1.0",
+    "Unicode-3.0",
+    "CC0-1.0",
+    # Allowed with care: file-level copyleft. Fine for unmodified dependencies; modified MPL files stay MPL.
+    "MPL-2.0",
+]
+confidence-threshold = 0.93
+# The allowlist is policy, not an inventory: allowing a license nobody uses yet is fine.
+unused-allowed-license = "allow"
+exceptions = []
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# Workspace path dependencies are unversioned by design; they never leave this repo.
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
