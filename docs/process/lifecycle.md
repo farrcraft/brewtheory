@@ -78,8 +78,10 @@ will be verified.
 
 ## Definition of Done (before a PR merges)
 
-- [ ] Tests for the targeted ACs exist and pass in CI
-- [ ] Lint, type-check, and format are clean
+- [ ] Tests for the targeted ACs exist
+- [ ] `just check` is green locally (format, lint, type-check, tests, bindings, dependencies, docs lint), plus `just e2e`
+      if the UI changed
+- [ ] The required CI checks (`ci` and `build`) pass on the PR
 - [ ] The plan task is checked off; the spec and ADRs are updated if behavior or decisions changed
 - [ ] The PR description links the plan task and ACs (`PLAN-0004/T3`, `SPEC-0002/AC-1`)
 - [ ] A human has reviewed the PR

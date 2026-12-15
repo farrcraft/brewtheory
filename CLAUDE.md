@@ -26,21 +26,42 @@ Each session plays **one role on one artifact** (draft a spec, draft an ADR, wri
 - **Decisions go in ADRs.** A new architectural decision becomes a `proposed` ADR. It is never buried in code or PR text.
   If an implementation must deviate from an accepted spec or ADR, stop and surface the conflict.
 - **Legacy technology carries no weight.** `docs/legacy/` and `reference/` inform features and domain understanding only.
-  Never edit them.
+  Never edit them. The 2022 Go/Electron code lives only under the `legacy-2022` tag (GPL-3.0). Don't restore or build on it.
 - **Core purity:** `bt-*` crates have no I/O, Tauri, async runtime, clock, or randomness dependencies, and no panics
-  (`unwrap`, `expect`, `panic!`, or indexing).
+  (`unwrap`, `expect`, `panic!`, or indexing; tests are exempt). The crate manifests' lints, `crates/clippy.toml`,
+  `cargo xtask check-arch` (layer direction and per-layer dependency allowlist), and `cargo xtask deny-core` enforce this.
+  Don't loosen them to make code compile.
 - **All units and calculations live in Rust.** The UI never converts units or applies domain rules.
 - **Formulas cite their sources** and state their validity ranges. Calculations have golden tests and property tests.
-- **TS bindings are generated** from Rust. Never hand-edit them.
+- **TS bindings are generated** from Rust (`just bindings`, into `apps/brewtheory/src/bindings/`). Never hand-edit them.
 - **Docs change with the code.** Update the spec, plan checklist, and indexes in the same PR.
-- **Dependencies:** licenses must be MIT-compatible and permissive (no GPL, LGPL, or AGPL); exact versions; lockfiles committed.
+- **Dependencies:** licenses must be MIT-compatible and permissive (no GPL, LGPL, or AGPL). JS versions are exact
+  (`save-exact`); Rust resolves exactly through `Cargo.lock`. Lockfiles are committed. `just deps` checks licenses
+  (`deny.toml`, `tools/repo-tools/js-licenses.json`) and advisories.
+- **Agents never `git push`.** Commit locally on a task branch and hand the push command to the owner.
 
 ## Commands
-> **Not yet available.** The `just` recipes are created by [PLAN-0001](docs/plans/0001-repo-skeleton.md). Once they
-> exist, `just check` defines green for every PR. Planned recipes: `setup`, `dev` (UI in the browser with mock
-> commands), `dev-app`, `fmt`, `lint`, `test`, `e2e`, `bindings`, `deps`, `check`, `build-desktop`.
+Every task runs through [`just`](https://just.systems); run `just` to list the recipes. Tool prerequisites are in the
+[README](README.md#development). **`just check` defines green for every PR**, and CI runs the same recipe.
 
-## Repository state
-The repo currently holds only docs. The Rust and JS workspaces are being built by
-[PLAN-0001](docs/plans/0001-repo-skeleton.md). The 2022 Go/Electron code was removed and is preserved under the `legacy-2022`
-tag (GPL-3.0). Don't restore or build on it.
+| Recipe | What it does |
+|---|---|
+| `just setup` | Check tool versions, then install the Rust toolchain, JS dependencies, and the Playwright browser |
+| `just dev` | UI in the browser against **mock** commands (no native build) |
+| `just dev-app` | Full Tauri desktop app |
+| `just fmt` / `just fmt-check` | rustfmt + Prettier (Markdown isn't formatted; `docs-lint` covers docs) |
+| `just lint` | clippy `-D warnings`, `cargo xtask check-arch`, `tsc`, ESLint |
+| `just test` | `cargo test` (incl. proptest), Vitest, the repo tools' tests |
+| `just e2e` | Playwright against the browser build with mocks (not part of `check`; CI runs it) |
+| `just bindings` / `just bindings-check` | Regenerate the TS bindings / fail if the committed ones are stale |
+| `just deps` | cargo-deny, core-purity bans, `pnpm audit`, JS license check |
+| `just docs-lint` | Front matter, statuses, indexes, and links in `docs/` |
+| `just check` | `fmt-check` + `lint` + `test` + `bindings-check` + `deps` + `docs-lint` |
+| `just build-desktop` | Unsigned desktop build. Mobile recipes are stubs until PLAN-0002 |
+
+Before opening a PR, run `just check`, plus `just e2e` if the UI changed. Fill in
+[the PR template](.github/pull_request_template.md). The required CI checks are `ci` and `build`.
+
+## Repository layout
+`crates/bt-*` (pure Rust core) · `apps/brewtheory/` (React UI; `src-tauri/` is the app crate) · `xtask/` (Rust checks) ·
+`tools/repo-tools/` (docs lint, JS licenses, setup doctor) · `docs/` (specs, ADRs, plans, process).
