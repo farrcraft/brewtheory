@@ -1,0 +1,36 @@
+[package]
+name = "bt-calc"
+description = "Pure brewing calculations, models, and warnings (ADR-0003)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+bt-units = { workspace = true }
+
+# Core crate lints: the workspace baseline plus ADR-0003's no-panic rules.
+# Tests are exempt through crates/clippy.toml. Keep this table identical across bt-* crates.
+[lints.rust]
+unsafe_code = "forbid"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+unreachable = "deny"
+unimplemented = "deny"
+# ADR-0003 Decision 2: no exact equality on computed floats.
+float_cmp = "deny"
+float_cmp_const = "deny"
+# ADR-0003 Decision 5: no I/O, clocks, or environment access (see crates/clippy.toml).
+disallowed_methods = "deny"
+disallowed_types = "deny"
+print_stdout = "deny"
+print_stderr = "deny"

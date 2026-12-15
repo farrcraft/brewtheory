@@ -1,0 +1,6 @@
+# Pinned per ADR-0005 Decision 3; bumped deliberately (Renovate).
+# Mobile targets (Android/iOS) are added by PLAN-0002.
+[toolchain]
+channel = "1.99.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

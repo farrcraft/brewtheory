@@ -1,0 +1,34 @@
+# Clippy configuration for the core crates (`bt-*`). Clippy uses the nearest clippy.toml, so this
+# file applies only to crates under crates/.
+
+# ADR-0003 Decision 3: the no-panic lints don't apply to tests.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+
+# ADR-0003 Decision 5: core crates have no I/O, clock, randomness, or environment access.
+# Dependency-level purity is enforced by deny.core.toml and `cargo xtask check-arch`; these catch
+# the same things reached through std.
+disallowed-types = [
+    { path = "std::fs::File", reason = "core crates do no file I/O (ADR-0003)" },
+    { path = "std::fs::OpenOptions", reason = "core crates do no file I/O (ADR-0003)" },
+    { path = "std::net::TcpStream", reason = "core crates do no network I/O (ADR-0003)" },
+    { path = "std::net::TcpListener", reason = "core crates do no network I/O (ADR-0003)" },
+    { path = "std::net::UdpSocket", reason = "core crates do no network I/O (ADR-0003)" },
+    { path = "std::process::Command", reason = "core crates spawn no processes (ADR-0003)" },
+    { path = "std::time::SystemTime", reason = "core crates read no clock; pass times in (ADR-0003)" },
+    { path = "std::time::Instant", reason = "core crates read no clock; pass times in (ADR-0003)" },
+    { path = "std::thread::Thread", reason = "core crates are synchronous and pure (ADR-0003)" },
+]
+disallowed-methods = [
+    { path = "std::fs::read", reason = "core crates do no file I/O (ADR-0003)" },
+    { path = "std::fs::read_to_string", reason = "core crates do no file I/O (ADR-0003)" },
+    { path = "std::fs::write", reason = "core crates do no file I/O (ADR-0003)" },
+    { path = "std::env::var", reason = "core crates read no environment (ADR-0003)" },
+    { path = "std::env::var_os", reason = "core crates read no environment (ADR-0003)" },
+    { path = "std::env::vars", reason = "core crates read no environment (ADR-0003)" },
+    { path = "std::io::stdin", reason = "core crates do no I/O (ADR-0003)" },
+    { path = "std::thread::spawn", reason = "core crates are synchronous and pure (ADR-0003)" },
+    { path = "std::thread::sleep", reason = "core crates are synchronous and pure (ADR-0003)" },
+]

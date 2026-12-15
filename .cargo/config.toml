@@ -1,0 +1,3 @@
+[alias]
+# Repository checks written in Rust (ADR-0005 Decision 4). Run `cargo xtask help`.
+xtask = "run --quiet --package xtask --"
