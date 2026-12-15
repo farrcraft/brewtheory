@@ -1,0 +1,34 @@
+## What and why
+
+<!-- One or two sentences. Imperative title, e.g. "Add mash efficiency calculation". -->
+
+## Traceability
+
+- **Plan task:** <!-- e.g. PLAN-0004/T3 -->
+- **Criteria advanced:** <!-- e.g. SPEC-0002/AC-1, AC-2 (or PLAN-0001/PC-n for infrastructure plans) -->
+- **ADRs touched or followed:** <!-- e.g. ADR-0003; "none" if none -->
+
+## Verification
+
+<!-- How each targeted criterion was verified: test names, commands, or manual steps with their results. -->
+
+- [ ] `just check` is green locally
+- [ ] `just e2e` is green locally (if the UI changed)
+
+| Criterion | Verified by |
+| --------- | ----------- |
+|           |             |
+
+## Deviations and decisions
+
+<!-- Anything that differs from the plan task, recorded in the plan's Changelog. New architectural decisions are
+     `proposed` ADRs, not PR text. Write "none" if none. -->
+
+## Docs updated (Definition of Done)
+
+- [ ] The plan task is checked off and the plan Changelog records any deviations
+- [ ] Specs and ADRs are updated if behavior or decisions changed (agents never set `accepted` or `approved`)
+- [ ] Indexes (`docs/**/README.md`) match any status changes
+- [ ] New dependencies have allowed licenses, exact versions, and committed lockfiles (a new core-crate dependency is
+      named here)
+- [ ] Generated files (TS bindings) were regenerated, not hand-edited

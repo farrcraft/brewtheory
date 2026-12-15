@@ -1,0 +1,43 @@
+# Weekly advisory re-scan of the locked dependencies (ADR-0005 Decisions 6 and 7). New advisories against
+# unchanged lockfiles surface here even when no PR runs `just deps`.
+name: security
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays, 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # renovate: datasource=crate depName=cargo-deny
+  CARGO_DENY_VERSION: 0.22.3
+
+jobs:
+  advisories:
+    name: advisories
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
+        with:
+          tool: cargo-deny@${{ env.CARGO_DENY_VERSION }}
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+
+      - name: Rust advisories (RustSec)
+        run: cargo deny --locked check advisories
+      - name: JS advisories
+        if: success() || failure()
+        run: pnpm audit

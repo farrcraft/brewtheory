@@ -206,7 +206,8 @@ This is infrastructure, so it has no product spec. Its verification targets are 
 - **Verification:**
   - All three workflows are green on the PR. `security.yml` is triggered manually once.
   - The Renovate config validates (`renovate-config-validator`).
-- [ ] done
+- [ ] done (branch `plan-0001/t8-ci`; see the 2026-12-15 T8 changelog entry. Awaiting green runs on the PR and a manual
+      `security` dispatch)
 
 ### T9: `CLAUDE.md` and process docs alignment
 - **Criteria:** PC-10
@@ -347,6 +348,28 @@ This is infrastructure, so it has no product spec. Its verification targets are 
     `CARGO_DENY_VERSION` (0.22.3) in `tools/repo-tools/src/doctor.ts`; T8's CI should install that version.
   - **The `justfile` runs recipes in Windows PowerShell 5.1** (`powershell.exe`), and each recipe line is a single command, so the
     same recipes run under sh on Linux and macOS (T8 verifies that).
+
+- 2026-12-15: T8 implemented. How it differs from the task text, and what T10 inherits:
+  - **Required checks are aggregator jobs.** Each workflow ends in one job whose name is the required check: `ci` (needs
+    `just check`, `just e2e`, and `gitleaks`) and `build`. T10 requires exactly those two job names.
+  - **`build` runs on every PR, and the path filter decides inside the workflow.** A required check from a workflow skipped
+    by `on.pull_request.paths` stays pending forever and blocks the merge. So a `changes` job diffs the PR's merge commit
+    against its base, and the desktop matrix runs only when app inputs changed (`apps/`, `crates/`, manifests, lockfiles,
+    toolchain pins, `justfile`, the workflow itself). Skipped native builds count as a pass. Pushes to `main` always build.
+  - **The `ci` job runs `just check`, then the ADR-0005 drift diff** (`just bindings` + `git diff --exit-code`), in the
+    `check` job. CI installs `just` and `cargo-deny` as prebuilt binaries (`taiki-e/install-action`), pinned to just 1.59.0 and
+    cargo-deny 0.22.3, and runs the setup doctor, so version drift between CI and `doctor.ts` fails the build.
+  - **Linux needs Tauri's WebKitGTK dev packages for `just check` too,** because clippy and tests compile the app crate.
+  - **gitleaks-action is not MIT** (a custom license since v2). It is free for repositories owned by a personal account
+    (`farrcraft` is one), and it is CI tooling, not a dependency of the shipped app. If the repo moves to an organization,
+    it needs a `GITLEAKS_LICENSE` secret, or a switch to the MIT `gitleaks` binary. PR comments are turned off, so the job needs only read permissions.
+  - **Renovate keeps the tool pins in step:** a `# renovate:` comment marks `JUST_VERSION` and `CARGO_DENY_VERSION` in the
+    workflows and `CARGO_DENY_VERSION` in `doctor.ts`. A regex manager tracks `rust-toolchain.toml`. Node (`.node-version`)
+    and pnpm (`packageManager`) use Renovate's built-in managers. All five go in one `toolchains` group. Renovate also
+    waits 3 days before proposing a new release (in step with pnpm's age gate); security updates skip that wait and the
+    weekly schedule. Validated with `renovate-config-validator --strict` (renovate 45.28.5) as repo config.
+  - **Verification so far:** `just check` green on Windows; actionlint 1.7.12 clean; Prettier clean. The CI runs themselves
+    happen when the owner pushes the branch.
 
 ## Retro (on completion)
 _TBD_
