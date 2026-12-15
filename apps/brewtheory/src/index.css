@@ -1,0 +1,23 @@
+/* Placeholder styling until the UI component and styling ADR (ADR-0004 follow-up). System fonts only: the
+   app must not fetch anything from the network (ADR-0002). */
+:root {
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  padding: 2rem 1rem;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.mock-banner {
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed currentColor;
+  border-radius: 0.25rem;
+}
