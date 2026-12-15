@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+
+# Exact versions for every added dependency (ADR-0005 Decision 6). Mirrors .npmrc for pnpm versions that
+# read settings only from this file.
+saveExact: true
+
+# pnpm's default minimum release age stays on: a just-published version is not installed until it has
+# had time to be vetted. Don't add minimumReleaseAgeExclude entries without a reason in the PR.

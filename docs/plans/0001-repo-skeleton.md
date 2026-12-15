@@ -166,7 +166,7 @@ This is infrastructure, so it has no product spec. Its verification targets are 
   - `pnpm -r test` passes, and the Playwright test passes.
   - Running the app in Tauri dev shows the info from Rust.
   - After editing the command signature without regenerating, the drift check fails (PC-7d). Revert.
-- [ ] done
+- [x] done (branch `plan-0001/t6-tauri-app`; see the 2026-12-15 T6 changelog entry)
 
 ### T7: Task runner, lint and format configs, docs lint
 - **Criteria:** PC-5, PC-7e
@@ -290,6 +290,34 @@ This is infrastructure, so it has no product spec. Its verification targets are 
     lints also deny `float_cmp`, `unreachable`, `unimplemented`, and printing to stdout or stderr.
   - The core crates repeat the workspace lint baseline in their own `[lints]` tables, because Cargo can't extend an inherited table.
   - cargo-deny 0.22.3 is a local prerequisite (`cargo install --locked cargo-deny`) until `just setup` (T7) checks for it.
+- 2026-12-15: T6 implemented. How it differs from the task text, and what T7 inherits:
+  - **pnpm through Corepack without admin rights:** `corepack enable` can't write to `C:\Program Files\nodejs`, so the shim
+    goes in a user directory on `PATH`: `corepack enable pnpm --install-directory "$APPDATA/npm"`. `just setup` (T7) should
+    document this. pnpm is pinned to 12.29.0 in `packageManager`; Node to 24.19.0 in `.node-version`.
+  - **`saveExact` is set in both `.npmrc` and `pnpm-workspace.yaml`**, because recent pnpm versions read their own settings
+    from the workspace file.
+  - **pnpm's minimum release age stays on.** vite 8.4.4 was published the same day and pnpm wanted to exclude it from the
+    age gate; it is pinned to 8.4.2 instead.
+  - **TypeScript is pinned to 6.0.3, not 7.x:** typescript-eslint (needed for T7's type-checked rules) supports `<6.1.0`.
+  - **Drift check:** besides the planned `just bindings` + `git diff --exit-code` (T7/T8), the app crate has a
+    `bindings_are_current` test that exports into a temp file and compares it with the committed bindings, so plain
+    `cargo test --workspace` catches drift (PC-7d shown failing on an added `AppInfo` field, then reverted). Bindings are
+    regenerated with `cargo run -p brewtheory --example export_bindings`; `just bindings` (T7) should call that.
+  - **Bindings are type-checked** (no `@ts-nocheck`); they carry `/* eslint-disable */`. T7's Prettier config must ignore
+    `apps/brewtheory/src/bindings/`.
+  - **Least privilege:** `build.rs` declares the app's commands to Tauri's ACL, and the only capability grants just
+    `allow-app-info` (no `core:default`, no opener plugin). The production CSP is `default-src 'self'` plus Tauri IPC.
+  - **The mock client is chosen** in Vite's `mock` mode (`pnpm dev:mock`) or when the page isn't inside Tauri. The UI shows a
+    "Mock commands" banner whenever the mock is active, so mock data is never mistaken for real data.
+  - **E2E offline scope:** the browser build can't cold-start offline without a service worker, so the Playwright test
+    asserts that no request leaves the app origin and that the loaded app keeps working after going offline. Offline cold
+    start is a property of the native app (local assets). Only Chromium runs for now; WebKit comes with PLAN-0002.
+  - **PC-6 round trip** verified by launching `pnpm tauri dev` with WebView2's remote-debugging port and reading the live DOM
+    through Playwright over CDP: it shows `BrewTheory` / `Version 0.0.0` from Rust, with no mock banner.
+  - **Release profile** moved to the root `Cargo.toml` (Cargo ignores profiles in member manifests).
+  - **For T7's JS license check:** two packages fall outside ADR-0005's listed licenses. `lru-cache` is BlueOak-1.0.0
+    (permissive, OSI-approved) and `lightningcss` is MPL-2.0 ("allowed with care"); both are build-time only, via Vite.
+    T7 should decide on an explicit allowlist entry or exception with a reason.
 
 ## Retro (on completion)
 _TBD_

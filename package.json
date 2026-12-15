@@ -1,0 +1,17 @@
+{
+  "name": "brewtheory-workspace",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24.19.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter brewtheory dev",
+    "dev:app": "pnpm --filter brewtheory tauri dev",
+    "build": "pnpm --filter brewtheory build",
+    "test": "pnpm -r test",
+    "e2e": "pnpm --filter brewtheory e2e",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

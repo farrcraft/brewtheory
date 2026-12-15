@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "xtask"]
+members = ["crates/*", "apps/brewtheory/src-tauri", "xtask"]
 
 [workspace.package]
 version = "0.0.0"
@@ -13,6 +13,15 @@ publish = false
 # Workspace crates. Allowed directions are enforced by `cargo xtask check-arch`.
 bt-units = { path = "crates/bt-units" }
 bt-calc = { path = "crates/bt-calc" }
+
+# App crate only (apps/brewtheory/src-tauri). Core crates may never use these (`cargo xtask deny-core`).
+tauri = { version = "2.13.1", features = [] }
+tauri-build = { version = "2.8.1", features = [] }
+serde = { version = "1.0.230", features = ["derive"] }
+# Release candidates: pinned exactly, because their APIs change between RCs (PLAN-0001 Risks).
+specta = { version = "=2.0.0-rc.29", features = ["derive"] }
+specta-typescript = "=0.0.16"
+tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
 
 # Tooling (xtask only)
 cargo_metadata = "0.23.1"
@@ -28,3 +37,12 @@ rust_2018_idioms = { level = "warn", priority = -1 }
 all = { level = "warn", priority = -1 }
 dbg_macro = "warn"
 todo = "warn"
+
+# Release builds of the app (Tauri's size guidance: https://tauri.app/concept/size/#cargo-configuration).
+# Profiles only take effect in the workspace root manifest.
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

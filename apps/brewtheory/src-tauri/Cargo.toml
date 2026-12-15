@@ -1,0 +1,29 @@
+[package]
+name = "brewtheory"
+description = "BrewTheory desktop and mobile app: Tauri commands, DTOs, and adapters (ADR-0003)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+# The app is the default binary; `examples/export_bindings.rs` regenerates the TS bindings.
+default-run = "brewtheory"
+
+[lib]
+# The `_lib` suffix keeps the lib name distinct from the bin name, which Cargo requires on Windows
+# (https://github.com/rust-lang/cargo/issues/8519). The crate types are what Tauri mobile needs.
+name = "brewtheory_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { workspace = true }
+
+[dependencies]
+tauri = { workspace = true }
+serde = { workspace = true }
+specta = { workspace = true }
+specta-typescript = { workspace = true }
+tauri-specta = { workspace = true }
+
+[lints]
+workspace = true
