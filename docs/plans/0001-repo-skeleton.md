@@ -206,7 +206,7 @@ This is infrastructure, so it has no product spec. Its verification targets are 
 - **Verification:**
   - All three workflows are green on the PR. `security.yml` is triggered manually once.
   - The Renovate config validates (`renovate-config-validator`).
-- [ ] done (PR #4 merged; `ci` and `build` green on all three OSes. Awaiting one manual `security` dispatch)
+- [x] done (PR #4 merged; `ci` and `build` green on all three OSes; manual `security` run 49629168068 green)
 
 ### T9: `CLAUDE.md` and process docs alignment
 - **Criteria:** PC-10
