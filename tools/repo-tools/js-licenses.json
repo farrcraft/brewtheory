@@ -1,0 +1,33 @@
+{
+  "$comment": "JS license policy (ADR-0005 Decision 6). Mirrors deny.toml [licenses]. Anything not allowed needs an exception with a reason.",
+  "allow": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "0BSD",
+    "BSL-1.0",
+    "Unicode-3.0",
+    "CC0-1.0",
+    "MPL-2.0"
+  ],
+  "exceptions": [
+    {
+      "package": "minimatch",
+      "license": "BlueOak-1.0.0",
+      "reason": "Permissive and OSI-approved (no copyleft). Dev-only: ESLint's glob matching; not shipped in the app."
+    },
+    {
+      "package": "@isaacs/nonrecursive-glob-match",
+      "license": "BlueOak-1.0.0",
+      "reason": "Permissive and OSI-approved (no copyleft). Dev-only: a minimatch dependency under ESLint; not shipped in the app."
+    },
+    {
+      "package": "caniuse-lite",
+      "license": "CC-BY-4.0",
+      "reason": "Browser-support data, not code; attribution-only. Dev-only: browserslist under the React hooks ESLint plugin; not shipped in the app."
+    }
+  ]
+}

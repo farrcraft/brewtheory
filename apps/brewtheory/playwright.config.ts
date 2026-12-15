@@ -2,7 +2,7 @@ import process from "node:process";
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 4173;
-const baseURL = `http://localhost:${port}`;
+const baseURL = `http://localhost:${String(port)}`;
 
 /**
  * E2E tests run against the production build in a plain browser, where the UI selects the mock command client

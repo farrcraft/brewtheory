@@ -1,0 +1,19 @@
+{
+  "name": "@brewtheory/repo-tools",
+  "private": true,
+  "version": "0.0.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Repository checks run by the justfile (ADR-0005 Decisions 4-6): docs lint, JS license check, setup doctor",
+  "scripts": {
+    "docs-lint": "node src/docs-lint.ts",
+    "js-licenses": "node src/js-licenses.ts",
+    "doctor": "node src/doctor.ts",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "6.0.3"
+  }
+}
