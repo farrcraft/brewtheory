@@ -11,7 +11,11 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-/** cargo-deny isn't pinned by any lockfile; this is the version the checks are written against. */
+/**
+ * cargo-deny isn't pinned by any lockfile; this is the version the checks are written against. CI pins the same
+ * version, and Renovate updates every copy together.
+ */
+// renovate: datasource=crate depName=cargo-deny
 export const CARGO_DENY_VERSION = "0.22.3";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
