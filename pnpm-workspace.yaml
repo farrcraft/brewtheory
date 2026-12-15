@@ -1,5 +1,6 @@
 packages:
   - apps/*
+  - tools/*
 
 # Exact versions for every added dependency (ADR-0005 Decision 6). Mirrors .npmrc for pnpm versions that
 # read settings only from this file.

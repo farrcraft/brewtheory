@@ -2,6 +2,7 @@
   "name": "brewtheory-workspace",
   "private": true,
   "license": "MIT",
+  "type": "module",
   "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=24.19.0"
@@ -13,5 +14,14 @@
     "test": "pnpm -r test",
     "e2e": "pnpm --filter brewtheory e2e",
     "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
   }
 }

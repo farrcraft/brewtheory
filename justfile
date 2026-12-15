@@ -1,0 +1,90 @@
+# BrewTheory task runner: the single entry point for humans, agents, and CI (ADR-0005 Decision 4).
+# `just check` defines green for every PR. Run `just` to list the recipes.
+#
+# Install just: `winget install Casey.Just` (Windows), `brew install just` (macOS), or `cargo install --locked just`.
+# Each recipe line runs on its own, so recipes stay portable between PowerShell (Windows) and sh (macOS, Linux).
+
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command"]
+
+app := "brewtheory"
+
+# List the recipes
+default:
+    @just --list --unsorted
+
+# Verify toolchains, then install the pinned Rust toolchain, JS dependencies, and the Playwright browser
+setup:
+    node tools/repo-tools/src/doctor.ts
+    rustup toolchain install
+    pnpm install --frozen-lockfile
+    pnpm --filter {{ app }} exec playwright install chromium
+
+# Run the UI in the browser against mock commands (fast loop, no native build)
+dev:
+    pnpm --filter {{ app }} dev:mock
+
+# Run the full Tauri desktop app
+dev-app:
+    pnpm --filter {{ app }} tauri dev
+
+# Format everything (rustfmt + Prettier)
+fmt:
+    cargo fmt --all
+    pnpm exec prettier --write .
+
+# Check formatting without changing any files
+fmt-check:
+    cargo fmt --all -- --check
+    pnpm exec prettier --check .
+
+# clippy (-D warnings), crate layering and manifest checks, tsc, ESLint
+lint:
+    cargo clippy --workspace --all-targets --locked -- -D warnings
+    cargo xtask check-arch
+    pnpm -r typecheck
+    pnpm exec eslint --max-warnings 0 .
+
+# cargo test (including proptest), Vitest, and the repo tools' tests
+test:
+    cargo test --workspace --locked
+    pnpm -r test
+
+# Playwright against the browser build with mock commands
+e2e:
+    pnpm --filter {{ app }} e2e
+
+# Regenerate the TS bindings from Rust
+bindings:
+    cargo run --quiet --locked -p {{ app }} --example export_bindings
+
+# Fail if the committed TS bindings differ from what Rust generates (CI also diffs after `just bindings`)
+bindings-check:
+    cargo test --locked -p {{ app }} --test bindings
+
+# cargo-deny (licenses, advisories, sources, bans), core-purity bans, JS audit, JS licenses
+deps:
+    cargo deny check
+    cargo xtask deny-core
+    pnpm audit
+    node tools/repo-tools/src/js-licenses.ts
+
+# Front matter, statuses, indexes, and links in docs/
+docs-lint:
+    node tools/repo-tools/src/docs-lint.ts
+
+# Everything a PR must pass
+check: fmt-check lint test bindings-check deps docs-lint
+
+# Build the desktop app (unsigned)
+build-desktop:
+    pnpm --filter {{ app }} tauri build
+
+# Build the Android app (not set up yet: PLAN-0002)
+build-android:
+    @echo "build-android: mobile projects are generated in PLAN-0002 (docs/plans/README.md)"
+    @exit 1
+
+# Build the iOS app (not set up yet: PLAN-0002)
+build-ios:
+    @echo "build-ios: mobile projects are generated in PLAN-0002 (docs/plans/README.md)"
+    @exit 1

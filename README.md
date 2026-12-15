@@ -26,6 +26,27 @@ Everything lives in [`docs/`](docs/README.md):
 
 Contributors using AI agents: start with [`CLAUDE.md`](CLAUDE.md).
 
+## Development
+
+Every task runs through [`just`](https://just.systems). Install these first:
+- `just`: `winget install Casey.Just` (Windows), `brew install just` (macOS), or `cargo install --locked just`
+- [rustup](https://rustup.rs); the pinned Rust toolchain comes from `rust-toolchain.toml`
+- Node, at the version in `.node-version`
+- pnpm through Corepack: `corepack enable pnpm` (on Windows without admin rights:
+  `corepack enable pnpm --install-directory "$env:APPDATA\npm"`)
+- `cargo install --locked cargo-deny@0.22.3`
+
+Then:
+
+```sh
+just setup   # verify the tools above, install dependencies and the Playwright browser
+just dev     # the UI in a browser against mock commands
+just dev-app # the desktop app
+just check   # everything a PR must pass
+```
+
+Run `just` to list every recipe.
+
 ## History
 
 Earlier BrewTheory attempts (2015–2022) live in git history. The final state of the 2022 Go/Electron codebase is

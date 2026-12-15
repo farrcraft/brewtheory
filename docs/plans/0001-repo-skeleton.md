@@ -186,7 +186,7 @@ This is infrastructure, so it has no product spec. Its verification targets are 
 - **Verification:**
   - `just check` passes on Windows.
   - A broken front-matter status fails the docs lint (PC-7e). Revert.
-- [ ] done
+- [x] done (branch `plan-0001/t7-task-runner`; see the 2026-12-15 T7 changelog entry)
 
 ### T8: CI workflows, Renovate, PR template
 - **Criteria:** PC-8, PC-10 (template)
@@ -318,6 +318,35 @@ This is infrastructure, so it has no product spec. Its verification targets are 
   - **For T7's JS license check:** two packages fall outside ADR-0005's listed licenses. `lru-cache` is BlueOak-1.0.0
     (permissive, OSI-approved) and `lightningcss` is MPL-2.0 ("allowed with care"); both are build-time only, via Vite.
     T7 should decide on an explicit allowlist entry or exception with a reason.
+
+- 2026-12-15: T7 implemented. How it differs from the task text, and what T8 and T9 inherit:
+  - **Repository checks are a pnpm workspace package, `tools/repo-tools`,** in TypeScript with no runtime dependencies.
+    Node 24 runs the files directly (type stripping), so `just` calls `node tools/repo-tools/src/<check>.ts`. It holds the
+    docs lint, the JS license check, and the setup doctor, with `node:test` tests that `pnpm -r test` runs.
+  - **The docs lint checks more than listed:** ids match file names, referenced artifact ids exist, `updated` is not
+    before `created`, a superseded spec or ADR names its replacement, unknown front-matter fields are rejected, each index
+    row shows the artifact's current status, and `#anchors` resolve to headings. `docs/legacy/` is skipped (read-only), and
+    templates are link-checked only. PC-7e shown: setting ADR-0004's status to `aproved` failed with two problems
+    (bad status, index row out of sync); reverted.
+  - **Prettier doesn't format Markdown.** It would rewrite every doc, including accepted ADRs, which are immutable; the
+    docs lint covers docs instead. The existing TS already matched Prettier at `printWidth: 120`; only `tauri.conf.json`
+    was reformatted.
+  - **JS licenses:** `pnpm licenses list` covers every installed package, dev tools included. The policy in
+    `tools/repo-tools/js-licenses.json` mirrors `deny.toml`. Three dev-only packages are exceptions with reasons:
+    `minimatch` and `@isaacs/nonrecursive-glob-match` (BlueOak-1.0.0, under ESLint) and `caniuse-lite` (CC-BY-4.0 data,
+    under the React hooks plugin). T6's `lru-cache` and `lightningcss` are no longer in the tree. Unused exceptions fail
+    the check. The JS audit is `pnpm audit`.
+  - **`just bindings-check` runs the `bindings_are_current` test** instead of `git diff`, so a regenerated but unstaged
+    bindings file doesn't fail locally. T8's CI should still run `just bindings` and `git diff --exit-code` as ADR-0005
+    Decision 5 states.
+  - **ESLint found two real issues, fixed:** `server.hmr` options are deprecated in Vite 8 (now `server.ws`), and a
+    number in a template literal in `playwright.config.ts`. The root `package.json` is now `"type": "module"` for
+    `eslint.config.js`.
+  - **clippy now runs with `--all-targets`** (tests, examples, xtask), and ESLint with `--max-warnings 0`.
+  - **Tool versions:** just 1.59.0 (installed with winget). cargo-deny has no lockfile, so the doctor pins it as
+    `CARGO_DENY_VERSION` (0.22.3) in `tools/repo-tools/src/doctor.ts`; T8's CI should install that version.
+  - **The `justfile` runs recipes in Windows PowerShell 5.1** (`powershell.exe`), and each recipe line is a single command, so the
+    same recipes run under sh on Linux and macOS (T8 verifies that).
 
 ## Retro (on completion)
 _TBD_
