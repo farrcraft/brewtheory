@@ -41,6 +41,6 @@ Each session plays **one role on one artifact** (draft a spec, draft an ADR, wri
 > commands), `dev-app`, `fmt`, `lint`, `test`, `e2e`, `bindings`, `deps`, `check`, `build-desktop`.
 
 ## Repository state
-Until PLAN-0001 task T4 runs, the repo root still contains the **2022 Go/Electron code** (`cmd/`, `desktop/`, `internal/`,
-`proto/`, `third_party/`, `vendor/`, `go.*`, `Makefile`). It is slated for removal, so ignore it and don't build on it.
-It will be preserved under the `legacy-2022` tag.
+The repo currently holds only docs. The Rust and JS workspaces are being built by
+[PLAN-0001](docs/plans/0001-repo-skeleton.md). The 2022 Go/Electron code was removed and is preserved under the `legacy-2022`
+tag (GPL-3.0). Don't restore or build on it.
