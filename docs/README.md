@@ -1,36 +1,17 @@
-# BrewTheory v0.0
+# BrewTheory Documentation
 
-## Vendor Dependencies
+BrewTheory is being rebuilt from the ground up. This directory is the source of truth for what we're
+building, why, and how. It's written for humans and AI agents alike.
 
-The rules for how 3rd-party vendor dependencies are handled are slightly different 
-depending on the language ecosystem.  The following sections lay out the per-language 
-rules.
+| Where | What |
+|---|---|
+| [process/](process/README.md) | **Start here.** How we work: artifact types, lifecycles, AI agent workflow |
+| [inventory/](inventory/README.md) | What came before: legacy code inventory, feature catalog, lessons, open questions |
+| [roadmap/](roadmap/README.md) | Milestones |
+| [specs/](specs/README.md) | Feature specifications (the WHAT) |
+| [adr/](adr/README.md) | Architecture decision records (the WHY) |
+| [plans/](plans/README.md) | Implementation plans (the HOW) |
+| [templates/](templates/) | Templates for specs, ADRs, plans, milestones |
+| [legacy/](legacy/) | Design docs from the 2022 desktop app (read-only history) |
 
-### Go
-
-These are the rules we follow for Go dependencies:
-
-- Included using the modern `go mod` tools.
-- Vendored using `go mod vendor` tool and the `-mod=vendor` flag.
-- Committed to the repository in the root `vendor/` directory.**
-
-** While the Go module tools do a decent job at assuring dependency integrity out of the box,
-by committing them directly into the repo, we get some extra benefits:
-
-- There is a direct opportunity to review what exactly has changed when updating dependencies.
-- Not having to download the dependencies in CI/CD pipelines removes a PoF and may improve pipeline performance.
-
-While this does result in increasing the size of the repository and creates some extra git history noise, 
-we feel that these are acceptable trade-offs for improving supply chain security and reducing some operational
-complexity.
-
-
-### Javascript
-
-These are the rules we follow for Javascript dependencies:
-
-- All packages specified in `package.json` must specify exact versions with no loose modifiers allowed (e.g. `^`, wildcards, etc).
-- `node_modules` is `.gitignore`d.**
-
-** Unfortunately, `node_modules` is well-established to be crazypants big in most projects to make it unreasonable to 
-try committing it.
+[vision.md](vision.md): product vision (draft). Planned: `glossary.md` (brewing and domain terms).
