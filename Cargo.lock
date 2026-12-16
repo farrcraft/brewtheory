@@ -213,7 +213,10 @@ dependencies = [
 name = "bt-calc"
 version = "0.0.0"
 dependencies = [
+ "approx",
  "bt-units",
+ "proptest",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -4168,6 +4171,8 @@ name = "xtask"
 version = "0.0.0"
 dependencies = [
  "cargo_metadata",
+ "proc-macro2",
+ "syn 3.0.10",
 ]
 
 [[package]]

@@ -130,7 +130,7 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
 ## Affected areas
 | Path | Change |
 |---|---|
-| `crates/bt-units/` | Quantity aliases, `Gravity`, unit codes, range checks, minimal formatter, tests; `uom` and `thiserror` dependencies; `approx` and `proptest` as dev-dependencies |
+| `crates/bt-units/` | Quantity aliases, `Gravity`, `Plato` (T2), unit codes, range checks, minimal formatter, tests; `uom` and `thiserror` dependencies; `approx` and `proptest` as dev-dependencies |
 | `crates/bt-calc/` | `Calculated<T>`, `CalcWarning`, error enum, `gravity_to_plato`, golden and property tests |
 | `Cargo.toml`, `Cargo.lock` | Workspace dependencies: `uom`, `thiserror`, `approx`, `proptest`, `syn` (xtask) |
 | `xtask/` | `check-citations` |
@@ -182,7 +182,7 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
     hard-rule line.
 - **Verification:** `just check` green. PC-5 shown: removing the `# Source` heading from `gravity_to_plato` fails the
   check with a message naming the item; reverted. Output recorded in the PR description.
-- [ ] done (PR: #…)
+- [x] done (PR: #19)
 
 ### T3: The command, bindings, mock, spike screen, and WebKit E2E
 - **Criteria:** PC-4, PC-6
@@ -459,6 +459,20 @@ and the newtypes measured 13.05 s (median of five, 12.1–13.6 s), with an incre
   - PC-1 and the plan's other `uom` wording describe the plan as approved. The [verdict](#uom-verdict-t1) records what
     replaced it. ADR-0003 is unchanged: its Decision 1 names this fallback. The owner may still want a short
     superseding ADR, so a reader of ADR-0003 doesn't take `uom` as current (T7 lists it as a follow-up).
+- 2026-12-16: T2 implemented. How it differs from the task text:
+  - **`gravity_to_plato` returns `Result<Calculated<Plato>, CalcError>`**, not `Calculated<Plato>` as the Approach
+    sketched, because ADR-0003 Decision 4 gives every public calculation that shape. The error fires only if the
+    result isn't finite, which a valid `Gravity` never produces (a property test covers the whole accepted range).
+    Out-of-limit gravities are rejected earlier, by `Gravity::from_sg`, and `CalcError` keeps their `units.*` code.
+  - **`bt-units` gained a `Plato` newtype** (finite-only; °P input limits come with SPEC-0001's inverse), so the result
+    is typed rather than a bare `f64`.
+  - **The validated range is checked on the input SG, 1.00000–1.12913** (Table 114 at 0 and 30 °Bx), not on the
+    output °P. Buhl's cubic gives −0.003 °P at SG 1.000, so an output check would warn on plain water.
+  - **The citation rule set** (fixed here, as the Approach asked): public functions returning `Calculated` in any core
+    crate; every `f64`/`f32` `const` or `static` in core crates, at any level; and every public free function in
+    `bt-units` except a listed exemption set (`version`, `format::precision`, `format::format`, each with a reason;
+    a stale entry is an error). Methods aren't checked: per-unit methods multiply by cited factor constants. The rules
+    are in `xtask/src/citations.rs` and summarized in `CLAUDE.md`.
 
 ## Retro (on completion)
 Written in T7.
