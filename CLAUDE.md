@@ -38,7 +38,8 @@ Each session plays **one role on one artifact** (draft a spec, draft an ADR, wri
 - **Dependencies:** licenses must be MIT-compatible and permissive (no GPL, LGPL, or AGPL). JS versions are exact
   (`save-exact`); Rust resolves exactly through `Cargo.lock`. Lockfiles are committed. `just deps` checks licenses
   (`deny.toml`, `tools/repo-tools/js-licenses.json`) and advisories.
-- **Agents never `git push`.** Commit locally on a task branch and hand the push command to the owner.
+- **Agents push only task branches.** Commit on a task branch, then push it. Never push to `main` and never force-push;
+  the owner merges.
 
 ## Commands
 Every task runs through [`just`](https://just.systems); run `just` to list the recipes. Tool prerequisites are in the

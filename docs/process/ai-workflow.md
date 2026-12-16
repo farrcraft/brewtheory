@@ -68,7 +68,7 @@ And ends by:
   surface it** rather than quietly diverging.
 - Prefer deterministic checks (tests, linters, schema validation) over agent judgment
   for verification wherever possible. `just check` runs them all; a task isn't done until it is green.
-- Agents don't `git push`. They commit locally on a task branch, and the owner pushes.
+- Agents may push their own task branches. They never push to `main` and never force-push. The owner merges.
 
 ## Automation
 
