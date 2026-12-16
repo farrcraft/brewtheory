@@ -21,6 +21,7 @@ An agent can pick up an accepted spec and implement it with no further setup.
   The storage engine and domain model/interchange ADRs are **deliberately deferred to before M2**, because M1 needs neither
   (owner, 2026-12-15). Their key answers are already recorded in the [inventory](../inventory/README.md#answers).
 - [ ] M1 defined, with its specs drafted
+  ([M1](M1-calculators.md) drafted 2026-12-15 for owner review; SPEC-0001 to SPEC-0006 reserved, not yet drafted)
 - [x] `CLAUDE.md` at the repo root pointing agents at the process and commands
 - [x] Legacy 2022 code moved out of the working tree (archived or removed) so the new scaffold starts clean
 - [x] Repo skeleton with CI (build, lint, test, doc lint, secret scanning) running green on an empty project
@@ -29,7 +30,7 @@ An agent can pick up an accepted spec and implement it with no further setup.
 ## Specs
 | Spec | Title | Status |
 |---|---|---|
-| (n/a) | M0 produces the vision and ADRs; specs for M1 are drafted at the end | |
+| (n/a) | M0 produces the vision and ADRs; specs for M1 are drafted at the end (see [M1 § Specs](M1-calculators.md#specs)) | |
 
 ## Key ADRs needed
 See [adr/README.md § Anticipated decisions](../adr/README.md#anticipated-decisions-not-yet-written), items 1–9.
