@@ -1,0 +1,30 @@
+# Backlog
+
+Good ideas that were deliberately deferred, so they aren't lost. Each item links to the spec or milestone section
+that deferred it. Process: [lifecycle.md § Backlog](../process/lifecycle.md#backlog).
+
+- **Adding:** when a spec or milestone puts something under **Later**, add a row here in the same PR, under a heading
+  for that source.
+- **Using:** milestone planning draws from here. When an item is taken into a milestone or spec, delete its row
+  (the new artifact records it from then on). When an item is ruled out, move it to that artifact's **Not doing**
+  with the reason, and delete its row.
+- **Not here:** things BrewTheory won't do. Those live in the **Not doing** section of the artifact that decided it,
+  and the vision's [non-goals](../vision.md#non-goals-for-now).
+
+Feature-level direction (recipe designer, batches, inventory, water chemistry, sync, community) is set by the vision's
+[scope by horizon](../vision.md#scope-by-horizon) and drawn from the inventory's
+[feature catalog](../inventory/README.md#consolidated-feature-catalog). This file holds the finer-grained items.
+
+## From M1
+
+Source: [M1 § Later](M1-calculators.md#later).
+
+| Idea | Notes |
+|---|---|
+| Recipes, equipment profiles, and batches | Calculators could prefill inputs (boil-off rate, batch volume) from a saved profile |
+| Reference catalogs (yeast strains, sugars, styles) | Sourcing needs the reference-data ADR ([inventory Q7](../inventory/README.md#answers)) |
+| Recipe-level calculations: IBU, recipe color, mash and strike temperature, efficiency, water chemistry | Belong with the recipe designer |
+| Saving calculator inputs and results; history | |
+| Export and import; sync between the user's devices | Sync is in the vision's "Later" horizon |
+| Localization beyond English | Errors already cross the boundary as codes ([ADR-0003](../adr/0003-rust-core-conventions.md) Decision 3) |
+| App-store listings | Unless the release ADR puts them in M1 |

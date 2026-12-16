@@ -56,6 +56,32 @@ export function githubSlug(heading: string): string {
     .replace(/ /g, "-");
 }
 
+export interface Section {
+  title: string;
+  /** 1-based line number of the heading. */
+  line: number;
+  /** Whether any non-blank line follows the heading before the next `##` heading or the end of the file. */
+  hasContent: boolean;
+}
+
+/** The document's level-2 (`##`) sections, in order. Headings inside fenced code blocks don't count. */
+export function h2Sections(text: string): Section[] {
+  const sections: Section[] = [];
+  for (const { content, line } of proseLines(text)) {
+    const heading = /^##\s+(.*?)\s*#*\s*$/.exec(content);
+    if (heading) {
+      sections.push({ title: heading[1] ?? "", line, hasContent: false });
+    }
+  }
+  const lines = text.split(/\r?\n/);
+  for (const [i, section] of sections.entries()) {
+    // `section.line` is 1-based, so slicing from it starts on the line after the heading.
+    const next = sections[i + 1]?.line ?? lines.length + 1;
+    section.hasContent = lines.slice(section.line, next - 1).some((l) => l.trim() !== "");
+  }
+  return sections;
+}
+
 /** Lines outside fenced code blocks and outside the front matter. */
 function* proseLines(text: string): Generator<{ content: string; line: number }> {
   const lines = text.split(/\r?\n/);

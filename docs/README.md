@@ -7,7 +7,7 @@ building, why, and how. It's written for humans and AI agents alike.
 |---|---|
 | [process/](process/README.md) | **Start here.** How we work: artifact types, lifecycles, AI agent workflow |
 | [inventory/](inventory/README.md) | What came before: legacy code inventory, feature catalog, lessons, open questions |
-| [roadmap/](roadmap/README.md) | Milestones |
+| [roadmap/](roadmap/README.md) | Milestones, and the [backlog](roadmap/backlog.md) of deferred ideas |
 | [specs/](specs/README.md) | Feature specifications (the WHAT) |
 | [adr/](adr/README.md) | Architecture decision records (the WHY) |
 | [plans/](plans/README.md) | Implementation plans (the HOW) |

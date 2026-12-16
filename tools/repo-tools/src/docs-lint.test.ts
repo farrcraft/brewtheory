@@ -53,6 +53,29 @@ id: M0
 title: Foundations
 status: active
 ---
+
+# M0: Foundations
+
+## Goal
+Know what we're building.
+
+## Exit criteria
+- [ ] A vision
+
+## Specs
+n/a: M0 has no specs.
+
+## Key ADRs needed
+- ADR-0001
+
+## Later
+- Calculators (M1)
+
+## Not doing
+n/a: nothing ruled out yet.
+
+## Notes / risks
+- Scope creep
 `;
 
 let root: string;
@@ -181,6 +204,22 @@ describe("lintDocs", () => {
       "docs/process.md:3: broken link `missing.md`: docs/missing.md does not exist",
       "docs/process.md:3: broken link `#nope`: no heading #nope",
     ]);
+  });
+
+  test("requires every template section, each with content", () => {
+    write(
+      "docs/roadmap/M0-foundations.md",
+      MILESTONE.replace("## Not doing\nn/a: nothing ruled out yet.\n", "").replace("- Calculators (M1)\n", ""),
+    );
+    assert.deepEqual(messages(), [
+      'docs/roadmap/M0-foundations.md:1: missing required section `## Not doing` (write "n/a" and why if it doesn\'t apply)',
+      'docs/roadmap/M0-foundations.md:21: section `## Later` is empty (write "n/a" and why if it doesn\'t apply)',
+    ]);
+  });
+
+  test("allows the backlog beside the milestones", () => {
+    write("docs/roadmap/backlog.md", "# Backlog\n\n- An idea, from [M0](M0-foundations.md#later)\n");
+    assert.deepEqual(messages(), []);
   });
 
   test("skips read-only legacy docs", () => {

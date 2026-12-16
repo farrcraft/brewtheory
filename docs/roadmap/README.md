@@ -1,6 +1,7 @@
 # Roadmap
 
-Process: [lifecycle.md § Roadmap](../process/lifecycle.md#roadmap--milestones) · Template: [milestone.md](../templates/milestone.md)
+Process: [lifecycle.md § Roadmap](../process/lifecycle.md#roadmap--milestones) · Template: [milestone.md](../templates/milestone.md) ·
+Deferred ideas: [backlog](backlog.md)
 
 | Milestone | Goal | Status |
 |---|---|---|

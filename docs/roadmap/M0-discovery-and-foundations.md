@@ -35,8 +35,11 @@ An agent can pick up an accepted spec and implement it with no further setup.
 ## Key ADRs needed
 See [adr/README.md § Anticipated decisions](../adr/README.md#anticipated-decisions-not-yet-written), items 1–9.
 
-## Out of scope
-Any feature implementation.
+## Later
+- Any feature implementation: that starts in [M1](M1-calculators.md).
+
+## Not doing
+n/a: M0 is discovery; what the product won't do is in the vision's [non-goals](../vision.md#non-goals-for-now).
 
 ## Notes / risks
 - **Risk:** M0 turning into another infrastructure rabbit hole, which is the failure mode of all four previous attempts.

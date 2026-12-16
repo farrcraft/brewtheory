@@ -4,6 +4,7 @@
  *   ids that match the file name, references to artifacts that exist);
  * - every spec, ADR, plan, and milestone appears in its directory index with its current status;
  * - closed plans and milestones live in their directory's `completed/` subdirectory, and open ones don't;
+ * - specs and milestones have every section their template requires, each with content ("n/a" and a reason counts);
  * - relative links and their `#anchors` resolve.
  *
  * Usage: `node tools/repo-tools/src/docs-lint.ts [repo root]` (run by `just docs-lint`).
@@ -13,7 +14,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { type FrontMatterValue, parseFrontMatter } from "./frontmatter.ts";
-import { extractLinks, headingAnchors, isLocalLink } from "./markdown.ts";
+import { extractLinks, h2Sections, headingAnchors, isLocalLink } from "./markdown.ts";
 
 export interface Problem {
   /** Repo-relative path with `/` separators. */
@@ -47,6 +48,10 @@ interface ArtifactKind {
   supersededStatus?: string;
   /** Statuses that close the artifact: it must then live in `<dir>/completed/`, and only then. */
   completedStatuses?: string[];
+  /** The `##` sections its template requires (lifecycle.md: every section is filled in, or says "n/a" and why). */
+  sections?: string[];
+  /** Other files allowed in `dir` besides the artifacts and the index. */
+  otherFiles?: string[];
 }
 
 /** The subdirectory of an artifact directory that holds closed artifacts (lifecycle.md). */
@@ -141,6 +146,21 @@ export const KINDS: ArtifactKind[] = [
       adrs: required(refList(ADR_ID)),
       superseded_by: required(nullableRef(SPEC_ID)),
     },
+    sections: [
+      "Summary",
+      "Problem / motivation",
+      "Goals",
+      "Later",
+      "Not doing",
+      "Users & scenarios",
+      "Requirements",
+      "Domain rules & calculations",
+      "Acceptance criteria",
+      "UX notes",
+      "Data & interoperability",
+      "Open questions",
+      "Changelog",
+    ],
   },
   {
     name: "plan",
@@ -173,6 +193,8 @@ export const KINDS: ArtifactKind[] = [
       status: required(oneOf("planned", "active", "done")),
       target: optional(text),
     },
+    sections: ["Goal", "Exit criteria", "Specs", "Key ADRs needed", "Later", "Not doing", "Notes / risks"],
+    otherFiles: ["docs/roadmap/backlog.md"],
   },
   {
     name: "vision",
@@ -209,7 +231,9 @@ export function lintDocs(root: string): Problem[] {
   const context: CheckContext = { ids: new Set(artifacts.map((a) => a.id).filter((id) => id !== "")) };
 
   for (const artifact of artifacts) {
-    checkFrontMatter(artifact, read(artifact.file), context, problems);
+    const content = read(artifact.file);
+    checkFrontMatter(artifact, content, context, problems);
+    checkSections(artifact, content, problems);
   }
   checkIndexes(root, artifacts, read, problems);
 
@@ -238,7 +262,7 @@ function collectArtifacts(root: string, problems: Problem[]): Artifact[] {
         const match = kind.file.exec(name);
         if (!match) {
           // `docs/` itself holds more than the vision; artifact directories hold only artifacts and their index.
-          if (kind.dir !== "docs" && file !== kind.index) {
+          if (kind.dir !== "docs" && file !== kind.index && !(kind.otherFiles ?? []).includes(file)) {
             problems.push({ file, line: 1, message: `not a ${kind.name} file name (expected e.g. ${example(kind)})` });
           }
           continue;
@@ -336,6 +360,28 @@ function checkFrontMatter(artifact: Artifact, content: string, context: CheckCon
         file,
         line: lines.get("superseded_by") ?? 1,
         message: "a superseded artifact must name its replacement in `superseded_by`",
+      });
+    }
+  }
+}
+
+/** Every section the template requires is present and not empty, so nothing is skipped silently. */
+function checkSections(artifact: Artifact, content: string, problems: Problem[]): void {
+  const { kind, file } = artifact;
+  const sections = h2Sections(content);
+  for (const title of kind.sections ?? []) {
+    const section = sections.find((s) => s.title === title);
+    if (section === undefined) {
+      problems.push({
+        file,
+        line: 1,
+        message: `missing required section \`## ${title}\` (write "n/a" and why if it doesn't apply)`,
+      });
+    } else if (!section.hasContent) {
+      problems.push({
+        file,
+        line: section.line,
+        message: `section \`## ${title}\` is empty (write "n/a" and why if it doesn't apply)`,
       });
     }
   }
