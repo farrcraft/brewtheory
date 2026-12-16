@@ -14,6 +14,13 @@ publish = false
 bt-units = { path = "crates/bt-units" }
 bt-calc = { path = "crates/bt-calc" }
 
+# Core crates (bt-*). Allowlisted per layer in xtask/src/arch.rs.
+thiserror = "2.0.21"
+
+# Test-only (dev-dependencies)
+approx = "0.7.0"
+proptest = "1.12.0"
+
 # App crate only (apps/brewtheory/src-tauri). Core crates may never use these (`cargo xtask deny-core`).
 tauri = { version = "2.13.1", features = [] }
 tauri-build = { version = "2.8.1", features = [] }

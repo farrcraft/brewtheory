@@ -20,21 +20,22 @@ struct CoreCrate {
 
 /// The core layers of ADR-0003 Decision 5. A new `bt-*` crate must be added here before it builds
 /// in CI. Widening an allowlist is a reviewable change; note it in the PR description.
+/// `uom` was removed when the owner took ADR-0003's option-1B fallback (PLAN-0002 T1, 2026-12-16).
 const CORE_CRATES: &[CoreCrate] = &[
     CoreCrate {
         name: "bt-units",
         layer: 0,
-        allowed_external: &["uom", "thiserror", "serde"],
+        allowed_external: &["thiserror", "serde"],
     },
     CoreCrate {
         name: "bt-calc",
         layer: 1,
-        allowed_external: &["uom", "thiserror", "serde"],
+        allowed_external: &["thiserror", "serde"],
     },
     CoreCrate {
         name: "bt-domain",
         layer: 2,
-        allowed_external: &["uom", "thiserror", "serde"],
+        allowed_external: &["thiserror", "serde"],
     },
 ];
 

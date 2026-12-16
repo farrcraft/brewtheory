@@ -43,7 +43,8 @@ session, stop, record what's blocking in the Changelog, and ask the owner whethe
 gap is recorded, not worked around.
 
 ### Plan criteria
-- **PC-1 `uom` in the core.** `bt-units` defines `uom`-backed short aliases for every physical kind M1 uses (mass,
+- **PC-1 `uom` in the core.** *(The owner took the fallback after T1 (2026-12-16): the kinds below are hand-written
+  newtypes, and `uom` is gone. See the [verdict](#uom-verdict-t1).)* `bt-units` defines `uom`-backed short aliases for every physical kind M1 uses (mass,
   volume, absolute temperature, temperature interval, time, pressure, volume rate) and a hand-written `Gravity` newtype
   with validating constructors. `°F ↔ °C` (absolute and interval) goes through `uom`.
 - **PC-2 A verdict on `uom`.** Compile times with and without `uom`, and how readable compiler errors are on seeded
@@ -165,7 +166,7 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
     [Results](#results).
 - **Verification:** `just check` green. The Results table holds both baselines and the five error excerpts. If the
   recommendation is fallback, stop and ask the owner before T2.
-- [ ] done (PR: #…)
+- [x] done (PR: #18; recommends the fallback, so T2 waits for the owner)
 
 ### T2: `bt-calc` hello calculation and the citation check
 - **Criteria:** PC-3, PC-5
@@ -260,8 +261,8 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
     record the median, with the machine, OS, and tool versions.
   - Record Tauri mobile rough edges, the browser-mock loop's state, and how SPEC-0002 AC-34 can be automated (e.g.
     WebDriver through Appium for the WebView, or the platform UI test frameworks), with a recommendation.
-  - Write the retro. Add the follow-ups: the mobile performance-budget ADR (M1 key ADR), a `uom` swap task if the owner
-    chose fallback, and anything deferred (backlog). Close the plan (`done`, moved to `completed/`), and update M1's
+  - Write the retro. Add the follow-ups: the mobile performance-budget ADR (M1 key ADR), a short ADR superseding ADR-0003
+    Decision 1 if the owner wants the `uom` fallback recorded there, and anything deferred (backlog). Close the plan (`done`, moved to `completed/`), and update M1's
     notes and the plans index.
 - **Verification:** `just check` green. Every PC-9 row in Results has a value or a recorded reason why not.
 - [ ] done (PR: #…)
@@ -310,9 +311,9 @@ Filled in by T1 (`uom`) and T7 (everything else).
 
 | Measurement | Command | Value | Notes |
 |---|---|---|---|
-| `uom` clean build, `bt-calc` (with / without) | | | |
-| `uom` incremental check after a `bt-units` edit (with / without) | | | |
-| `uom` seeded-mistake error readability (n of 5 pass) | | | |
+| `uom` clean build, `bt-calc` (with / without) | [timing script](#how-t1-measured) | Windows: 18.10 s / 5.72 s (+12.4 s). CI ubuntu: 7.85 s / 2.01 s (+5.8 s) | Threshold: +30 s. **Pass** |
+| `uom` incremental check after a `bt-units` edit (with / without) | [timing script](#how-t1-measured) | Windows: 0.66 s / 0.58 s. CI ubuntu: 0.15 s / 0.14 s | Threshold: 5 s. **Pass** |
+| `uom` seeded-mistake error readability (n of 5 pass) | [seeded mistakes](#seeded-mistakes) | 1 of 5 strictly; 3 of 5 leniently | Threshold: at most one may fail. **Fail** |
 | JS initial chunk (raw / gzip) | | | |
 | Desktop installer size (per OS) | | | |
 | Android APK size | | | |
@@ -324,6 +325,99 @@ Filled in by T1 (`uom`) and T7 (everything else).
 | Desktop dev start (`just dev-app`) | | | |
 | Android build (clean / incremental) | | | |
 | iOS simulator build (CI) | | | |
+
+### `uom` verdict (T1)
+**Recommendation: take ADR-0003's option-1B fallback. Owner decision (2026-12-16): fallback taken.** T1 rewrote
+`quantity.rs` with newtypes in the same PR (#18) and removed `uom` from the workspace and from the core allowlist in
+`cargo xtask check-arch`. With the newtypes, all [five seeded mistakes](#seeded-mistakes) name both types.
+
+- **Compile time is fine.** `uom` costs 6–12 s once, on a clean build, and nothing measurable incrementally.
+- **Error readability fails the threshold.** Three of the five seeded mistakes, including the two most common ones
+  (adding unlike quantities, passing the wrong kind), report typenum dimension exponents
+  (`expected Z0, found PInt<UInt<UInt<UTerm, B1>, B1>>`) and never say "mass" or "volume". Rust prints the expanded
+  `Quantity<…>` type, not the alias, so the aliases don't help. This hurts agents most, which is the driver (ADR-0003
+  D4) the threshold guards.
+- **Correctness needs a workaround (not a threshold, but it weighs on the verdict).** `uom` 0.38 rounds its US
+  customary factors to seven significant digits: `volume::gallon` is 3.785412 L, and the pound, ounce, fluid ounce,
+  and psi are rounded too. That fails SPEC-0001 R-6, AC-1, and AC-2, which need exact factors within 10⁻⁹. It also has
+  no L/h or gal/h, which the boil-off rate needs. T1 works around both with exact units defined through `uom`'s
+  `unit!` macro (`quantity::exact`). That macro only works with a crate-level `#[macro_use] extern crate uom` and
+  absolute paths, and every caller must remember not to use `uom`'s own US units: one more rule to enforce.
+- **What a fallback changes.** Only `crates/bt-units/src/quantity.rs`: hand-written newtypes (`Mass`, `Volume`,
+  `Temperature`, `TemperatureDelta`, …) in SI base units, with the arithmetic M1 needs. The exact factors, unit codes,
+  `Gravity`, range checks, formatter, errors, and their tests carry over. Newtype mismatches read "expected `Mass`,
+  found `Volume`". The cost is hand-written arithmetic for each derived quantity, which ADR-0003 accepted for this
+  case. A variant is newtypes that wrap `uom` privately; it keeps `uom`'s derived arithmetic internally but still
+  needs every operator written out, so it saves little.
+- **If `uom` is kept instead,** T2 proceeds on this PR's code as is, and `quantity::exact` becomes a rule for the
+  SPEC-0001 plan (and a candidate for `cargo xtask check-arch` or `disallowed_types`).
+
+#### How T1 measured
+Wall-clock medians of three runs, from a script (not `cargo build --timings`, which reports per-crate times but not a
+comparable total). Each run builds `bt-calc` from an empty target directory with `cargo build -p bt-calc`. For the
+incremental number, it edits a doc comment in `bt-units/src/format.rs`, then times `cargo check -p bt-calc`. The
+baseline is this PR's code with `quantity.rs` swapped for plain `f64` aliases (the same functions, no `uom`), on the
+scratch branch `plan-0002/t1-baseline` (not merged; deleted after T1). CI ran a temporary workflow on the T1 branch
+(4 vCPU `ubuntu-latest`, run 49863205822), removed before merge. Windows: the dev box, Rust 1.99.1.
+
+#### Seeded mistakes
+A scratch crate using the `bt-units` aliases as `bt-calc` code would, one mistake per feature flag, `cargo check` on
+Windows. The first lines of each error (paths shortened):
+
+1. **Add a mass to a volume. Fail.**
+   ```text
+   error[E0308]: mismatched types
+     |     let total = grain + water;
+     |                         ^^^^^ expected `Z0`, found `PInt<UInt<UInt<UTerm, B1>, B1>>`
+     = note: expected struct `Quantity<dyn Di... = Z0>, dyn uo...econd>, _>` (`Z0`)
+                found struct `Quantity<dyn Di... = Z0>, dyn uo...econd>, _>` (`PInt<UInt<UInt<UTerm, B1>, B1>>`)
+     = note: the full name for the type has been written to '….long-type-….txt'
+   ```
+2. **Pass a temperature where an interval is expected. Fail strictly; it names `TemperatureKind` but neither type.**
+   ```text
+   error[E0308]: mismatched types
+     |     heat_by(strike);
+     |     ------- ^^^^^^ expected trait `Kind`, found trait `TemperatureKind`
+     = note: expected struct `Quantity<(dyn D...tatic), _, _>`
+                found struct `Quantity<(dyn D...tatic), _, _>`
+   ```
+3. **Pass a volume where a mass is expected. Fail.**
+   ```text
+   error[E0308]: mismatched types
+     |     grain_bill(water);
+     |     ---------- ^^^^^ expected `Z0`, found `PInt<UInt<UInt<UTerm, B1>, B1>>`
+     = note: expected struct `Quantity<(dyn D...tatic), (dyn u...tatic), _>`
+                found struct `Quantity<dyn Di... = Z0>, dyn uo...econd>, _>`
+   ```
+4. **Return the wrong alias. Fail strictly; only the echoed source line shows `Mass` and `Volume`.**
+   ```text
+   error[E0308]: mismatched types
+   33 | fn m4() -> Mass {
+      |            ---- expected `Quantity<_, _, f64>` because of return type
+   34 |     Volume::new::<liter>(20.0)
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `Z0`, found `PInt<UInt<UInt<UTerm, B1>, B1>>`
+   ```
+5. **Call a missing unit. Pass.**
+   ```text
+   error[E0425]: cannot find type `us_galon` in module `exact::volume`
+      |     Volume::new::<exact::volume::us_galon>(5.0)
+      |                                  ^^^^^^^^
+      = similarly named struct `us_gallon` defined here
+   ```
+
+**After the fallback: 5 of 5 pass.** The same mistakes against the newtypes:
+
+| # | First error line |
+|---|---|
+| 1 | ``grain + water`` → expected `Mass`, found `Volume` (and "expected because this is `Mass`") |
+| 2 | ``heat_by(strike)`` → expected `TemperatureDelta`, found `Temperature` |
+| 3 | ``grain_bill(water)`` → expected `Mass`, found `Volume` |
+| 4 | wrong return → expected `Mass` because of return type … expected `Mass`, found `Volume` |
+| 5 | ``Volume::from_us_galons`` → no associated function `from_us_galons` found for struct `Volume`, then lists `Volume::from_liters`, `from_us_gallons`, … |
+
+**Build cost after the fallback:** the newtypes add no dependencies, so a clean build costs what the `f64` baseline
+does. Re-timing on the dev box (2026-12-16) was too noisy to show more: run together, the baseline ranged 4.3–13.7 s,
+and the newtypes measured 13.05 s (median of five, 12.1–13.6 s), with an incremental check of 1.2 s.
 
 ## Open questions
 1. [x] **A physical phone for measurements.** Emulator and simulator start times don't reflect real devices. Is a
@@ -346,6 +440,25 @@ Filled in by T1 (`uom`) and T7 (everything else).
 - 2026-12-16: recorded the owner's answers to open questions 3 and 4 (warnings keep ADR-0003's layout; the `uom`
   thresholds stand). No open questions remain.
 - 2026-12-16: approved by owner
+- 2026-12-16: T1 implemented. How it differs from the task text:
+  - **Exact US customary units.** `uom` rounds them (see the [verdict](#uom-verdict-t1)), so `quantity::exact` defines
+    exact gallon, fluid ounce, pound, ounce, and psi units, plus L/h and gal/h, with `uom`'s `unit!` macro. Their factors
+    are cited constants in `quantity::exact_factors`. Tests cover SPEC-0001 AC-1, AC-2, and AC-4 values, as a check
+    that the aliases carry real units (the ACs themselves stay with SPEC-0001's plan).
+  - **Timings came from a script, not `cargo build --timings`** ([how T1 measured](#how-t1-measured)).
+  - **Recommendation: the option-1B fallback.** T2 waits for the owner's decision.
+- 2026-12-16: **the owner took the `uom` fallback** (ADR-0003 Decision 1, option 1B, pre-decided there; no new ADR).
+  In the T1 PR:
+  - `quantity.rs` rewritten: `Mass`, `Volume`, `TemperatureDelta`, `Time`, `Pressure`, and `VolumeRate` come from one
+    `linear_quantity!` macro (same-kind arithmetic, `f64` scaling and ratios). `Temperature` is hand-written, so two
+    temperatures subtract to a delta and never add. The only cross-kind operators are rate × time and volume ÷ time.
+    Each type has a named constructor and read-out per SPEC-0001 unit, and the exact factors are cited constants in
+    `quantity::factors`.
+  - `uom` removed from the workspace, `bt-units`, and the core allowlist in `xtask/src/arch.rs`, so adding it back
+    is a visible, reviewed change.
+  - PC-1 and the plan's other `uom` wording describe the plan as approved. The [verdict](#uom-verdict-t1) records what
+    replaced it. ADR-0003 is unchanged: its Decision 1 names this fallback. The owner may still want a short
+    superseding ADR, so a reader of ADR-0003 doesn't take `uom` as current (T7 lists it as a follow-up).
 
 ## Retro (on completion)
 Written in T7.
