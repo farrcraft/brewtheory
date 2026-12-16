@@ -16,8 +16,10 @@ An agent can pick up an accepted spec and implement it with no further setup.
 - [x] SDLC process, templates, and indexes drafted ([docs/process](../process/README.md))
 - [x] ADR-0001 (process) accepted
 - [x] Vision written ([`docs/vision.md`](../vision.md), accepted 2026-12-15): audience/personas, principles, non-goals
-- [ ] Inventory open questions answered or deliberately deferred
-- [ ] Foundational ADRs accepted: platform, core language/runtime, frameworks, storage, domain model/interchange, repo layout and tooling
+- [x] Inventory open questions answered or deliberately deferred ([inventory § Answers](../inventory/README.md#answers), 2026-12-15)
+- [x] Foundational ADRs accepted ([ADR-0002](../adr/0002-platform-and-local-first-architecture.md) to [ADR-0005](../adr/0005-repo-layout-and-tooling.md)): platform, core language/runtime, frameworks, repo layout and tooling.
+  The storage engine and domain model/interchange ADRs are **deliberately deferred to before M2**, because M1 needs neither
+  (owner, 2026-12-15). Their key answers are already recorded in the [inventory](../inventory/README.md#answers).
 - [ ] M1 defined, with its specs drafted
 - [x] `CLAUDE.md` at the repo root pointing agents at the process and commands
 - [x] Legacy 2022 code moved out of the working tree (archived or removed) so the new scaffold starts clean
