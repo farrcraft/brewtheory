@@ -28,10 +28,10 @@ agent session the same context to work from.
 |---|---|---|---|---|
 | **Inventory** | What existed before? | `docs/inventory/` | n/a | n/a |
 | **Vision** | Why does this exist, and for whom? | `docs/vision.md` | n/a | n/a |
-| **Roadmap / Milestone** | What's next, in what order? | `docs/roadmap/` | `M0`, `M1`, … | [milestone.md](../templates/milestone.md) |
+| **Roadmap / Milestone** | What's next, in what order? | `docs/roadmap/` (done: `completed/`) | `M0`, `M1`, … | [milestone.md](../templates/milestone.md) |
 | **Spec** | *What* should the system do, and how do we know it does? | `docs/specs/` | `SPEC-0001` | [spec.md](../templates/spec.md) |
 | **ADR** | *Why* did we choose this approach? | `docs/adr/` | `ADR-0001` | [adr.md](../templates/adr.md) |
-| **Implementation Plan** | *How* will we build a spec, step by step? | `docs/plans/` | `PLAN-0001` | [plan.md](../templates/plan.md) |
+| **Implementation Plan** | *How* will we build a spec, step by step? | `docs/plans/` (closed: `completed/`) | `PLAN-0001` | [plan.md](../templates/plan.md) |
 | **Glossary** | What does this brewing or domain term mean? | `docs/glossary.md` | n/a | n/a |
 
 The process for each type is described in [lifecycle.md](lifecycle.md). Agent operating

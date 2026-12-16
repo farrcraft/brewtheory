@@ -12,7 +12,7 @@ adrs: [ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0005]
 # PLAN-0001: Repository skeleton
 
 ## Scope
-This plan implements [ADR-0005](../adr/0005-repo-layout-and-tooling.md) and the enforcement hooks that ADR-0002 to ADR-0004 rely on.
+This plan implements [ADR-0005](../../adr/0005-repo-layout-and-tooling.md) and the enforcement hooks that ADR-0002 to ADR-0004 rely on.
 It produces an **empty but fully wired** repository: `just check` is green locally and in CI, the architectural rules are
 mechanically enforced, and agents have a `CLAUDE.md` entry point.
 

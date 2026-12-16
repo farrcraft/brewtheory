@@ -3,6 +3,7 @@
  * - specs, ADRs, plans, milestones, and the vision have valid front matter (required fields, allowed statuses, dates,
  *   ids that match the file name, references to artifacts that exist);
  * - every spec, ADR, plan, and milestone appears in its directory index with its current status;
+ * - closed plans and milestones live in their directory's `completed/` subdirectory, and open ones don't;
  * - relative links and their `#anchors` resolve.
  *
  * Usage: `node tools/repo-tools/src/docs-lint.ts [repo root]` (run by `just docs-lint`).
@@ -44,7 +45,12 @@ interface ArtifactKind {
   fields: Record<string, FieldRule>;
   /** A status that requires a non-null `superseded_by`. */
   supersededStatus?: string;
+  /** Statuses that close the artifact: it must then live in `<dir>/completed/`, and only then. */
+  completedStatuses?: string[];
 }
+
+/** The subdirectory of an artifact directory that holds closed artifacts (lifecycle.md). */
+const COMPLETED_DIR = "completed";
 
 const ADR_ID = /^ADR-\d{4}$/;
 const SPEC_ID = /^SPEC-\d{4}$/;
@@ -142,6 +148,7 @@ export const KINDS: ArtifactKind[] = [
     file: /^(\d{4})-[a-z0-9-]+\.md$/,
     id: (n) => `PLAN-${n}`,
     index: "docs/plans/README.md",
+    completedStatuses: ["done", "abandoned"],
     fields: {
       id: required(text),
       title: required(text),
@@ -159,6 +166,7 @@ export const KINDS: ArtifactKind[] = [
     file: /^M(\d+)-[a-z0-9-]+\.md$/,
     id: (n) => `M${n}`,
     index: "docs/roadmap/README.md",
+    completedStatuses: ["done"],
     fields: {
       id: required(text),
       title: required(text),
@@ -217,36 +225,63 @@ function collectArtifacts(root: string, problems: Problem[]): Artifact[] {
   const artifacts: Artifact[] = [];
   const seen = new Map<string, string>();
   for (const kind of KINDS) {
-    const dir = path.join(root, kind.dir);
-    if (!existsSync(dir)) {
-      continue;
-    }
-    for (const name of readdirSync(dir)
-      .filter((n) => n.endsWith(".md"))
-      .sort()) {
-      const file = `${kind.dir}/${name}`;
-      const match = kind.file.exec(name);
-      if (!match) {
-        // `docs/` itself holds more than the vision; artifact directories hold only artifacts and their index.
-        if (kind.dir !== "docs" && file !== kind.index) {
-          problems.push({ file, line: 1, message: `not a ${kind.name} file name (expected e.g. ${example(kind)})` });
-        }
+    const dirs = kind.completedStatuses === undefined ? [kind.dir] : [kind.dir, `${kind.dir}/${COMPLETED_DIR}`];
+    for (const dir of dirs) {
+      if (!existsSync(path.join(root, dir))) {
         continue;
       }
-      const id = kind.id(match[1] ?? "");
-      const parsed = parseFrontMatter(readFileSync(path.join(root, file), "utf8"));
-      const status = parsed?.ok ? parsed.frontMatter.fields.get("status") : undefined;
-      if (id !== "") {
-        const other = seen.get(id);
-        if (other !== undefined) {
-          problems.push({ file, line: 1, message: `${id} is also used by ${other}` });
+      const completed = dir !== kind.dir;
+      for (const name of readdirSync(path.join(root, dir))
+        .filter((n) => n.endsWith(".md"))
+        .sort()) {
+        const file = `${dir}/${name}`;
+        const match = kind.file.exec(name);
+        if (!match) {
+          // `docs/` itself holds more than the vision; artifact directories hold only artifacts and their index.
+          if (kind.dir !== "docs" && file !== kind.index) {
+            problems.push({ file, line: 1, message: `not a ${kind.name} file name (expected e.g. ${example(kind)})` });
+          }
+          continue;
         }
-        seen.set(id, file);
+        const id = kind.id(match[1] ?? "");
+        const parsed = parseFrontMatter(readFileSync(path.join(root, file), "utf8"));
+        const status = parsed?.ok ? parsed.frontMatter.fields.get("status") : undefined;
+        if (id !== "") {
+          const other = seen.get(id);
+          if (other !== undefined) {
+            problems.push({ file, line: 1, message: `${id} is also used by ${other}` });
+          }
+          seen.set(id, file);
+        }
+        checkPlacement(kind, file, status, completed, problems);
+        artifacts.push({ kind, file, id, status });
       }
-      artifacts.push({ kind, file, id, status });
     }
   }
   return artifacts;
+}
+
+/** A closed artifact belongs in `completed/`; an open one belongs in the artifact directory itself. */
+function checkPlacement(
+  kind: ArtifactKind,
+  file: string,
+  status: FrontMatterValue | undefined,
+  completed: boolean,
+  problems: Problem[],
+): void {
+  if (kind.completedStatuses === undefined || typeof status !== "string") {
+    return;
+  }
+  const closed = kind.completedStatuses.includes(status);
+  if (closed && !completed) {
+    problems.push({
+      file,
+      line: 1,
+      message: `this ${kind.name} is \`${status}\`, so it belongs in ${kind.dir}/${COMPLETED_DIR}/`,
+    });
+  } else if (!closed && completed) {
+    problems.push({ file, line: 1, message: `this ${kind.name} is \`${status}\`, so it belongs in ${kind.dir}/` });
+  }
 }
 
 function example(kind: ArtifactKind): string {
@@ -323,7 +358,7 @@ function checkIndexes(root: string, artifacts: Artifact[], read: (f: string) => 
       lines = read(index).split(/\r?\n/);
       indexes.set(index, lines);
     }
-    const name = path.posix.basename(artifact.file);
+    const name = path.posix.relative(path.posix.dirname(index), artifact.file);
     const lineIndex = lines.findIndex((line) => line.trimStart().startsWith("|") && line.includes(`](${name})`));
     const row = lines[lineIndex];
     if (row === undefined) {
