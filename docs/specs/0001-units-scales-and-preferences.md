@@ -223,13 +223,15 @@ NIST Special Publication 811 (Guide for the Use of the SI), Appendix B.
   (12.7 mm) cell, which is 12.7 × A₄₃₀ in a 1 cm cell: ASBC Methods of Analysis, Beer-10, Part A "Spectrophotometric Color
   Method" [S5]. **EBC** is 25 × A₄₃₀ in a 1 cm cell: Analytica-EBC method 9.6 "Colour of Beer: Spectrophotometric Method"
   (with 8.5 for wort) and MEBAK method B-400.03.110 [S6].
-- **SRM ↔ EBC:** EBC = SRM × 25 / 12.7, so the factor that follows from the two definitions is **1.9685**. Brewing references
-  round it to **1.97**. Which one M1 uses is [Q7](#open-questions); the difference is 0.08 %, under 0.1 EBC below 125 EBC.
+- **SRM ↔ EBC:** **EBC = SRM × 25 / 12.7** (≈ 1.9685), the factor that follows exactly from the two definitions (owner,
+  Q7). Brewing references often round it to 1.97; the difference is 0.08 %, under 0.1 EBC below 125 EBC, and the formula
+  detail SHOULD mention the rounded value.
 - **SRM ↔ °L:** SRM = 1.3546 × °L − 0.76, and its inverse °L = (SRM + 0.76) / 1.3546. It is the relationship used across
   brewing software. The only stated origin is Wikipedia's "Standard Reference Method" article: a "comparison of EBC and
   Lovibond data published by modern maltsters", with no citation [S7]. No primary source was found. It matches the
   maltster convention °L = 0.375 × EBC + 0.56 once SRM = EBC / 1.97 is substituted (1 / 1.3546 / 1.97 ≈ 0.3747 and
-  0.76 / 1.3546 ≈ 0.561), so it is a consistent convention rather than one author's fit. Whether a secondary citation is enough is [Q8](#open-questions).
+  0.76 / 1.3546 ≈ 0.561), so it is a consistent convention rather than one author's fit. M1 keeps it, cited to [S7] as a secondary source (owner, Q8),
+  and the formula detail MUST say that the primary source is unknown and that the fit worsens for dark colors.
 - **Validity:** the °L relationship gives a negative SRM below about 0.56 °L, so °L inputs below 0.6 are rejected (R-11).
   It fits pale colors best ("10 °L ~ 12.7 SRM") and worsens for darker beers and worts [S7]. °Lovibond is a malt color
   scale; showing a *beer's* color in °L is an approximation and SHOULD carry a note in the formula detail.
@@ -239,9 +241,9 @@ NIST Special Publication 811 (Guide for the Use of the SI), Appendix B.
   per volume of beer [S8].
 - **Factor:** g/L = vol × ρ(CO₂ at STP). The measured (real-gas) density of CO₂ at 273.15 K and 1 atm is
   **1.9768 kg/m³** (NIST Chemistry WebBook, SRD 69, from the Span & Wagner equation of state, uncertainty 0.03–0.05 %)
-  [S9], so **g/L = vol × 1.977**. The other common factor, **1.96**, is the ideal-gas value (44.0095 g/mol ÷ 22.414 L/mol
-  = 1.9635), used for example by UF/IFAS [S8]; "about 2" is a rule of thumb. Which one M1 uses is [Q9](#open-questions);
-  they differ by 0.9 %.
+  [S9], so **g/L = vol × 1.9768** (owner, Q9). The other common factor, **1.96**, is the ideal-gas value
+  (44.0095 g/mol ÷ 22.414 L/mol = 1.9635), used for example by UF/IFAS [S8]; "about 2" is a rule of thumb. They differ by
+  0.9 %, and the formula detail SHOULD say that many guides use 1.96.
 
 ### Sources
 - **[S1]** American Society of Brewing Chemists. *Tables Related to Determinations on Wort, Beer, and Brewing Sugars and
@@ -286,13 +288,12 @@ and E2E tests against the mock command layer.
   within ±0.05 °P.
 - **AC-9** A property test confirms that SG → °P → SG round trips within 1 × 10⁻⁶ SG for every SG from 0.950 to 1.300.
 - **AC-10** Given 12.0 °P, when converted to °Bx, then the result is 12.0 °Bx; and SG → °Bx equals SG → °P.
-- **AC-11** Given 10 SRM, when converted to EBC, then the result is 19.685 EBC with the definitional factor, or 19.7 EBC
-  with the rounded one (± 10⁻⁹ relative, per [Q7](#open-questions)), displayed "20 EBC" either way; and EBC → SRM is the
-  exact inverse.
+- **AC-11** Given 10 SRM, when converted to EBC, then the result is 19.68503937 EBC (250 / 12.7, ± 10⁻⁹ relative),
+  displayed "20 EBC"; and EBC → SRM is the exact inverse.
 - **AC-12** Given 10 °L, when converted to SRM, then the result is 12.786 SRM (± 0.001); and the inverse round trips
   within 10⁻⁹.
-- **AC-13** Given 2.5 vol of CO₂, when converted to g/L, then the result is 4.94 g/L with the 1.977 factor, or 4.90 g/L
-  with 1.96 (± 0.01, per [Q9](#open-questions)).
+- **AC-13** Given 2.5 vol of CO₂, when converted to g/L, then the result is 4.942 g/L (± 10⁻⁹ relative), displayed
+  "4.9 g/L".
 
 **Validation and warnings**
 - **AC-14** Given a non-numeric or non-finite input (empty, "abc", "NaN", "Infinity"), then the field shows an error naming
@@ -367,17 +368,11 @@ Q1 to Q5 were answered by the owner on 2026-12-15.
       0.002, so treating them as equal stands; the color methods (ASBC Beer-10 A, Analytica-EBC 9.6, MEBAK B-400.03.110);
       and the CO₂ reference conditions (0 °C, 101.325 kPa). Changed: the uncited cubic is no longer offered, and the golden
       tests use the public-domain NBS table (AC-8). Three findings need the owner: Q7 to Q9.
-- [ ] **Q7: SRM ↔ EBC factor.** The definitions give 25 / 12.7 = 1.9685; brewing references use 1.97. **Recommendation:**
-      1.9685, because it follows exactly from the two cited methods and avoids an unexplained rounding; displayed values
-      are the same in practice. (owner; blocks acceptance)
-- [ ] **Q8: SRM ↔ °L source.** No primary source for SRM = 1.3546 × °L − 0.76 was found; only an uncited Wikipedia
-      statement. Options: (a) keep it, citing Wikipedia as a secondary source, with the formula detail saying the primary
-      source is unknown; (b) drop °L as a *beer* color unit in M1 and bring it back with malt colors in the recipe
-      designer, where maltster data can be cited directly. **Recommendation:** (a): brewers expect °L, the vision lists it
-      (principle 7), and the formula detail is honest about its basis. (owner; blocks acceptance)
-- [ ] **Q9: CO₂ factor.** 1.977 g/L per volume (NIST real-gas density at the definition's STP) or 1.96 (the ideal-gas
-      value most brewing guides print)? **Recommendation:** 1.977, the physically correct value for the stated definition,
-      with the formula detail noting that 1.96 is the ideal-gas value. (owner; blocks acceptance)
+- [x] **Q7: SRM ↔ EBC factor.** **Answer:** 25 / 12.7 (≈ 1.9685), from the method definitions, not the rounded 1.97.
+- [x] **Q8: SRM ↔ °L source.** **Answer:** keep °L, citing Wikipedia [S7] as a secondary source; the formula detail says the
+      primary source is unknown and the fit worsens for dark colors.
+- [x] **Q9: CO₂ factor.** **Answer:** 1.9768 g/L per volume (NIST real-gas density at 0 °C and 101.325 kPa), not the
+      ideal-gas 1.96; the formula detail notes the difference.
 
 ## Changelog
 - 2026-12-15: created (draft)
@@ -388,3 +383,5 @@ Q1 to Q5 were answered by the owner on 2026-12-15.
 - 2026-12-15: Q6 source check (Analyst): added the [Sources](#sources) list; pinned the Plato reference table, the SG basis,
   and the color methods; golden tests use NBS C440 Table 114 (AC-8); removed the uncited cubic; raised Q7 to Q9
   (SRM ↔ EBC factor, SRM ↔ °L source, CO₂ factor) and made AC-11 and AC-13 follow their answers
+- 2026-12-15: recorded the owner's answers to Q7 to Q9 (EBC = SRM × 25 / 12.7; °L kept with a secondary citation; CO₂
+  factor 1.9768); AC-11 and AC-13 updated
