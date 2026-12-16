@@ -24,7 +24,7 @@ Source: [M1 § Later](M1-calculators.md#later).
 | Recipes, equipment profiles, and batches | Calculators could prefill inputs (boil-off rate, batch volume) from a saved profile |
 | Reference catalogs (yeast strains, sugars, styles) | Sourcing needs the reference-data ADR ([inventory Q7](../inventory/README.md#answers)) |
 | Recipe-level calculations: IBU, recipe color, mash and strike temperature, efficiency, water chemistry | Belong with the recipe designer |
-| Saving calculator inputs and results; history | |
+| Saving calculator results; history | M1 restores each calculator's last inputs ([SPEC-0002](../specs/0002-calculator-shell-and-brew-day-ergonomics.md) R-15) |
 | Export and import; sync between the user's devices | Sync is in the vision's "Later" horizon |
 | Localization beyond English | Errors already cross the boundary as codes ([ADR-0003](../adr/0003-rust-core-conventions.md) Decision 3) |
 | App-store listings | Unless the release ADR puts them in M1 |
@@ -40,3 +40,16 @@ Source: [SPEC-0001 § Later](../specs/0001-units-scales-and-preferences.md#later
 | Compound display ("2 lb 3 oz", "1 gal 2 qt") | |
 | User-adjustable display precision | |
 | Translated unit labels | With the rest of localization (see [From M1](#from-m1)) |
+
+## From SPEC-0002
+
+Source: [SPEC-0002 § Later](../specs/0002-calculator-shell-and-brew-day-ergonomics.md#later).
+
+| Idea | Notes |
+|---|---|
+| Search, favorites, and recently used calculators | Favorites and recents are stored data (SPEC-0001 R-22) |
+| Reopen the last-used calculator on launch | M1 always opens to the home screen |
+| Copy or share a result | |
+| Keep the screen awake while a calculator is open | |
+| Manual light/dark theme switch | M1 follows the operating system; a switch is a stored preference |
+| Brew-day "big number" mode: only the primary result, very large | |

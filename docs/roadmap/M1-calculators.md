@@ -19,8 +19,10 @@ conversion, gravity and ABV, carbonation, and yeast pitching, in the units they 
 - [ ] Every spec below is `implemented`: its acceptance criteria have passing verification.
 - [ ] Every calculator works **fully offline**. The app makes no network requests at runtime; an E2E test with the network
       blocked proves it.
-- [ ] The user's unit preferences (default system, plus per-quantity overrides) persist across restarts. Per
-      [inventory Q5](../inventory/README.md#answers), they are the only data M1 keeps.
+- [ ] The user's unit preferences (default system, plus per-quantity overrides), each calculator's last inputs, and their
+      default models persist across restarts. They are the only data M1 keeps: [inventory Q5](../inventory/README.md#answers)
+      (preferences only), widened by the owner's answers to [SPEC-0002](../specs/0002-calculator-shell-and-brew-day-ergonomics.md#open-questions)
+      Q1 and Q2.
 - [ ] The brew-day ergonomics criteria (defined in [SPEC-0002](#specs)) are met on every calculator screen, at phone and
       desktop sizes.
 
@@ -47,7 +49,7 @@ In delivery order. IDs are reserved here; each spec is drafted in its own sessio
 | Spec | Title | Covers | Depends on | Status |
 |---|---|---|---|---|
 | [SPEC-0001](../specs/0001-units-scales-and-preferences.md) | Units, scales, and unit preferences | The supported units and scales for every M1 quantity (volume, mass, temperature and temperature change, pressure, gravity, color, CO₂, …); conversions and their accuracy; display precision; the default system and per-value overrides; how preferences persist | n/a | draft |
-| SPEC-0002 | Calculator shell and brew-day ergonomics | How the user finds and opens a calculator; the common input → result pattern (live update, invalid input, warnings, the formula-and-source detail); model choice; measurable ergonomics criteria (touch targets, contrast, type size); phone and desktop layouts | SPEC-0001 | not drafted |
+| [SPEC-0002](../specs/0002-calculator-shell-and-brew-day-ergonomics.md) | Calculator shell and brew-day ergonomics | How the user finds and opens a calculator; the common input → result pattern (live update, invalid input, warnings, the formula-and-source detail); model choice; measurable ergonomics criteria (touch targets, contrast, type size); phone and desktop layouts | SPEC-0001 | accepted |
 | SPEC-0003 | Unit conversion calculator | Volume, mass, temperature, gravity (SG / °P / Brix), color (SRM / EBC / °L) | SPEC-0001, SPEC-0002 | not drafted |
 | SPEC-0004 | Gravity and ABV calculators | ABV, hydrometer temperature correction, refractometer conversion (including in the presence of alcohol), attenuation, gravity adjustment and dilution, boil-off | SPEC-0001, SPEC-0002 | not drafted |
 | SPEC-0005 | Carbonation calculators | CO₂ volumes, forced-carbonation pressure, priming sugar, bottle estimator | SPEC-0001, SPEC-0002 | not drafted |
@@ -74,7 +76,8 @@ finish before the first spec's implementation plan is approved, because it can t
   time-to-interactive targets, but [ADR-0005](../adr/0005-repo-layout-and-tooling.md) doesn't. Proposed: PLAN-0002 measures,
   then a short ADR (or an ADR-0005 successor) sets the budget and the CI check.
 - **Not needed for M1:** storage engine and domain model (before M2), reference data (no catalogs in M1), sync.
-  Preference persistence is an implementation detail of SPEC-0001's plan ([inventory Q5](../inventory/README.md#answers)).
+  Persisting preferences and calculator state is an implementation detail of the SPEC-0001 and SPEC-0002 plans
+  ([inventory Q5](../inventory/README.md#answers)); it is small, versioned, device-local data, not the M2 storage engine.
 
 ## Later
 Deferred to later milestones; each item is also in the [backlog](backlog.md#from-m1).
@@ -84,7 +87,8 @@ Deferred to later milestones; each item is also in the [backlog](backlog.md#from
 - Reference catalogs. No yeast-strain, sugar, or style database: inputs are values the user types, or cited constants
   (e.g. the fermentable fraction of table sugar). See [inventory Q7](../inventory/README.md#answers).
 - Recipe-level calculations: IBU, recipe color, mash and strike temperature, efficiency, and water chemistry.
-- Saving calculator inputs or results, history, export and import, sync.
+- Saving calculator results, history, export and import, sync. (Each calculator's last inputs *are* restored in M1, per
+  [SPEC-0002](../specs/0002-calculator-shell-and-brew-day-ergonomics.md) R-15.)
 - Localization beyond English. Errors already cross the boundary as codes ([ADR-0003](../adr/0003-rust-core-conventions.md)
   Decision 3), so it stays possible.
 - App-store listings, unless the release ADR chooses them.
