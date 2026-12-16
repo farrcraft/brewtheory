@@ -74,7 +74,7 @@ And ends by:
 
 In place (PLAN-0001):
 - The docs lint (`just docs-lint`, part of `just check` and CI): front matter schema, valid statuses, resolvable links,
-  index tables in sync
+  index tables in sync, closed plans and milestones in `completed/`
 - A PR template that requires plan, task, and AC references (`.github/pull_request_template.md`)
 
 Candidates:

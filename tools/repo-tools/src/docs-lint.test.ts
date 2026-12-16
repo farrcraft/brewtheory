@@ -134,6 +134,38 @@ describe("lintDocs", () => {
     ]);
   });
 
+  test("accepts closed plans and milestones in completed/, linked from the index", () => {
+    rmSync(path.join(root, "docs/plans/0001-skeleton.md"));
+    write("docs/plans/completed/0001-skeleton.md", PLAN.replace("status: in-progress", "status: done"));
+    write("docs/plans/README.md", "| [PLAN-0001](completed/0001-skeleton.md) | done |\n");
+    rmSync(path.join(root, "docs/roadmap/M0-foundations.md"));
+    write("docs/roadmap/completed/M0-foundations.md", MILESTONE.replace("status: active", "status: done"));
+    write("docs/roadmap/README.md", "| [M0](completed/M0-foundations.md) | done |\n");
+    assert.deepEqual(messages(), []);
+  });
+
+  test("requires closed plans and milestones in completed/, and only those", () => {
+    write("docs/plans/0001-skeleton.md", PLAN.replace("status: in-progress", "status: abandoned"));
+    write("docs/plans/README.md", PLAN_INDEX.replace("| in-progress |", "| abandoned |"));
+    rmSync(path.join(root, "docs/roadmap/M0-foundations.md"));
+    write("docs/roadmap/completed/M0-foundations.md", MILESTONE);
+    write("docs/roadmap/README.md", "| [M0](completed/M0-foundations.md) | active |\n");
+    assert.deepEqual(messages(), [
+      "docs/plans/0001-skeleton.md:1: this plan is `abandoned`, so it belongs in docs/plans/completed/",
+      "docs/roadmap/completed/M0-foundations.md:1: this milestone is `active`, so it belongs in docs/roadmap/",
+    ]);
+  });
+
+  test("requires the index row to link to the artifact's actual location", () => {
+    rmSync(path.join(root, "docs/plans/0001-skeleton.md"));
+    write("docs/plans/completed/0001-skeleton.md", PLAN.replace("status: in-progress", "status: done"));
+    write("docs/plans/README.md", PLAN_INDEX.replace("| in-progress |", "| done |"));
+    assert.deepEqual(messages(), [
+      "docs/plans/README.md:1: PLAN-0001 (completed/0001-skeleton.md) is missing from this index",
+      "docs/plans/README.md:3: broken link `0001-skeleton.md`: docs/plans/0001-skeleton.md does not exist",
+    ]);
+  });
+
   test("rejects unrecognized file names in artifact directories", () => {
     write("docs/adr/notes.md", "# Notes\n");
     assert.deepEqual(messages(), ["docs/adr/notes.md:1: not a ADR file name (expected e.g. `0001-short-title.md`)"]);

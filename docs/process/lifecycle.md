@@ -13,6 +13,7 @@ How each artifact type is created, reviewed, accepted, and retired.
 - Only one or two milestones are `active` at a time. Later milestones can stay rough
   until they get close.
 - **Done** means every exit criterion is met and every linked spec is `implemented`.
+  A `done` milestone moves to `docs/roadmap/completed/`; its row stays in the roadmap index, linking to the new path.
 
 ## Specs (the WHAT)
 
@@ -62,7 +63,8 @@ own numbered **plan criteria** (`PC-n`), which play the role of acceptance crite
 3. **In progress:** tasks are checked off in the plan as PRs merge. Deviations are
    recorded in the plan's *Changelog* section, not silently absorbed.
 4. **Done / abandoned:** close it with a short retro note: what differed from the plan,
-   and any follow-ups.
+   and any follow-ups. Then move it to `docs/plans/completed/` (abandoned plans too), keep its row in the plans
+   index linking to the new path, and fix the relative links in and to the file.
 
 **Task sizing:** each task should be completable and verifiable in **one agent
 session**, ending in one reviewable PR (aim for under ~400 changed lines of
