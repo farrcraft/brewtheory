@@ -72,8 +72,8 @@ gap is recorded, not worked around.
 - **PC-9 Measurements.** The [Results](#results) section records:
   - JS bundle size (initial chunk, raw and gzip);
   - desktop installer, APK, and iOS app sizes;
-  - cold start to first interactive screen on the Android emulator and the iOS simulator, plus a physical Android device
-    if one is available ([open question 1](#open-questions));
+  - cold start to first interactive screen on the Android emulator and the iOS simulator (CI and the owner's Mac). There
+    is no physical Android device ([open question 1](#open-questions)), so these are emulator and simulator numbers only;
   - build and iteration times: incremental core rebuild, desktop dev start, Android and iOS builds;
   - the `uom` numbers from PC-2.
 - **PC-10 Findings.** Results also records Tauri mobile rough edges, whether the browser-mock loop held up, and how
@@ -116,9 +116,9 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
   any `bt-*` crate, and every public conversion function in `bt-units` must have a doc comment with a `# Source` heading
   and a `# Validity` heading. Exact definitional constants write "Exact by definition" under `# Validity`. T2 fixes the
   precise rule set and documents it in the xtask's module docs and `CLAUDE.md`.
-- **Mobile.** Generated with `tauri android init` and `tauri ios init` per ADR-0005 Decision 2. `ios init` needs macOS,
-  and the dev box is Windows, so T5 generates the iOS project **in CI** on a macOS runner and commits the artifact
-  ([open question 2](#open-questions)). The launch smoke stays at "installs, launches, keeps running, screenshot". The
+- **Mobile.** Generated with `tauri android init` and `tauri ios init` per ADR-0005 Decision 2. `ios init` and iOS builds
+  need macOS. The Windows dev box does the Android work (T4); T5 runs on the **owner's M1 Mac** (Apple silicon), in an agent
+  session there ([open question 2](#open-questions)). CI's macOS runners then build iOS in the `mobile` workflow. The launch smoke stays at "installs, launches, keeps running, screenshot". The
   UI-level checks are SPEC-0002's.
 - **Measurements** use repeatable commands, which are written into Results so that the performance-budget ADR's CI check
   can reuse them. Cold start uses `adb shell am start -W` (Android) and a WebView "interactive" timestamp sent from the UI
@@ -216,17 +216,20 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
   showing the app (a screenshot in the PR). `just check` green. The desktop `build` workflow is still green.
 - [ ] done (PR: #…)
 
-### T5: iOS project, generated in CI
+### T5: iOS project, on the Mac
 - **Criteria:** PC-7 (iOS)
-- **Depends on:** T4 (toolchain file and recipe pattern) · **Parallel:** no · **Actor:** agent · **PR:** yes
+- **Depends on:** T4 (toolchain file and recipe pattern) · **Parallel:** no · **Actor:** agent, in a session on the
+  owner's M1 Mac ([open question 2](#open-questions)) · **PR:** yes
 - **Work:**
-  - Add the iOS Rust targets to `rust-toolchain.toml`.
-  - Unless the owner has a Mac ([open question 2](#open-questions)): add a temporary, manually dispatched job on
-    `macos-latest` that runs `pnpm tauri ios init` and uploads `gen/apple` as an artifact. Download it, review it, and
-    commit it. Then remove the temporary job in the same PR.
+  - Set up the Mac per the README (Xcode and its command-line tools, CocoaPods if Tauri needs it, `just setup`), and note
+    any missing steps in the README. The Mac also confirms `just check` passes on macOS (ADR-0005 D2).
+  - Add the iOS Rust targets to `rust-toolchain.toml` (`aarch64-apple-ios`, `aarch64-apple-ios-sim`, and
+    `x86_64-apple-ios` for Intel simulators on CI runners, if needed).
+  - Run `pnpm tauri ios init`, then review and commit `gen/apple`.
   - Replace the `build-ios` stub with an unsigned simulator build (`tauri ios build` for the simulator target, no
     signing). On non-macOS it prints that iOS builds need macOS and exits non-zero.
-- **Verification:** a CI run on the PR's branch builds the simulator app (run link in the PR). `just check` green.
+- **Verification:** `just build-ios` builds the simulator app on the Mac. It installs and launches in the simulator,
+  showing the app (a screenshot in the PR). `just check` green on macOS and Windows.
 - [ ] done (PR: #…)
 
 ### T6: The `mobile` workflow
@@ -249,7 +252,7 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
 
 ### T7: Measurements, findings, and close-out
 - **Criteria:** PC-9, PC-10
-- **Depends on:** T6 · **Parallel:** no · **Actor:** agent, plus the owner for a physical device if there is one ·
+- **Depends on:** T6 · **Parallel:** no · **Actor:** agent; iOS simulator measurements in a session on the owner's Mac ·
   **PR:** yes (docs, plus any measurement scripts)
 - **Work:**
   - Take every PC-9 measurement with the commands written into [Results](#results). Measure three times each and
@@ -279,8 +282,11 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
 - **Tauri mobile rough edges** (the Gradle/AGP and JDK versions, NDK linking on Windows, Xcode versions on runners).
   Pin every version that the build reads. Record each workaround in the Changelog. If a platform stays blocked for more
   than one extra session, stop and ask (the time-box); desktop still ships.
-- **No Mac for iOS.** Everything iOS runs in CI, which makes the loop slow. T5's generate-in-CI job keeps local work to
-  reviewing artifacts. If CI-only iOS proves unworkable, record the gap; M1 only needs the simulator build.
+- **iOS work is split across machines.** iOS runs only on the owner's M1 Mac and on CI's macOS runners, so agents on
+  the Windows dev box can't check it. T5 and the iOS part of T7 run in sessions on the Mac; `mobile.yml` guards iOS
+  from then on. M1 only needs the simulator build.
+- **No physical Android device.** Emulator start times don't show real-phone speed. The performance-budget ADR must
+  say its Android numbers are emulator-relative, and it may set a budget that a later device measurement revisits.
 - **Emulator flakiness in CI** (boot timeouts, KVM availability). Use a pinned system image with KVM on ubuntu runners,
   a boot timeout with one retry, and keep the workflow out of the required checks.
 - **`uom` disappoints.** That's what PC-2 is for. The fallback is pre-decided in ADR-0003 (option 1B behind the same
@@ -311,19 +317,20 @@ Filled in by T1 (`uom`) and T7 (everything else).
 | Android APK size | | | |
 | iOS simulator app size | | | |
 | Cold start, Android emulator | | | |
-| Cold start, iOS simulator | | | |
-| Cold start, physical Android device | | | |
+| Cold start, iOS simulator (owner's Mac / CI) | | | |
+| Cold start, physical Android device | | n/a | No device available ([open question 1](#open-questions)) |
 | Incremental core rebuild + test | | | |
 | Desktop dev start (`just dev-app`) | | | |
 | Android build (clean / incremental) | | | |
 | iOS simulator build (CI) | | | |
 
 ## Open questions
-1. [ ] **A physical phone for measurements.** Emulator and simulator start times don't reflect real devices. Is a
-   physical Android phone available to the owner for T7's cold-start measurement (an iPhone isn't needed; M1 requires
-   only the simulator)? If not, T7 records emulator numbers only, and the performance-budget ADR says so.
-2. [ ] **A Mac.** Does the owner have a Mac for running `tauri ios init` and the iOS build locally? If not, T5 generates
-   the iOS project in CI, as planned.
+1. [x] **A physical phone for measurements.** Emulator and simulator start times don't reflect real devices. Is a
+   physical Android phone available for T7's cold-start measurement?
+   **Answer (owner, 2026-12-15):** no Android device. T7 records emulator and simulator numbers only, and the
+   performance-budget ADR says so.
+2. [x] **A Mac.** Does the owner have a Mac for running `tauri ios init` and the iOS build locally?
+   **Answer (owner, 2026-12-15):** yes, an M1 Mac (Apple silicon). T5 and T7's iOS measurements run in agent sessions on it.
 3. [ ] **Where conversion warnings live.** The plan keeps ADR-0003's layout ([Approach](#approach)): `bt-units` returns
    range checks and `bt-calc` turns them into warnings. If the owner would rather have one warning type in `bt-units`,
    used by both crates, that changes ADR-0003's crate contents table and needs a superseding ADR. Recommended: keep
@@ -333,6 +340,8 @@ Filled in by T1 (`uom`) and T7 (everything else).
 
 ## Changelog
 - 2026-12-15: drafted
+- 2026-12-15: recorded the owner's answers to open questions 1 and 2 (no Android device; an M1 Mac). T5 now runs on the
+  Mac instead of generating the iOS project in CI; T7 measures emulators and simulators only.
 
 ## Retro (on completion)
 Written in T7.
