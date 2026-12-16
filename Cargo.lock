@@ -223,7 +223,6 @@ dependencies = [
  "approx",
  "proptest",
  "thiserror 2.0.21",
- "uom",
 ]
 
 [[package]]
@@ -3507,16 +3506,6 @@ name = "unicode-segmentation"
 version = "1.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8d309bcbf7a8c8c9b320728bfe9b8c49c0f177e26fd5bff47528db4cb7df8ddc"
-
-[[package]]
-name = "uom"
-version = "0.38.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a739f83872836c82a4f2527d4e54b37007b3de68cafe7edde95fd695968bf4b9"
-dependencies = [
- "num-traits",
- "typenum",
-]
 
 [[package]]
 name = "url"

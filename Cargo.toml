@@ -15,8 +15,6 @@ bt-units = { path = "crates/bt-units" }
 bt-calc = { path = "crates/bt-calc" }
 
 # Core crates (bt-*). Allowlisted per layer in xtask/src/arch.rs.
-# uom: SI only, f64 storage (ADR-0003 Decision 1).
-uom = { version = "0.38.0", default-features = false, features = ["f64", "si", "std"] }
 thiserror = "2.0.21"
 
 # Test-only (dev-dependencies)

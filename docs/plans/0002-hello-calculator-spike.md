@@ -43,7 +43,8 @@ session, stop, record what's blocking in the Changelog, and ask the owner whethe
 gap is recorded, not worked around.
 
 ### Plan criteria
-- **PC-1 `uom` in the core.** `bt-units` defines `uom`-backed short aliases for every physical kind M1 uses (mass,
+- **PC-1 `uom` in the core.** *(The owner took the fallback after T1 (2026-12-16): the kinds below are hand-written
+  newtypes, and `uom` is gone. See the [verdict](#uom-verdict-t1).)* `bt-units` defines `uom`-backed short aliases for every physical kind M1 uses (mass,
   volume, absolute temperature, temperature interval, time, pressure, volume rate) and a hand-written `Gravity` newtype
   with validating constructors. `°F ↔ °C` (absolute and interval) goes through `uom`.
 - **PC-2 A verdict on `uom`.** Compile times with and without `uom`, and how readable compiler errors are on seeded
@@ -260,8 +261,8 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
     record the median, with the machine, OS, and tool versions.
   - Record Tauri mobile rough edges, the browser-mock loop's state, and how SPEC-0002 AC-34 can be automated (e.g.
     WebDriver through Appium for the WebView, or the platform UI test frameworks), with a recommendation.
-  - Write the retro. Add the follow-ups: the mobile performance-budget ADR (M1 key ADR), a `uom` swap task if the owner
-    chose fallback, and anything deferred (backlog). Close the plan (`done`, moved to `completed/`), and update M1's
+  - Write the retro. Add the follow-ups: the mobile performance-budget ADR (M1 key ADR), a short ADR superseding ADR-0003
+    Decision 1 if the owner wants the `uom` fallback recorded there, and anything deferred (backlog). Close the plan (`done`, moved to `completed/`), and update M1's
     notes and the plans index.
 - **Verification:** `just check` green. Every PC-9 row in Results has a value or a recorded reason why not.
 - [ ] done (PR: #…)
@@ -326,7 +327,9 @@ Filled in by T1 (`uom`) and T7 (everything else).
 | iOS simulator build (CI) | | | |
 
 ### `uom` verdict (T1)
-**Recommendation: take ADR-0003's option-1B fallback.** The owner decides; T2 waits.
+**Recommendation: take ADR-0003's option-1B fallback. Owner decision (2026-12-16): fallback taken.** T1 rewrote
+`quantity.rs` with newtypes in the same PR (#18) and removed `uom` from the workspace and from the core allowlist in
+`cargo xtask check-arch`. With the newtypes, all [five seeded mistakes](#seeded-mistakes) name both types.
 
 - **Compile time is fine.** `uom` costs 6–12 s once, on a clean build, and nothing measurable incrementally.
 - **Error readability fails the threshold.** Three of the five seeded mistakes, including the two most common ones
@@ -402,6 +405,20 @@ Windows. The first lines of each error (paths shortened):
       = similarly named struct `us_gallon` defined here
    ```
 
+**After the fallback: 5 of 5 pass.** The same mistakes against the newtypes:
+
+| # | First error line |
+|---|---|
+| 1 | ``grain + water`` → expected `Mass`, found `Volume` (and "expected because this is `Mass`") |
+| 2 | ``heat_by(strike)`` → expected `TemperatureDelta`, found `Temperature` |
+| 3 | ``grain_bill(water)`` → expected `Mass`, found `Volume` |
+| 4 | wrong return → expected `Mass` because of return type … expected `Mass`, found `Volume` |
+| 5 | ``Volume::from_us_galons`` → no associated function `from_us_galons` found for struct `Volume`, then lists `Volume::from_liters`, `from_us_gallons`, … |
+
+**Build cost after the fallback:** the newtypes add no dependencies, so a clean build costs what the `f64` baseline
+does. Re-timing on the dev box (2026-12-16) was too noisy to show more: run together, the baseline ranged 4.3–13.7 s,
+and the newtypes measured 13.05 s (median of five, 12.1–13.6 s), with an incremental check of 1.2 s.
+
 ## Open questions
 1. [x] **A physical phone for measurements.** Emulator and simulator start times don't reflect real devices. Is a
    physical Android phone available for T7's cold-start measurement?
@@ -430,6 +447,18 @@ Windows. The first lines of each error (paths shortened):
     that the aliases carry real units (the ACs themselves stay with SPEC-0001's plan).
   - **Timings came from a script, not `cargo build --timings`** ([how T1 measured](#how-t1-measured)).
   - **Recommendation: the option-1B fallback.** T2 waits for the owner's decision.
+- 2026-12-16: **the owner took the `uom` fallback** (ADR-0003 Decision 1, option 1B, pre-decided there; no new ADR).
+  In the T1 PR:
+  - `quantity.rs` rewritten: `Mass`, `Volume`, `TemperatureDelta`, `Time`, `Pressure`, and `VolumeRate` come from one
+    `linear_quantity!` macro (same-kind arithmetic, `f64` scaling and ratios). `Temperature` is hand-written, so two
+    temperatures subtract to a delta and never add. The only cross-kind operators are rate × time and volume ÷ time.
+    Each type has a named constructor and read-out per SPEC-0001 unit, and the exact factors are cited constants in
+    `quantity::factors`.
+  - `uom` removed from the workspace, `bt-units`, and the core allowlist in `xtask/src/arch.rs`, so adding it back
+    is a visible, reviewed change.
+  - PC-1 and the plan's other `uom` wording describe the plan as approved. The [verdict](#uom-verdict-t1) records what
+    replaced it. ADR-0003 is unchanged: its Decision 1 names this fallback. The owner may still want a short
+    superseding ADR, so a reader of ADR-0003 doesn't take `uom` as current (T7 lists it as a follow-up).
 
 ## Retro (on completion)
 Written in T7.
