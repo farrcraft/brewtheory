@@ -40,3 +40,16 @@ Source: [SPEC-0001 § Later](../specs/0001-units-scales-and-preferences.md#later
 | Compound display ("2 lb 3 oz", "1 gal 2 qt") | |
 | User-adjustable display precision | |
 | Translated unit labels | With the rest of localization (see [From M1](#from-m1)) |
+
+## From SPEC-0002
+
+Source: [SPEC-0002 § Later](../specs/0002-calculator-shell-and-brew-day-ergonomics.md#later).
+
+| Idea | Notes |
+|---|---|
+| Search, favorites, and recently used calculators | Favorites and recents are stored data (SPEC-0001 R-22) |
+| Remember inputs across restarts; reopen the last-used calculator | Goes with saving calculator inputs and results (see [From M1](#from-m1)) |
+| Copy or share a result | |
+| Keep the screen awake while a calculator is open | |
+| Manual light/dark theme switch | M1 follows the operating system; a switch is a stored preference |
+| Brew-day "big number" mode: only the primary result, very large | |
