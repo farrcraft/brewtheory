@@ -1,7 +1,7 @@
 ---
 id: PLAN-0002
 title: Hello calculator spike (uom core, mobile projects and CI, WebKit E2E, citation check, measurements)
-status: draft
+status: approved
 created: 2026-12-15
 updated: 2026-12-16
 spec: null               # infrastructure plan; implements the Spike 1 follow-ups of ADR-0002 to ADR-0005 (no product spec)
@@ -345,6 +345,7 @@ Filled in by T1 (`uom`) and T7 (everything else).
   Mac instead of generating the iOS project in CI; T7 measures emulators and simulators only.
 - 2026-12-16: recorded the owner's answers to open questions 3 and 4 (warnings keep ADR-0003's layout; the `uom`
   thresholds stand). No open questions remain.
+- 2026-12-16: approved by owner
 
 ## Retro (on completion)
 Written in T7.
