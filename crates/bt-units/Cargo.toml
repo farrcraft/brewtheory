@@ -8,7 +8,12 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
+uom = { workspace = true }
+thiserror = { workspace = true }
 
+[dev-dependencies]
+approx = { workspace = true }
+proptest = { workspace = true }
 
 # Core crate lints: the workspace baseline plus ADR-0003's no-panic rules.
 # Tests are exempt through crates/clippy.toml. Keep this table identical across bt-* crates.
