@@ -1,7 +1,7 @@
 ---
 id: SPEC-0002
 title: Calculator shell and brew-day ergonomics
-status: draft
+status: accepted
 created: 2026-12-15
 updated: 2026-12-15
 milestone: M1
@@ -374,3 +374,4 @@ All answered by the owner on 2026-12-15.
 - 2026-12-15: created (draft)
 - 2026-12-15: recorded the owner's answers to Q1–Q5: a "use this model by default" action (R-19, AC-33); inputs restored
   after restarts (R-15, R-33 to R-35, AC-31, AC-32); thresholds and test sizes confirmed; a native smoke test in CI (AC-34)
+- 2026-12-15: accepted by the owner
