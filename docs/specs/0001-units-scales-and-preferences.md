@@ -35,18 +35,26 @@ gallons and °F, or in litres and °C, or in °Plato and EBC, gets the same numb
 - A brewer can choose metric or US as their default, override the unit for each kind of quantity, and switch the unit of
   any single value, and their choices survive restarts.
 
-## Non-goals
-- **Units only one calculator uses**, such as pitch-rate units (million cells per mL per °P) or bottle counts. Each
-  calculator's spec defines those, following the rules here.
-- **Refractometer readings.** Converting a refractometer's Brix reading (wort correction factor, alcohol correction) is a
-  calculation in SPEC-0004. This spec only covers Brix as a dissolved-sugar scale.
-- **Imperial (UK) units** (imperial gallon, pint, fluid ounce), and US kitchen and commercial units (tsp, tbsp, cup, barrel).
-  See [Q3](#open-questions).
-- **Compound display** such as "2 lb 3 oz" or "1 gal 2 qt". M1 shows one unit per value.
+**Scope boundaries.** Units that only one calculator uses, such as pitch-rate units (million cells per mL per °P) or
+bottle counts, are defined in that calculator's spec, following the rules here. Converting a *refractometer's* Brix
+reading (wort correction factor, alcohol correction) is a calculation in SPEC-0004; this spec covers Brix only as a
+dissolved-sugar scale.
+
+## Later
+Each item is also in the [backlog](../roadmap/backlog.md#from-spec-0001).
+- **Imperial (UK) units** (imperial gallon, pint, fluid ounce), as extra units or a third unit system (owner, Q3).
+- **Kitchen units** (tsp, tbsp, cup), mainly for priming sugar. A cup of sugar depends on the sugar's bulk density, so
+  this belongs with SPEC-0005's priming calculator (owner, Q3).
+- **Compound display**, such as "2 lb 3 oz" or "1 gal 2 qt". M1 shows one unit per value.
 - **User-adjustable display precision.** M1 uses fixed per-unit precision.
-- **Localized number formats and translated unit labels** (M1 is English only; see [Q5](#open-questions)).
-- Gravity points (GU) as a user-facing unit. The core may use them internally.
-- Storing anything other than unit preferences ([inventory Q5](../inventory/README.md#answers)).
+- **Translated unit labels**, with the rest of localization. M1 is English only; only the decimal separator follows the
+  device locale (R-23).
+
+## Not doing
+- **Gravity points (GU) as a display unit.** They are SG in another notation (1.050 is 50 points), so a separate unit adds
+  a choice without adding information. The core may still use them internally.
+- **Storing anything other than unit preferences in M1.** Saving inputs and results is an M1 Later item
+  ([M1 § Later](../roadmap/M1-calculators.md#later)); this spec stores preferences only (R-22).
 
 ## Users & scenarios
 - **As an** all-grain hobbyist in the US, **I want** every calculator to start in gallons, pounds, ounces, °F, and SG,
@@ -99,6 +107,9 @@ gallons and °F, or in litres and °C, or in °Plato and EBC, gets the same numb
 - **R-14** Every displayed value MUST show its unit label, except where the field's label already includes it.
 - **R-15** The same value in the same unit MUST be formatted identically on every screen. Formatting is owned by the core
   ([ADR-0003](../adr/0003-rust-core-conventions.md) Decision 1); the UI never rounds or converts.
+- **R-23** Displayed numbers MUST use the **device locale's decimal separator** ("1.050" in the US, "1,050" in Germany), with
+  no thousands grouping. Input MUST accept both "." and "," as the decimal separator in every locale; because there is no
+  grouping, "1,050" always means 1.050 (owner, Q5).
 
 ### Preferences
 - **R-16** The user MUST be able to choose a **default unit system**: Metric or US. The system sets the unit for every
@@ -108,7 +119,9 @@ gallons and °F, or in litres and °C, or in °Plato and EBC, gets the same numb
   of them.
 - **R-18** On any input or output field, the user MUST be able to **switch that field's unit** for the current calculation.
   Switching converts the displayed value (the physical quantity stays the same); it doesn't reinterpret the number.
-  A per-field switch doesn't change the user's preferences (see [Q4](#open-questions)).
+  A per-field switch lasts for the current calculation, isn't saved, and doesn't change the user's preferences. Next to a
+  switched field, the user MUST be offered a one-step action to make that unit the default for its quantity kind (R-17)
+  (owner, Q4).
 - **R-19** When the user changes a preference, every open calculator MUST redisplay its inputs and results in the new units
   without losing or changing the underlying values.
 - **R-20** On first launch, the default system SHOULD follow the device's region: **US** for the United States (and its
@@ -121,7 +134,7 @@ gallons and °F, or in litres and °C, or in °Plato and EBC, gets the same numb
 
 ### Supported units
 Unit codes follow [BeerJSON 1.0](https://github.com/beerjson/beerjson) unit identifiers where BeerJSON has one
-(see [Data & interoperability](#data--interoperability-optional)). "Precision" is decimal places shown (R-13).
+(see [Data & interoperability](#data--interoperability)). "Precision" is decimal places shown (R-13).
 
 | Kind | Units (precision) | Physical limits (input) |
 |---|---|---|
@@ -134,12 +147,13 @@ Unit codes follow [BeerJSON 1.0](https://github.com/beerjson/beerjson) unit iden
 | Time | min (0), h (2), days (1) | ≥ 0 |
 | Volume rate (boil-off) | L/h (2), gal/h (2) | ≥ 0 |
 | Pressure (gauge) | kPa (0), bar (2), psi (1) | ≥ 0 in M1 |
-| Gravity | SG (3), °P (1), °Bx (1) | 0.980–1.200 SG, or the equivalent |
+| Gravity | SG (3), °P (1), °Bx (1) | 0.950–1.300 SG, or the equivalent |
 | Color | SRM (1), EBC (0), °L (1) | ≥ 0 SRM; °L ≥ 0.6 (see color rules) |
 | Carbonation | vol (2), g/L (1) | ≥ 0 |
 | Percentage (ABV, attenuation, …) | % (1) | 0–100, unless a calculator's spec says otherwise |
 
-The precisions and gravity limits are proposals; see [Q1](#open-questions).
+The precisions and the gravity limits were confirmed by the owner (Q1). The gravity limits are deliberately wide, so that
+dry wines and very strong meads and dessert-wine musts are accepted (with a warning outside 0–30 °P).
 
 ### Default units
 
@@ -158,7 +172,7 @@ The precisions and gravity limits are proposals; see [Q1](#open-questions).
 | Time, percentage | same in both | |
 
 Gravity and carbonation don't follow the unit system: SG and volumes of CO₂ are the common scales in both. Brewers who
-prefer °P, °Bx, or g/L override them (R-17). These defaults are proposals; see [Q2](#open-questions).
+prefer °P, °Bx, or g/L override them (R-17). These defaults were confirmed by the owner (Q2).
 
 ### Linear conversions (exact by definition)
 Sources: the 1959 international yard and pound agreement and the US customary definitions, as tabulated in
@@ -221,7 +235,7 @@ and E2E tests against the mock command layer.
   physical range there and back returns it within 1 part in 10⁹.
 - **AC-8** For each published point of the reference Plato table between 0 and 30 °P (golden test, with the table cited),
   SG → °P agrees within ±0.05 °P.
-- **AC-9** A property test confirms that SG → °P → SG round trips within 1 × 10⁻⁶ SG for every SG from 0.980 to 1.200.
+- **AC-9** A property test confirms that SG → °P → SG round trips within 1 × 10⁻⁶ SG for every SG from 0.950 to 1.300.
 - **AC-10** Given 12.0 °P, when converted to °Bx, then the result is 12.0 °Bx; and SG → °Bx equals SG → °P.
 - **AC-11** Given 10 SRM, when converted to EBC, then the result is 19.7 EBC (displayed "20 EBC"); and EBC → SRM is the
   exact inverse.
@@ -233,7 +247,7 @@ and E2E tests against the mock command layer.
 **Validation and warnings**
 - **AC-14** Given a non-numeric or non-finite input (empty, "abc", "NaN", "Infinity"), then the field shows an error naming
   it, and no result depends on it.
-- **AC-15** Given −1 L, or −300 °C, or 1.250 SG, or 0.3 °L, then the input is rejected with an error that states the limit
+- **AC-15** Given −1 L, or −300 °C, or 1.350 SG, or 0.3 °L, then the input is rejected with an error that states the limit
   in the field's current unit (e.g. "must be at least −459.7 °F" when the field is in °F).
 - **AC-16** Given 1.140 SG (outside 0–30 °P), when converted to °P, then a result is returned with a warning that states the
   validated range; given 0.996 SG, the result is a negative °P with the same kind of warning.
@@ -243,6 +257,9 @@ and E2E tests against the mock command layer.
 - **AC-18** Given 1.05 SG, then it is displayed "1.050"; given −0.04 °C, then "0.0 °C" (not "-0.0 °C").
 - **AC-19** Given the same value and unit on two different calculator screens, then both show the identical string.
 - **AC-20** Every unit in the unit table has the display precision listed there (a table-driven test).
+- **AC-29** Given the device locale is German, then 1.05 SG is displayed "1,050" and 18.927 L "18,93 L"; given a US locale,
+  "1.050" and "18.93 L". In either locale, a value of 1000 L or more isn't grouped ("1000.00 L" or "1000,00 L", never "1,000.00 L").
+- **AC-30** In either locale, the inputs "1.050" and "1,050" in an SG field are both read as 1.050 SG.
 
 **Preferences**
 - **AC-21** Given the default system is US, then each quantity kind starts in its US default unit; when the user switches to
@@ -261,8 +278,11 @@ and E2E tests against the mock command layer.
 - **AC-27** Given the stored preferences are corrupt or from an unknown version, when the app starts, then it starts with
   defaults and works normally.
 - **AC-28** Given an E2E run with the network blocked, then changing and reloading preferences makes no network request.
+- **AC-31** Given a volume field switched from L to gal, when the user takes the "use gal by default" action, then the
+  volume preference becomes gal and every volume field of that size class shows gal; given a field switched without taking
+  the action, when the calculator is reopened or the app restarts, then the field is back in the preferred unit.
 
-## UX notes (optional)
+## UX notes
 - **Units settings.** One screen, reachable from anywhere in the app (where it lives is [SPEC-0002](../roadmap/M1-calculators.md#specs)'s
   call): a Metric / US toggle at the top, then one row per quantity kind and size class showing its current unit, with
   overridden rows marked, and a "Reset to Metric/US defaults" action. Plain-language row labels ("Batch volume", "Hop and
@@ -271,7 +291,7 @@ and E2E tests against the mock command layer.
   units. It must meet SPEC-0002's touch-target criteria.
 - Errors and warnings appear next to the field they belong to; how they look is SPEC-0002's call.
 
-## Data & interoperability (optional)
+## Data & interoperability
 - Values cross the Rust–UI boundary as `{ "value": number, "unit": "<code>" }`
   ([ADR-0003](../adr/0003-rust-core-conventions.md) Decision 1). Unit codes reuse BeerJSON 1.0 identifiers where they exist
   (`l`, `ml`, `gal`, `floz`, `kg`, `g`, `lb`, `oz`, `C`, `F`, `sg`, `plato`, `brix`, `SRM`, `EBC`, `Lovi`, `vols`, `g/l`,
@@ -280,23 +300,23 @@ and E2E tests against the mock command layer.
   prevents including them in a later export (vision principle 4).
 
 ## Open questions
-- [ ] **Q1: Display precision and gravity limits.** Are the precisions in the [unit table](#supported-units) right (e.g.
-      EBC with no decimals, mL with none, pressure in bar with two)? Is 0.980–1.200 SG the right hard input range?
-      (owner; blocks acceptance)
-- [ ] **Q2: Default units.** Should Metric default to °P for gravity and g/L for carbonation, instead of SG and vol? Is bar
-      the right Metric pressure default, rather than kPa? (owner; blocks acceptance)
-- [ ] **Q3: Imperial and kitchen units.** UK brewers may want imperial gallons and pints, and US brewers measure priming
-      sugar in cups. Proposed: neither is in M1; revisit when someone asks. (owner; doesn't block)
-- [ ] **Q4: Per-field switches.** Proposed: a per-field unit switch lasts for the current calculation and isn't saved, and
-      a quick "use this unit by default" action promotes it to a preference. Alternative: remember per-field switches.
-      (owner; blocks acceptance)
-- [ ] **Q5: Decimal separator.** M1 is English only, but many metric brewers write "1,050". Proposed: M1 displays "." and
-      accepts both "." and "," as the decimal separator on input. (owner; blocks acceptance)
+Q1 to Q5 were answered by the owner on 2026-12-15.
+
+- [x] **Q1: Display precision and gravity limits.** **Answer:** the precisions in the [unit table](#supported-units) as
+      proposed; the hard gravity range is **0.950–1.300 SG** (wider than the proposed 0.980–1.200).
+- [x] **Q2: Default units.** **Answer:** as proposed. Metric uses SG, volumes of CO₂, bar, and EBC; US uses SG, volumes,
+      psi, and SRM ([default units](#default-units)).
+- [x] **Q3: Imperial and kitchen units.** **Answer:** both are [Later](#later), not M1.
+- [x] **Q4: Per-field switches.** **Answer:** a switch lasts for the current calculation and isn't saved, with a one-step
+      "use this unit by default" action (R-18, AC-31).
+- [x] **Q5: Decimal separator.** **Answer:** follow the device locale for display. Input accepts both "." and ","; no
+      thousands grouping (R-23, AC-29, AC-30). The input rule is the drafter's refinement of that answer, for review.
 - [ ] **Q6: Sources to verify.** Before acceptance, an Analyst confirms and cites: the reference Plato table and the
       ±0.05 °P tolerance against it; how far °Brix and °Plato tables differ; the primary source of
       SRM = 1.3546 × °L − 0.76; the ASBC and EBC color method numbers; and the reference conditions and factor for volumes
-      of CO₂ (1.977 vs 1.96 g/L). (analyst;
-      blocks acceptance)
+      of CO₂ (1.977 vs 1.96 g/L). (analyst; blocks acceptance)
 
 ## Changelog
 - 2026-12-15: created (draft)
+- 2026-12-15: recorded the owner's answers to Q1–Q5 (wider gravity range, locale decimal separator, the "use by default"
+  action; R-23, AC-29 to AC-31); restructured to the template's Later / Not doing sections

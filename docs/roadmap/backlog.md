@@ -28,3 +28,15 @@ Source: [M1 § Later](M1-calculators.md#later).
 | Export and import; sync between the user's devices | Sync is in the vision's "Later" horizon |
 | Localization beyond English | Errors already cross the boundary as codes ([ADR-0003](../adr/0003-rust-core-conventions.md) Decision 3) |
 | App-store listings | Unless the release ADR puts them in M1 |
+
+## From SPEC-0001
+
+Source: [SPEC-0001 § Later](../specs/0001-units-scales-and-preferences.md#later).
+
+| Idea | Notes |
+|---|---|
+| Imperial (UK) units: imperial gallon, pint, fluid ounce | As extra units, or a third unit system |
+| Kitchen units (tsp, tbsp, cup) for priming sugar | Needs the sugar's bulk density; belongs with the priming calculator (SPEC-0005) |
+| Compound display ("2 lb 3 oz", "1 gal 2 qt") | |
+| User-adjustable display precision | |
+| Translated unit labels | With the rest of localization (see [From M1](#from-m1)) |
