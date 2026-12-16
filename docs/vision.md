@@ -96,8 +96,9 @@ already requires that nothing blocks adding it).
 - [x] Personas: all-grain hobbyist (primary), technical tinkerer, newer/extract brewer, mead/cider/wine maker (owner, 2026-12-15)
 - [x] Which calculators make the M1 cut? All four groups: unit conversion, gravity/ABV, carbonation, yeast (owner, 2026-12-15)
 - [x] Sync scope and timing: "Later" horizon; export/import until then (owner, 2026-12-15)
-- [ ] **Non-beer depth.** Does the domain model (recipes, batches) cover mead, cider, and wine, or only the calculators?
-      To be settled in the domain-model and interchange ADR. BeerJSON is beer-centric, which bears on that ADR.
+- [x] **Non-beer depth.** The domain model (recipes, batches) **covers mead, cider, and wine**, not just the calculators.
+      BeerJSON is **interchange only**: we own the domain model and map to and from BeerJSON at the edges (owner, 2026-12-15).
+      The domain-model and interchange ADR, due before M2, records this and works out the details.
 - [ ] **Model choice in the UI.** Where the literature offers several models (refractometer, pitch rate), does the user pick
       one, or do we pick one default and show the others only as detail? To be settled in the M1 specs.
 - [ ] **Brew-day ergonomics, measured.** Principle 6 needs testable criteria (minimum touch-target size, contrast,

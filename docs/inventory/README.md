@@ -112,12 +112,19 @@ These are inputs to the vision and the first ADRs.
 8. **Device integrations** (Tilt, iSpindel, BLE hydrometers, controllers): in scope, and when?
 9. **First milestone:** calculators (low risk, quick value) vs. the recipe designer (the core value)?
 
-### Answers so far (2026-12-14)
+### Answers
 
-| # | Question | Answer | Recorded in |
-|---|---|---|---|
-| 1 | Platform | **Local-first with sync** across the user's devices | [vision](../vision.md); [ADR-0002](../adr/0002-platform-and-local-first-architecture.md) (accepted) |
-| 2 | Audience | **Personal tool first**; community/sharing deferred | [vision](../vision.md) |
-| 3 | Offline | **Required**: core features must work with no connection | [vision](../vision.md) |
-| 9 | First milestone | **Calculators/tools** | [vision](../vision.md), [roadmap](../roadmap/README.md) |
-| 4–8 | Stack, storage, interchange, reference data, devices | *Open*: to be settled through ADRs | n/a |
+1–3 and 9 were answered on 2026-12-14, and 4–8 on 2026-12-15.
+Every question is now answered or deliberately deferred to a named ADR or spec. All answers are the owner's.
+
+| # | Question | Answer | Deferred | Recorded in |
+|---|---|---|---|---|
+| 1 | Platform | **Local-first with sync** across the user's devices | Sync approach: its own ADR, "Later" horizon | [vision](../vision.md); [ADR-0002](../adr/0002-platform-and-local-first-architecture.md) (accepted) |
+| 2 | Audience | **Personal tool first**; community/sharing deferred | n/a | [vision](../vision.md) |
+| 3 | Offline | **Required**: core features must work with no connection | n/a | [vision](../vision.md) |
+| 4 | Stack | **Rust core** (layered `bt-*` crates) shared by every client through Tauri 2 commands, with generated TS bindings; React + TypeScript UI | n/a | [ADR-0002](../adr/0002-platform-and-local-first-architecture.md), [ADR-0003](../adr/0003-rust-core-conventions.md), [ADR-0004](../adr/0004-ui-framework.md), [ADR-0005](../adr/0005-repo-layout-and-tooling.md) (accepted) |
+| 5 | Storage | **Local on the device only; no server DB.** Sync is additive and comes later. M1 keeps only preferences, which its plan handles. | Storage engine ADR (SQLite via a Tauri plugin vs. directly from Rust, schema, migrations): **before M2** | [ADR-0002](../adr/0002-platform-and-local-first-architecture.md), [vision § Sync](../vision.md#sync) |
+| 6 | Interchange | **BeerJSON is interchange only**: we own a typed domain model, aligned with BeerJSON, and map to and from BeerJSON 1.0 (and BeerXML import) at the edges. **The domain model supports mead, cider, and wine**, not just beer. | Domain-model and interchange ADR, which records this decision and works out the model's shape, lossy export of non-beer recipes, and BeerXML import: **before M2** | [vision](../vision.md#open-questions); [ADR index](../adr/README.md#anticipated-decisions-not-yet-written) |
+| 7 | Reference data | **Licensing rules:** bundled data must be licensed for redistribution in an MIT app, or be facts we compile ourselves with cited sources. User-defined ingredients are first-class, so the app never depends on a complete catalog. M1 calculators take values as inputs or cited constants, with no catalog. | Reference data ADR choosing the sources, **before the milestone that ships catalogs**. Options include: BJCP numeric ranges, community datasets, manufacturer data, our own curated set, and **user-supplied data imported at runtime** (which sidesteps redistribution licenses) | [ADR index](../adr/README.md#anticipated-decisions-not-yet-written) |
+| 8 | Device integrations | **Out of scope until after batches and brew-day logging exist** ("Someday / maybe"). The architecture must not block them, and ADR-0002 already guarantees that (native BLE, device I/O behind a trait). | Which devices and how: a spec and an ADR when the roadmap reaches them | [vision](../vision.md#scope-by-horizon), [ADR-0002](../adr/0002-platform-and-local-first-architecture.md) |
+| 9 | First milestone | **Calculators/tools** | n/a | [vision](../vision.md), [roadmap](../roadmap/README.md) |
