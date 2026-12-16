@@ -12,6 +12,8 @@ superseded_by: null
 
 # SPEC-NNNN: <Title>
 
+<!-- Every section is required. If one doesn't apply, write "n/a" and why. The docs lint checks this. -->
+
 ## Summary
 One paragraph that says what this is and why it matters to a brewer.
 
@@ -21,8 +23,14 @@ What user need or pain does this address? Link legacy context in `docs/inventory
 ## Goals
 - …
 
-## Non-goals
-- … (be explicit about what's out of scope, to stop scope creep)
+## Later
+Good ideas this spec deliberately leaves out, to stop scope creep. Each one also goes in the
+[backlog](../roadmap/backlog.md) with a link back here.
+- …
+
+## Not doing
+Things BrewTheory won't do, with the reason, so nobody proposes them again without new information.
+- …
 
 ## Users & scenarios
 - **As a** <persona>, **I want** <capability>, **so that** <outcome>.
@@ -43,10 +51,10 @@ Each criterion must be independently testable. Use Given/When/Then where it help
 - **AC-1** Given …, when …, then …
 - **AC-2** …
 
-## UX notes (optional)
+## UX notes
 Key screens, flows, and states (empty, loading, error). Sketches or links.
 
-## Data & interoperability (optional)
+## Data & interoperability
 Entities touched, import/export (e.g. BeerJSON) implications.
 
 ## Open questions

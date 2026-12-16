@@ -15,13 +15,34 @@ How each artifact type is created, reviewed, accepted, and retired.
 - **Done** means every exit criterion is met and every linked spec is `implemented`.
   A `done` milestone moves to `docs/roadmap/completed/`; its row stays in the roadmap index, linking to the new path.
 
+## Every section is required
+
+Every section of the spec and milestone templates is filled in. If a section doesn't apply, write "n/a" and why, so a
+reader can tell a deliberate gap from a forgotten one. The docs lint checks that each required section is present and
+not empty.
+
+Scope has exactly three outcomes, and each has a home:
+
+| Outcome | Where it goes |
+|---|---|
+| **Do now** | Goals, requirements, and acceptance criteria (spec); exit criteria and specs (milestone) |
+| **Do later** | The artifact's **Later** section, *and* a row in the [backlog](../roadmap/backlog.md) |
+| **Don't do** | The artifact's **Not doing** section, with the reason |
+
+## Backlog
+
+[`docs/roadmap/backlog.md`](../roadmap/backlog.md) collects every **Later** item, grouped by the artifact that deferred
+it and linking back to it, so deferred ideas aren't lost in individual specs. Milestone planning draws from it. An item
+leaves the backlog when a milestone or spec takes it up, or when it is ruled out (it then moves to that artifact's
+**Not doing**, with the reason).
+
 ## Specs (the WHAT)
 
 A spec describes behavior visible to users or to other systems. It doesn't describe
 internal design.
 
 1. **Draft:** a human or agent writes it from [the template](../templates/spec.md).
-   Required: problem, goals and non-goals, user stories or scenarios, numbered
+   Every section is required ([above](#every-section-is-required)), including Later and Not doing, numbered
    acceptance criteria (`AC-n`), and open questions.
 2. **Review:** a human reads it. Agents may be asked to critique it for gaps,
    ambiguity, untestable criteria, and conflicts with other specs or ADRs.
