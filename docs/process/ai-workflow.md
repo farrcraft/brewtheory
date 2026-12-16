@@ -33,7 +33,8 @@ And ends by:
    `just check` passes.
 2. Updating the artifact it worked on (status, checklist, changelog)
 3. Recording any **new decision** as a `proposed` ADR. Don't bury decisions in code or PR text.
-4. Recording **open questions** in the artifact, not just in chat
+4. Recording **open questions** in the artifact, not just in chat; and deferred ideas in its **Later** section and the
+   [backlog](../roadmap/backlog.md)
 5. Summarizing what was done, what was verified, and what is left
 
 ## Prompts by stage (starting points)
@@ -74,7 +75,8 @@ And ends by:
 
 In place (PLAN-0001):
 - The docs lint (`just docs-lint`, part of `just check` and CI): front matter schema, valid statuses, resolvable links,
-  index tables in sync, closed plans and milestones in `completed/`
+  index tables in sync, closed plans and milestones in `completed/`, and every required spec and milestone section
+  present and not empty
 - A PR template that requires plan, task, and AC references (`.github/pull_request_template.md`)
 
 Candidates:

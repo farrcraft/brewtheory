@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { parseFrontMatter } from "./frontmatter.ts";
-import { extractLinks, githubSlug, headingAnchors, isLocalLink } from "./markdown.ts";
+import { extractLinks, githubSlug, h2Sections, headingAnchors, isLocalLink } from "./markdown.ts";
 
 describe("githubSlug", () => {
   test("matches the anchors GitHub generates", () => {
@@ -63,5 +63,18 @@ describe("parseFrontMatter", () => {
         { line: 4, message: "expected `key: value`, found `- item`" },
       ],
     });
+  });
+});
+
+describe("h2Sections", () => {
+  test("lists level-2 sections with whether they have content, ignoring fenced headings", () => {
+    const text =
+      "---\nid: M1\n---\n# Title\n\n## Goal\nShip it.\n\n## Empty\n\n### Sub\n## Code\n```\n## Not a heading\n```\n## Last\n";
+    assert.deepEqual(h2Sections(text), [
+      { title: "Goal", line: 6, hasContent: true },
+      { title: "Empty", line: 9, hasContent: true },
+      { title: "Code", line: 12, hasContent: true },
+      { title: "Last", line: 16, hasContent: false },
+    ]);
   });
 });

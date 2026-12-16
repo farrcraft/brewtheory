@@ -76,7 +76,9 @@ finish before the first spec's implementation plan is approved, because it can t
 - **Not needed for M1:** storage engine and domain model (before M2), reference data (no catalogs in M1), sync.
   Preference persistence is an implementation detail of SPEC-0001's plan ([inventory Q5](../inventory/README.md#answers)).
 
-## Out of scope (deferred to later milestones)
+## Later
+Deferred to later milestones; each item is also in the [backlog](backlog.md#from-m1).
+
 - Recipes, equipment profiles, and batches. Calculators take their inputs directly (e.g. boil-off rate, batch volume); they
   don't read them from a saved profile.
 - Reference catalogs. No yeast-strain, sugar, or style database: inputs are values the user types, or cited constants
@@ -86,6 +88,10 @@ finish before the first spec's implementation plan is approved, because it can t
 - Localization beyond English. Errors already cross the boundary as codes ([ADR-0003](../adr/0003-rust-core-conventions.md)
   Decision 3), so it stays possible.
 - App-store listings, unless the release ADR chooses them.
+
+## Not doing
+n/a: M1 rules nothing out beyond the vision's product-wide [non-goals](../vision.md#non-goals-for-now) (accounts,
+telemetry, a hosted service, commercial-brewery features).
 
 ## Notes / risks
 - **Risk: a wide first milestone.** The inventory lessons say every earlier attempt stalled before shipping. Mitigations:
