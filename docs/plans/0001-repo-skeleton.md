@@ -1,7 +1,7 @@
 ---
 id: PLAN-0001
 title: Repository skeleton — clean slate, workspaces, tooling, CI
-status: in-progress
+status: done
 created: 2026-12-14
 updated: 2026-12-15
 spec: null               # infrastructure plan; implements ADR-0005 (no product spec)
@@ -103,7 +103,7 @@ This is infrastructure, so it has no product spec. Its verification targets are 
 - **Depends on:** T2 · **Parallel:** no · **Actor:** agent, with approval to push the tag
 - **Work:** `git tag -a legacy-2022 -m "Final state of the 2022 Go/Electron codebase (GPL-3.0)"` on the current `main` head. The owner pushes the tag.
 - **Verification:** `git ls-remote --tags origin legacy-2022` resolves to the expected commit.
-- [x] tag created locally on `ded85b0`; awaiting owner push
+- [x] tag created locally on `ded85b0` (annotated tag object `b916f9a`); pushed by the owner with T10, see the 2026-12-15 T10 changelog entry
 
 ### T4: Clean slate and MIT license
 - **Criteria:** PC-3
@@ -236,7 +236,7 @@ This is infrastructure, so it has no product spec. Its verification targets are 
 - **Verification:**
   - `gh api repos/farrcraft/brewtheory/rulesets` (or the branch-protection endpoint) shows the rules.
   - A direct push to `main` is rejected.
-- [ ] done
+- [x] done (ruleset `main` active; direct push rejected with GH013; see the 2026-12-15 T10 changelog entry)
 
 ## Test strategy
 | Criterion | Verification |
@@ -382,5 +382,43 @@ This is infrastructure, so it has no product spec. Its verification targets are 
     PR template from "candidates" to "in place".
   - **M0:** the `CLAUDE.md` and "repo skeleton with CI green" exit criteria are ticked. CI was green on PR #4.
 
+- 2026-12-15: T10 done. What was applied and checked:
+  - **Ruleset `main`:** active on the default branch with no bypass actors, applied by the owner in the UI. It contains:
+    - `deletion` and `non_fast_forward`;
+    - `required_linear_history`;
+    - `pull_request`: squash only, 0 approvals, because a solo owner can't approve their own PR;
+    - `required_status_checks`: `ci` and `build` from GitHub Actions (integration 15368), without the up-to-date
+      requirement.
+
+    The UI also added `require_extra_approval_for_unattributed_changes`.
+  - **Repo merge settings:** merge commits and rebase merges turned off (API), so the UI offers only squash, in line
+    with the ruleset.
+  - **Secret scanning and push protection** turned on by the owner. The setting is under Settings → Advanced Security →
+    Secret Protection.
+  - **Renovate GitHub App** installed by the owner. It skipped onboarding because `renovate.json` exists, and opened
+    the Dependency Dashboard (issue #6).
+  - **The direct-push check,** run as the owner at the owner's request: an empty commit pushed to `refs/heads/main` was
+    rejected with `GH013` ("Changes must be made through a pull request", "2 of 2 required status checks are
+    expected"). `main` stayed at `9b992d7`.
+  - **PC-2 gap found:** the `legacy-2022` tag from T3 was never pushed. The owner pushes it with this branch.
+
 ## Retro (on completion)
-_TBD_
+**What differed from the plan:**
+- **The core-purity bans are in `deny.core.toml`, run per crate by `cargo xtask deny-core`.** cargo-deny can't scope
+  bans to some workspace members. The crate-direction check grew into an xtask that also enforces ADR-0003's
+  dependency allowlist and the MIT manifests (T5).
+- **The repo checks are a TypeScript workspace package, `tools/repo-tools`, with no runtime dependencies.** The docs lint
+  checks much more than the plan listed (T7).
+- **Prettier doesn't format Markdown,** so accepted ADRs aren't rewritten; the docs lint covers docs (T7).
+- **The required checks are aggregator jobs.** `build` path-filters inside the workflow, so a required check is never
+  left pending (T8).
+- **The legacy tag wasn't pushed when T3 ran.** That was only noticed while closing T10, so the PR that closes the plan
+  carries the push.
+- **The owner, not an agent, applied the protection settings,** apart from the squash-only merge setting.
+
+**Follow-ups:**
+- **PLAN-0002:** real calculation code and `uom`, mobile projects and the `mobile` workflow, WebKit E2E, and a check
+  that formulas cite their sources.
+- **gitleaks-action:** it needs a `GITLEAKS_LICENSE` secret or a switch to the MIT binary if the repo moves to an
+  organization.
+- **T9's fresh-session check of `CLAUDE.md`** is still the owner's.
