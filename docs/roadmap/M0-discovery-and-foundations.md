@@ -15,7 +15,7 @@ An agent can pick up an accepted spec and implement it with no further setup.
 - [x] Legacy inventory complete ([docs/inventory](../inventory/README.md))
 - [x] SDLC process, templates, and indexes drafted ([docs/process](../process/README.md))
 - [x] ADR-0001 (process) accepted
-- [ ] Vision written ([`docs/vision.md`](../vision.md), draft started): audience/personas, principles, non-goals
+- [ ] Vision written ([`docs/vision.md`](../vision.md), full draft awaiting the owner's acceptance): audience/personas, principles, non-goals
 - [ ] Inventory open questions answered or deliberately deferred
 - [ ] Foundational ADRs accepted: platform, core language/runtime, frameworks, storage, domain model/interchange, repo layout and tooling
 - [ ] M1 defined, with its specs drafted
