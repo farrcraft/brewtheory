@@ -4,7 +4,7 @@ Process: [lifecycle.md § Specs](../process/lifecycle.md#specs-the-what) · Temp
 
 | ID | Title | Milestone | Status |
 |---|---|---|---|
-| (none yet) | | | |
+| [SPEC-0001](0001-units-scales-and-preferences.md) | Units, scales, and unit preferences | M1 | draft |
 
 ## Candidate specs (from the [feature catalog](../inventory/README.md#consolidated-feature-catalog))
 
