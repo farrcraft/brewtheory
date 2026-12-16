@@ -189,35 +189,84 @@ NIST Special Publication 811 (Guide for the Use of the SI), Appendix B.
 | °F ↔ °C | °F = °C × 9/5 + 32 (absolute); Δ°F = Δ°C × 9/5 (difference) |
 
 ### Gravity: SG, °Plato, °Brix
-- **Reference:** °Plato is percent extract by weight (g of sucrose-equivalent extract per 100 g of solution), defined by
-  its relationship to specific gravity in the published **Plato tables** (the extract table in the ASBC Methods of
-  Analysis, derived from Plato's 1900 tables for the Kaiserliche Normal-Eichungskommission; the exact table and edition are
-  confirmed under [Q6](#open-questions)).
-- **Behavior:** SG ↔ °P conversion MUST agree with the reference table to within **±0.05 °P** from 0 to 30 °P
-  (SG ≈ 1.000 to 1.129), and round trips MUST agree within 1 × 10⁻⁶ SG (R-7). Which fit or interpolation achieves this is
-  an implementation choice, and its source is cited in code ([ADR-0003](../adr/0003-rust-core-conventions.md) Decision 4).
-  A commonly used fit is the cubic °P = −616.868 + 1111.14·SG − 630.272·SG² + 135.997·SG³; its accuracy against the table
-  must be verified before it is chosen.
+- **Reference table:** °Plato is percent extract by mass (g of sucrose-equivalent extract per 100 g of solution), defined
+  by the **ASBC tables**: American Society of Brewing Chemists, *Tables Related to Determinations on Wort, Beer, and
+  Brewing Sugars and Syrups*, Table 1 "Extract in wort and beer" (St. Paul, MN, 2004). They are the ASBC's version of
+  Domke, Harting & Plato, *Die Dichte, Ausdehnung und Kapillarität von Lösungen reinen Rohrzuckers in Wasser*,
+  Wissenschaftliche Abhandlungen der Kaiserlichen Normal-Aichungs-Kommission (1900) [S1, S2].
+- **SG basis:** "SG" in these conversions is **apparent specific gravity at 20 °C/20 °C** (weighed in air), the basis of
+  both the ASBC and NBS tables [S1, S3]. Correcting a hydrometer read at another temperature is SPEC-0004's calculation.
+- **Golden-test table:** the ASBC tables are copyrighted, so the golden tests use the public-domain **NBS sucrose table**,
+  Bates et al., NBS Circular C440 (1942), Table 114, "Brix, apparent density, apparent specific gravity, and grams of
+  sucrose per 100 ml of sugar solutions", apparent specific gravity 20°/20 °C [S3]. It comes from the same lineage of
+  sucrose density measurements, and the Brix and Plato values for one SG differ by less than ±0.0005, and by at most
+  about 0.002 near 0 [S4], far inside the tolerance below.
+- **Behavior:** SG ↔ °P conversion MUST agree with the golden-test table to within **±0.05 °P** from 0 to 30 °P
+  (SG 1.00000 to 1.12913 in Table 114), and round trips MUST agree within 1 × 10⁻⁶ SG (R-7). Which fit or interpolation
+  achieves this is an implementation choice, and it MUST have a citable source
+  ([ADR-0003](../adr/0003-rust-core-conventions.md) Decision 4). Checked against Table 114 (2026-12-15):
+  - Buhl's third-order fit to the ASBC tables, °P = −613.9427 + 1102.9079·SG − 622.5576·SG² + 133.5892·SG³ [S2, eq. 41],
+    is within 0.026 °P from 0 to 30 °Bx, although it was fitted only up to SG 1.083 (about 20 °P).
+  - The widely copied cubic °P = −616.868 + 1111.14·SG − 630.272·SG² + 135.997·SG³ is within 0.025 °P, but no primary
+    source for it was found, so it isn't eligible.
+  - Other cited candidates: Cutaia, Reid & Speers (2009), an eighth-order fit with RMSE under 3.6 × 10⁻⁴ °P against the
+    ASBC tables [S2]; and interpolation of Table 114 itself.
 - **Validity:** outside 0–30 °P (SG below about 1.000 or above about 1.129) the conversion still runs, with a warning (R-12).
   Below SG 1.000, as in a finished beer or wine, °P is negative; that is "apparent extract" and is shown with the warning.
-- **Brix:** °Brix measures dissolved sucrose by weight, as °P does. For density-based (hydrometer) values, M1 treats
-  **°Bx as numerically equal to °P**. Brix and Plato tables differ only slightly; see [Q6](#open-questions). A
+- **Brix:** °Brix measures dissolved sucrose by mass, as °P does. For density-based (hydrometer) values, M1 treats
+  **°Bx as numerically equal to °P**: "Plato and Brix are, for all but the most exacting applications, the same" [S4], and
+  the difference is below the precision of brewing instruments and below M1's 0.1 °Bx display precision. A
   refractometer's Brix reading is *not* this: converting it needs SPEC-0004's correction.
 
 ### Color: SRM, EBC, °Lovibond
-- **SRM ↔ EBC:** EBC = 1.97 × SRM. Both scales measure absorbance at 430 nm; SRM uses a ½-inch cell and EBC a 1 cm cell
-  with a factor of 25, and 25 / 12.7 ≈ 1.97. Sources: ASBC Methods of Analysis, Beer-10 (color); EBC Analytica 9.6.
-- **SRM ↔ °L:** SRM = 1.3546 × °L − 0.76 (and its inverse). This empirical relationship is widely used in brewing software;
-  its primary source must be confirmed and cited before acceptance ([Q6](#open-questions)).
+- **Definitions:** both scales measure absorbance at 430 nm of a turbidity-free sample. **SRM** is 10 × A₄₃₀ in a ½-inch
+  (12.7 mm) cell, which is 12.7 × A₄₃₀ in a 1 cm cell: ASBC Methods of Analysis, Beer-10, Part A "Spectrophotometric Color
+  Method" [S5]. **EBC** is 25 × A₄₃₀ in a 1 cm cell: Analytica-EBC method 9.6 "Colour of Beer: Spectrophotometric Method"
+  (with 8.5 for wort) and MEBAK method B-400.03.110 [S6].
+- **SRM ↔ EBC:** EBC = SRM × 25 / 12.7, so the factor that follows from the two definitions is **1.9685**. Brewing references
+  round it to **1.97**. Which one M1 uses is [Q7](#open-questions); the difference is 0.08 %, under 0.1 EBC below 125 EBC.
+- **SRM ↔ °L:** SRM = 1.3546 × °L − 0.76, and its inverse °L = (SRM + 0.76) / 1.3546. It is the relationship used across
+  brewing software. The only stated origin is Wikipedia's "Standard Reference Method" article: a "comparison of EBC and
+  Lovibond data published by modern maltsters", with no citation [S7]. No primary source was found. It matches the
+  maltster convention °L = 0.375 × EBC + 0.56 once SRM = EBC / 1.97 is substituted (1 / 1.3546 / 1.97 ≈ 0.3747 and
+  0.76 / 1.3546 ≈ 0.561), so it is a consistent convention rather than one author's fit. Whether a secondary citation is enough is [Q8](#open-questions).
 - **Validity:** the °L relationship gives a negative SRM below about 0.56 °L, so °L inputs below 0.6 are rejected (R-11).
-  °Lovibond is a malt color scale; showing a *beer's* color in °L is an approximation and SHOULD carry a note in the formula
-  detail.
+  It fits pale colors best ("10 °L ~ 12.7 SRM") and worsens for darker beers and worts [S7]. °Lovibond is a malt color
+  scale; showing a *beer's* color in °L is an approximation and SHOULD carry a note in the formula detail.
 
 ### Carbonation: volumes and g/L
-- One **volume** of CO₂ is the volume of gas, measured at 0 °C and 101.325 kPa, dissolved per volume of beer. The density
-  of CO₂ at those conditions is about **1.977 g/L**, so **g/L = vol × 1.977**.
-- Source: CO₂ gas density at STP (NIST Chemistry WebBook). Some references use 1.96 or 2.0; the reference conditions behind
-  "volumes" must be confirmed before acceptance ([Q6](#open-questions)).
+- **Definition:** one **volume** of CO₂ is the volume the dissolved gas would occupy at **0 °C and 101.325 kPa** (STP),
+  per volume of beer [S8].
+- **Factor:** g/L = vol × ρ(CO₂ at STP). The measured (real-gas) density of CO₂ at 273.15 K and 1 atm is
+  **1.9768 kg/m³** (NIST Chemistry WebBook, SRD 69, from the Span & Wagner equation of state, uncertainty 0.03–0.05 %)
+  [S9], so **g/L = vol × 1.977**. The other common factor, **1.96**, is the ideal-gas value (44.0095 g/mol ÷ 22.414 L/mol
+  = 1.9635), used for example by UF/IFAS [S8]; "about 2" is a rule of thumb. Which one M1 uses is [Q9](#open-questions);
+  they differ by 0.9 %.
+
+### Sources
+- **[S1]** American Society of Brewing Chemists. *Tables Related to Determinations on Wort, Beer, and Brewing Sugars and
+  Syrups*, Table 1 "Extract in wort and beer". St. Paul, MN: ASBC, 2004.
+- **[S2]** Buhl, J. "Physical Equations Relating Extract and Relative Density." *Journal of the American Society of Brewing
+  Chemists* (2023), [doi:10.1080/03610470.2023.2267947](https://doi.org/10.1080/03610470.2023.2267947); pre-print v1.7
+  (2024-01-05) at [osf.io/9wfym](https://osf.io/9wfym/). Reviews the published fits (Robbins 1975, Siebert 1980,
+  Lincoln 1987, Cutaia et al. 2009) and cites Domke, Harting & Plato (1900).
+- **[S3]** Bates, F. J., and associates. *Polarimetry, Saccharimetry and the Sugars*. NBS Circular C440, 1942, Table 114,
+  pp. 632–643 ([archive.org](https://archive.org/details/circularofbureau440bate/page/632)).
+- **[S4]** Wikipedia, "Brix" (revision 1366665179, 2026-07-29), section "Specific gravity"
+  ([link](https://en.wikipedia.org/w/index.php?title=Brix&oldid=1366665179)). Secondary.
+- **[S5]** ASBC Methods of Analysis, Beer-10 "Color", Part A "Spectrophotometric Color Method"
+  ([doi:10.1094/ASBCMethod-Beer10](https://doi.org/10.1094/ASBCMethod-Beer10)).
+- **[S6]** Analytica-EBC, method 9.6 "Colour of Beer: Spectrophotometric Method (IM)" and 8.5 (wort); MEBAK
+  B-400.03.110 "Color of Wort and Beer – Spectrophotometric Method" (2023).
+- **[S7]** Wikipedia, "Standard Reference Method" (revision 1352701504, 2026-05-05)
+  ([link](https://en.wikipedia.org/w/index.php?title=Standard_Reference_Method&oldid=1352701504)). Secondary; the
+  1.3546 relationship is uncited there.
+- **[S8]** "A Guide to Carbonating Beverages at Small Scale" (FSHN20-34/FS379), UF/IFAS Extension
+  ([ask.ifas.ufl.edu/publication/FS379](https://ask.ifas.ufl.edu/publication/FS379)). Secondary; its STP definition and
+  1.96 g/L factor were read from search excerpts, and the page couldn't be fetched in full.
+- **[S9]** NIST Chemistry WebBook, SRD 69, "Thermophysical Properties of Fluid Systems": carbon dioxide, isothermal
+  properties at 273.15 K
+  ([query](https://webbook.nist.gov/cgi/fluid.cgi?Action=Load&ID=C124389&Type=IsoTherm&Digits=5&PLow=1&PHigh=1&PInc=1&T=273.15&RefState=DEF&TUnit=K&PUnit=atm&DUnit=kg%2Fm3&HUnit=kJ%2Fmol&WUnit=m%2Fs&VisUnit=uPa*s&STUnit=N%2Fm)).
 
 ## Acceptance criteria
 Linear and empirical conversions are verified by core unit tests (golden and property tests); preference behavior by UI
@@ -233,16 +282,17 @@ and E2E tests against the mock command layer.
   (no 32° offset).
 - **AC-7** For every linear unit pair in the unit table, a property test confirms that converting any value in the
   physical range there and back returns it within 1 part in 10⁹.
-- **AC-8** For each published point of the reference Plato table between 0 and 30 °P (golden test, with the table cited),
-  SG → °P agrees within ±0.05 °P.
+- **AC-8** For each point of NBS C440 Table 114 from 0 to 30 °Bx [S3] (golden test, with the table cited), SG → °P agrees
+  within ±0.05 °P.
 - **AC-9** A property test confirms that SG → °P → SG round trips within 1 × 10⁻⁶ SG for every SG from 0.950 to 1.300.
 - **AC-10** Given 12.0 °P, when converted to °Bx, then the result is 12.0 °Bx; and SG → °Bx equals SG → °P.
-- **AC-11** Given 10 SRM, when converted to EBC, then the result is 19.7 EBC (displayed "20 EBC"); and EBC → SRM is the
+- **AC-11** Given 10 SRM, when converted to EBC, then the result is 19.685 EBC with the definitional factor, or 19.7 EBC
+  with the rounded one (± 10⁻⁹ relative, per [Q7](#open-questions)), displayed "20 EBC" either way; and EBC → SRM is the
   exact inverse.
 - **AC-12** Given 10 °L, when converted to SRM, then the result is 12.786 SRM (± 0.001); and the inverse round trips
   within 10⁻⁹.
-- **AC-13** Given 2.5 vol of CO₂, when converted to g/L, then the result is 4.94 g/L (± 0.01, using the factor confirmed
-  by Q6).
+- **AC-13** Given 2.5 vol of CO₂, when converted to g/L, then the result is 4.94 g/L with the 1.977 factor, or 4.90 g/L
+  with 1.96 (± 0.01, per [Q9](#open-questions)).
 
 **Validation and warnings**
 - **AC-14** Given a non-numeric or non-finite input (empty, "abc", "NaN", "Infinity"), then the field shows an error naming
@@ -311,10 +361,23 @@ Q1 to Q5 were answered by the owner on 2026-12-15.
       "use this unit by default" action (R-18, AC-31).
 - [x] **Q5: Decimal separator.** **Answer:** follow the device locale for display. Input accepts both "." and ","; no
       thousands grouping (R-23, AC-29, AC-30). The input rule is the drafter's refinement of that answer, for review.
-- [ ] **Q6: Sources to verify.** Before acceptance, an Analyst confirms and cites: the reference Plato table and the
-      ±0.05 °P tolerance against it; how far °Brix and °Plato tables differ; the primary source of
-      SRM = 1.3546 × °L − 0.76; the ASBC and EBC color method numbers; and the reference conditions and factor for volumes
-      of CO₂ (1.977 vs 1.96 g/L). (analyst; blocks acceptance)
+- [x] **Q6: Sources to verify.** Checked by an Analyst on 2026-12-15; see [Sources](#sources). Confirmed: the reference
+      table (ASBC 2004, from Plato 1900) and the SG basis (apparent, 20 °C/20 °C); the ±0.05 °P tolerance is achievable
+      with a cited fit (Buhl's cubic is within 0.026 °P of NBS Table 114 over 0–30 °P); °Bx and °P differ by under
+      0.002, so treating them as equal stands; the color methods (ASBC Beer-10 A, Analytica-EBC 9.6, MEBAK B-400.03.110);
+      and the CO₂ reference conditions (0 °C, 101.325 kPa). Changed: the uncited cubic is no longer offered, and the golden
+      tests use the public-domain NBS table (AC-8). Three findings need the owner: Q7 to Q9.
+- [ ] **Q7: SRM ↔ EBC factor.** The definitions give 25 / 12.7 = 1.9685; brewing references use 1.97. **Recommendation:**
+      1.9685, because it follows exactly from the two cited methods and avoids an unexplained rounding; displayed values
+      are the same in practice. (owner; blocks acceptance)
+- [ ] **Q8: SRM ↔ °L source.** No primary source for SRM = 1.3546 × °L − 0.76 was found; only an uncited Wikipedia
+      statement. Options: (a) keep it, citing Wikipedia as a secondary source, with the formula detail saying the primary
+      source is unknown; (b) drop °L as a *beer* color unit in M1 and bring it back with malt colors in the recipe
+      designer, where maltster data can be cited directly. **Recommendation:** (a): brewers expect °L, the vision lists it
+      (principle 7), and the formula detail is honest about its basis. (owner; blocks acceptance)
+- [ ] **Q9: CO₂ factor.** 1.977 g/L per volume (NIST real-gas density at the definition's STP) or 1.96 (the ideal-gas
+      value most brewing guides print)? **Recommendation:** 1.977, the physically correct value for the stated definition,
+      with the formula detail noting that 1.96 is the ideal-gas value. (owner; blocks acceptance)
 
 ## Changelog
 - 2026-12-15: created (draft)
@@ -322,3 +385,6 @@ Q1 to Q5 were answered by the owner on 2026-12-15.
   action; R-23, AC-29 to AC-31); restructured to the template's Later / Not doing sections
 - 2026-12-15: R-22 widened to include SPEC-0002's calculator state (last inputs, default models), after the owner's
   answers to SPEC-0002 Q1 and Q2; removed the matching Not doing item
+- 2026-12-15: Q6 source check (Analyst): added the [Sources](#sources) list; pinned the Plato reference table, the SG basis,
+  and the color methods; golden tests use NBS C440 Table 114 (AC-8); removed the uncited cubic; raised Q7 to Q9
+  (SRM ↔ EBC factor, SRM ↔ °L source, CO₂ factor) and made AC-11 and AC-13 follow their answers
