@@ -3,7 +3,7 @@ id: PLAN-0002
 title: Hello calculator spike (uom core, mobile projects and CI, WebKit E2E, citation check, measurements)
 status: draft
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 spec: null               # infrastructure plan; implements the Spike 1 follow-ups of ADR-0002 to ADR-0005 (no product spec)
 milestone: M1
 adrs: [ADR-0002, ADR-0003, ADR-0004, ADR-0005]
@@ -81,7 +81,7 @@ gap is recorded, not worked around.
   where they are deferred, the backlog.
 
 ### `uom` fallback thresholds
-For the owner to approve with the plan. Measured on the Windows dev box and on CI ubuntu, against a baseline of the same
+Confirmed by the owner (2026-12-16, [open question 4](#open-questions)). Measured on the Windows dev box and on CI ubuntu, against a baseline of the same
 code with plain `f64` aliases. Any one of these recommends the fallback:
 - `uom` adds more than **30 s** to a clean `cargo build -p bt-calc`;
 - an incremental `cargo check -p bt-calc` after a one-line edit in `bt-units` takes more than **5 s**;
@@ -105,7 +105,8 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
   conversion outside its validated range also warns, and conversions live in `bt-units`. The plan keeps ADR-0003's
   layout: `bt-units` conversions return their value together with a plain *range check* (validated range and whether
   the input is inside it), and `bt-calc` turns that into a `CalcWarning`. That is an implementation detail inside the
-  ADR, not a new decision. If T1 or T2 finds it can't stay that way, they stop and raise it ([open question 3](#open-questions)).
+  ADR, not a new decision, and the owner confirmed it ([open question 3](#open-questions)). If T1 or T2 finds it can't
+  stay that way, they stop and raise it.
 - **The command.** `convert_gravity(input: QuantityDto, to: GravityUnitDto) -> Result<GravityResultDto, ErrorDto>`, in
   the app crate. `QuantityDto` is `{ value, unit }`. The result carries the value, the core's display string, warnings
   as `{ code, params }`, and the model's source id. DTOs live in the app crate and map from core types (ADR-0003
@@ -331,17 +332,19 @@ Filled in by T1 (`uom`) and T7 (everything else).
    performance-budget ADR says so.
 2. [x] **A Mac.** Does the owner have a Mac for running `tauri ios init` and the iOS build locally?
    **Answer (owner, 2026-12-15):** yes, an M1 Mac (Apple silicon). T5 and T7's iOS measurements run in agent sessions on it.
-3. [ ] **Where conversion warnings live.** The plan keeps ADR-0003's layout ([Approach](#approach)): `bt-units` returns
-   range checks and `bt-calc` turns them into warnings. If the owner would rather have one warning type in `bt-units`,
-   used by both crates, that changes ADR-0003's crate contents table and needs a superseding ADR. Recommended: keep
-   the plan's approach.
-4. [ ] **The `uom` thresholds** ([above](#uom-fallback-thresholds)). Approving the plan approves them, unless the owner
-   changes them.
+3. [x] **Where conversion warnings live.** The plan keeps ADR-0003's layout ([Approach](#approach)): `bt-units` returns
+   range checks and `bt-calc` turns them into warnings. The alternative, one warning type in `bt-units` used by both
+   crates, would change ADR-0003's crate contents table and need a superseding ADR.
+   **Answer (owner, 2026-12-16):** keep ADR-0003's layout.
+4. [x] **The `uom` thresholds** ([above](#uom-fallback-thresholds)).
+   **Answer (owner, 2026-12-16):** the thresholds are fine as written.
 
 ## Changelog
 - 2026-12-15: drafted
 - 2026-12-15: recorded the owner's answers to open questions 1 and 2 (no Android device; an M1 Mac). T5 now runs on the
   Mac instead of generating the iOS project in CI; T7 measures emulators and simulators only.
+- 2026-12-16: recorded the owner's answers to open questions 3 and 4 (warnings keep ADR-0003's layout; the `uom`
+  thresholds stand). No open questions remain.
 
 ## Retro (on completion)
 Written in T7.
