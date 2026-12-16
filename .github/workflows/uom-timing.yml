@@ -1,0 +1,69 @@
+# TEMPORARY (PLAN-0002 T1): times bt-calc builds with uom (this branch) and with plain f64 (plan-0002/t1-baseline)
+# on CI ubuntu. Removed before the T1 PR merges.
+name: uom-timing
+
+on:
+  push:
+    branches: [plan-0002/t1-uom]
+
+permissions:
+  contents: read
+
+jobs:
+  timing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: uom
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: baseline
+          ref: plan-0002/t1-baseline
+          persist-credentials: false
+      - name: Install the pinned toolchain
+        working-directory: uom
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Time both
+        run: |
+          cat > time_core.py <<'PY'
+          """PLAN-0002 T1: time bt-calc builds with and without uom. Usage: time_core.py <repo> <target-dir> [runs]"""
+          import os, shutil, statistics, subprocess, sys, time
+          
+          repo, target = sys.argv[1], sys.argv[2]
+          runs = int(sys.argv[3]) if len(sys.argv) > 3 else 3
+          env = dict(os.environ, CARGO_TARGET_DIR=target, CARGO_INCREMENTAL="1")
+          edit_file = os.path.join(repo, "crates", "bt-units", "src", "format.rs")
+          MARK = "/// \"-0.0\" becomes \"0.0\" (SPEC-0001 AC-18)."
+          
+          def cargo(*args):
+              t = time.perf_counter()
+              subprocess.run(["cargo", *args], cwd=repo, env=env, check=True, capture_output=True)
+              return time.perf_counter() - t
+          
+          clean = []
+          for _ in range(runs):
+              shutil.rmtree(target, ignore_errors=True)
+              clean.append(cargo("build", "-p", "bt-calc"))
+          
+          cargo("check", "-p", "bt-calc")
+          original = open(edit_file, encoding="utf-8").read()
+          incremental = []
+          try:
+              for i in range(runs):
+                  with open(edit_file, "w", encoding="utf-8", newline="\n") as f:
+                      f.write(original.replace(MARK, MARK + f"\n/// edit {i}", 1))
+                  incremental.append(cargo("check", "-p", "bt-calc"))
+          finally:
+              with open(edit_file, "w", encoding="utf-8", newline="\n") as f:
+                  f.write(original)
+          
+          fmt = lambda xs: f"median {statistics.median(xs):.2f}s (runs: {', '.join(f'{x:.2f}' for x in xs)})"
+          print(f"clean build -p bt-calc: {fmt(clean)}")
+          print(f"incremental check -p bt-calc after bt-units edit: {fmt(incremental)}")
+          PY
+          nproc
+          echo "== uom"; python3 time_core.py "$PWD/uom" "$RUNNER_TEMP/target-uom" 3
+          echo "== f64 baseline"; python3 time_core.py "$PWD/baseline" "$RUNNER_TEMP/target-f64" 3
