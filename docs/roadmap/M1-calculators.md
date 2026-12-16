@@ -48,7 +48,7 @@ In delivery order. IDs are reserved here; each spec is drafted in its own sessio
 
 | Spec | Title | Covers | Depends on | Status |
 |---|---|---|---|---|
-| [SPEC-0001](../specs/0001-units-scales-and-preferences.md) | Units, scales, and unit preferences | The supported units and scales for every M1 quantity (volume, mass, temperature and temperature change, pressure, gravity, color, CO₂, …); conversions and their accuracy; display precision; the default system and per-value overrides; how preferences persist | n/a | draft |
+| [SPEC-0001](../specs/0001-units-scales-and-preferences.md) | Units, scales, and unit preferences | The supported units and scales for every M1 quantity (volume, mass, temperature and temperature change, pressure, gravity, color, CO₂, …); conversions and their accuracy; display precision; the default system and per-value overrides; how preferences persist | n/a | accepted |
 | [SPEC-0002](../specs/0002-calculator-shell-and-brew-day-ergonomics.md) | Calculator shell and brew-day ergonomics | How the user finds and opens a calculator; the common input → result pattern (live update, invalid input, warnings, the formula-and-source detail); model choice; measurable ergonomics criteria (touch targets, contrast, type size); phone and desktop layouts | SPEC-0001 | accepted |
 | SPEC-0003 | Unit conversion calculator | Volume, mass, temperature, gravity (SG / °P / Brix), color (SRM / EBC / °L) | SPEC-0001, SPEC-0002 | not drafted |
 | SPEC-0004 | Gravity and ABV calculators | ABV, hydrometer temperature correction, refractometer conversion (including in the presence of alcohol), attenuation, gravity adjustment and dilution, boil-off | SPEC-0001, SPEC-0002 | not drafted |

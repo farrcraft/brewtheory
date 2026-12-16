@@ -1,7 +1,7 @@
 ---
 id: SPEC-0001
 title: Units, scales, and unit preferences
-status: draft
+status: accepted
 created: 2026-12-15
 updated: 2026-12-15
 milestone: M1
@@ -385,3 +385,4 @@ Q1 to Q5 were answered by the owner on 2026-12-15.
   (SRM ↔ EBC factor, SRM ↔ °L source, CO₂ factor) and made AC-11 and AC-13 follow their answers
 - 2026-12-15: recorded the owner's answers to Q7 to Q9 (EBC = SRM × 25 / 12.7; °L kept with a secondary citation; CO₂
   factor 1.9768); AC-11 and AC-13 updated
+- 2026-12-15: accepted by the owner
