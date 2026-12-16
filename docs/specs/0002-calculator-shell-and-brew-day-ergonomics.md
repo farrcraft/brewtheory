@@ -47,9 +47,9 @@ behaves the same way.
 ## Later
 Each item is also in the [backlog](../roadmap/backlog.md#from-spec-0002).
 - **Search, favorites, and "recently used" calculators.** M1 has few enough calculators for one list. Favorites and
-  recents would also be stored data, which SPEC-0001 R-22 rules out for M1.
-- **Remembering inputs across restarts**, or opening the last-used calculator on launch. This is stored data too; it goes
-  with "saving calculator inputs and results" ([M1 § Later](../roadmap/M1-calculators.md#later)).
+  recents would also be more stored data, beyond what [SPEC-0001](0001-units-scales-and-preferences.md) R-22 lists.
+- **Opening the last-used calculator on launch.** M1 restores each calculator's inputs (R-15) but always opens to the
+  home screen.
 - **Copy or share a result.** Useful, but not needed for a brewer to get an answer.
 - **Keeping the screen awake** while a calculator is open.
 - **A manual light/dark theme switch.** M1 follows the operating system's setting (R-27); a manual switch is a stored
@@ -72,7 +72,7 @@ Each item is also in the [backlog](../roadmap/backlog.md#from-spec-0002).
 - **As a** newer brewer, **I want** to see a calculator list in plain words and get one answer, **so that** I don't have
   to know which formula or model to use before I start.
 - **As a** technical tinkerer, **I want** to see the formula, its source, its validity range, and the model used, and to
-  try another model, **so that** I can judge the result and compare it with the literature.
+  try another model and make it my default, **so that** I can judge the result and compare it with the literature.
 - **As a** mead maker, **I want** the gravity and ABV calculators to make sense for a honey must, **so that** I don't feel
   I'm using a beer-only tool. (The calculator specs supply the content; this spec requires plain, non-beer-specific
   wording where the math is shared, R-6.)
@@ -82,7 +82,7 @@ Each item is also in the [backlog](../roadmap/backlog.md#from-spec-0002).
   type, with "Model: <default model>" under them. One value is outside the model's validated range, so a warning sits next
   to the result. The brewer taps "How is this calculated?" and sees the formula, the paper it comes from, its validated
   range, and the alternative models. They switch to another model to compare, and the result updates and names the new
-  model. When they come back later in the same session, their inputs and model are still there.
+  model. When they come back later, even after restarting the app, their inputs are still there.
 - **Scenario: a mistyped value.** The brewer types "1.0.5" in an SG field. The field shows "Enter a number", the result
   that depends on it disappears instead of showing the last good value, and the other fields and results are untouched.
 
@@ -130,23 +130,28 @@ Each item is also in the [backlog](../roadmap/backlog.md#from-spec-0002).
   offline and can be closed in one tap, returning to the calculator unchanged.
 - **R-14** Each calculator MUST offer a **Clear** action that empties every input (and restores spec defaults). It MUST be
   undoable for at least 10 seconds or until the next edit, because it is the only destructive action in M1.
-- **R-15** Inputs, per-field unit switches, and model choices MUST persist **while the app is running**: leaving a
-  calculator and coming back in the same session shows them unchanged. They are not stored, and they are gone after a
-  restart (SPEC-0001 R-22; see [Later](#later) and [Q2](#open-questions)).
+- **R-15** Each calculator's **inputs** MUST be kept and restored when the brewer comes back to it: within a session,
+  **after a restart, and after the operating system ends the app in the background** (owner, Q2). Inputs are saved as
+  they are typed, so no input that was on screen is lost. They are restored as the physical values entered and shown in
+  the brewer's preferred units. One-off per-field unit switches ([SPEC-0001](0001-units-scales-and-preferences.md) R-18)
+  and one-off model switches (R-19) last until the app restarts and aren't restored, which keeps SPEC-0001 AC-31 true.
+  Clear (R-14) is how the brewer starts afresh.
 - **R-16** Every error, warning, and empty-state message MUST be rendered from the code and parameters the core returns
   ([ADR-0003](../adr/0003-rust-core-conventions.md) Decision 3), in English, with values formatted in the field's current
   unit. An unknown code MUST show a generic message ("This value can't be used") and never crash the screen.
 
 ### Competing models
-- **R-17** Where the literature offers competing models for a result, the calculator's spec MUST name **one default
-  model**, with the reason for choosing it, and list the alternatives it offers. A calculator with one model offers no
-  choice.
+- **R-17** Where the literature offers competing models for a result, the calculator's spec MUST name **one recommended
+  model**, with the reason for choosing it, and list the alternatives it offers. The recommended model is used until the
+  brewer chooses their own default (R-19). A calculator with one model offers no choice.
 - **R-18** A result computed with a model MUST **name the model** next to the result (e.g. "Model: Terrill cubic"), always,
   not only in the formula detail.
-- **R-19** The brewer MUST be able to **switch the model** for a result from the formula detail. The switch applies to the
-  current calculation only (like a per-field unit switch, SPEC-0001 R-18), updates the result at once, and the formula
-  detail then shows the chosen model's formula and source. Whether a model choice can also be made the default is
-  [Q1](#open-questions); this draft proposes **no** for M1.
+- **R-19** The brewer MUST be able to **switch the model** for a result from the formula detail. The switch updates the
+  result at once, and the formula detail then shows the chosen model's formula and source. Like a per-field unit switch
+  (SPEC-0001 R-18), the switch applies to the current calculation, and next to it the brewer MUST be offered a one-step
+  **"use this model by default"** action, which makes it their default model for that result in that calculator
+  (owner, Q1). The formula detail MUST show whether the model in use is the recommended one or the brewer's default, and
+  MUST offer **"Reset to recommended model"** when the brewer's default differs.
 - **R-20** Model choice MUST NOT appear on the calculator's main screen (only in the formula detail), so the newer brewer
   sees one answer and no option they need to understand first.
 
@@ -177,13 +182,23 @@ Each item is also in the [backlog](../roadmap/backlog.md#from-spec-0002).
   "All units and calculations live in Rust"). Each result, its warnings, its model, and its formula metadata come from
   the core.
 
+### Stored calculator state
+- **R-33** M1 stores, on the device only: the unit preferences ([SPEC-0001](0001-units-scales-and-preferences.md) R-21),
+  each calculator's last inputs (R-15), and the brewer's default models (R-19). Nothing else is stored, and nothing is sent
+  off the device (SPEC-0001 R-22, vision principle 5).
+- **R-34** A restored input MUST be validated like a newly typed one: if the current app rejects it (for example, after an
+  update changes a limit), the field shows its error (R-11); the value is never silently changed.
+- **R-35** If stored calculator state is missing, unreadable, or from an unknown version, the affected calculator MUST start
+  empty (with its spec defaults) and work normally, and the app MUST NOT crash. A stored default model that the app no
+  longer offers falls back to the recommended model.
+
 ### What each calculator spec defines
 - **R-32** Each calculator spec (SPEC-0003 to SPEC-0006) MUST define, for each of its calculators:
   1. its **name**, **group**, and one-line **description** (R-1, R-6);
   2. each **input**: label, help text, quantity kind and size class ([SPEC-0001](0001-units-scales-and-preferences.md)
      R-2), default value if any, whether it is required, and any validation beyond SPEC-0001's physical limits;
   3. each **result**: label, quantity kind, which inputs it depends on, and which one is the **primary result**;
-  4. its **models**: the default and why, the alternatives, and for each its formula, source, and validated range (R-17);
+  4. its **models**: the recommended model and why, the alternatives, and for each its formula, source, and validated range (R-17);
   5. its **warnings and errors** beyond SPEC-0001's, with the condition and the message;
   6. at least one worked example (inputs → expected result), which becomes a golden test, and a mead, cider, or wine
      scenario where the math applies ([M1 § Notes / risks](../roadmap/M1-calculators.md#notes--risks)).
@@ -206,7 +221,7 @@ and Android dp at default text size).
 | **Touch target size** | Every interactive control's target is at least **48 × 48 px** | Material Design's 48 dp minimum; above Apple's 44 pt (Human Interface Guidelines) and WCAG 2.2 SC 2.5.5 (44 px, AAA), chosen for wet hands |
 | **Target spacing** | At least **8 px** between the targets of adjacent controls | Material Design's 8 dp spacing guidance; WCAG 2.2 SC 2.5.8 |
 | **Body and input text** | At least **16 px**; no text smaller than **14 px** | 16 px also stops iOS from zooming the page when a field gets focus |
-| **Primary result text** | At least **32 px**, and at least twice the body size | Readable at arm's length (about 60–70 cm) on a phone; the drafter's proposal, see [Q3](#open-questions) |
+| **Primary result text** | At least **32 px**, and at least twice the body size | Readable at arm's length (about 60–70 cm) on a phone; a judgment, not from a standard, confirmed by the owner (Q3) |
 | **Text contrast** | At least **4.5 : 1** for all text, including large text; at least **7 : 1** for the primary result and its unit | WCAG 2.2 SC 1.4.3 (AA) for all text, and SC 1.4.6 (AAA) for the primary result, for glare and dim light |
 | **Non-text contrast** | At least **3 : 1** for control borders, focus indicators, and icons that carry meaning | WCAG 2.2 SC 1.4.11 |
 | **Not color alone** | Errors and warnings are told apart by text and icon, not only by color | WCAG 2.2 SC 1.4.1 |
@@ -251,9 +266,14 @@ the shell be tested before any calculator spec is implemented.
   SPEC-0001 (AC-17 there).
 - **AC-12** Given inputs entered, when the brewer taps Clear, then every input is empty (or back at its spec default) and
   an Undo control appears; when they tap Undo within 10 seconds, then the inputs and results are back as they were.
-- **AC-13** Given inputs, a per-field unit switch, and a model choice in a calculator, when the brewer goes home and opens
-  it again, then all three are unchanged; when the app restarts, then the calculator starts empty, in preferred units and
-  the default model.
+- **AC-13** Given inputs, a per-field unit switch, and a one-off model switch in a calculator, when the brewer goes home
+  and opens it again, then all three are unchanged; when the app restarts, then the inputs are restored, shown in the
+  preferred units, with the brewer's default model.
+- **AC-31** Given inputs in a calculator, when the app is ended in the background (on a phone build, by the operating
+  system; in E2E, by reloading the page without warning) and opened again, then the same inputs are restored.
+- **AC-32** Given stored calculator state that is corrupt or from an unknown version, when the app starts, then the
+  affected calculator starts empty and works; given a stored input that the current limits reject, then the field shows
+  its error and the value is unchanged.
 - **AC-14** Given the core returns an error code the UI doesn't know, then the field shows the generic message and the
   screen keeps working.
 - **AC-15** Given an error with a limit (e.g. SPEC-0001 AC-15), then the message shows the limit in the field's current unit.
@@ -264,6 +284,10 @@ the shell be tested before any calculator spec is implemented.
 - **AC-17** Given the formula detail, when the brewer chooses the other model, then the result updates at once, names the
   new model, and the formula detail shows that model's formula and source.
 - **AC-18** Given a calculator with a single model, then its formula detail shows no model choice.
+- **AC-33** Given the formula detail with another model chosen, when the brewer takes "use this model by default", then
+  the result keeps that model after the app restarts and the detail says it is the brewer's default; when they take
+  "Reset to recommended model", then the recommended model is used again, also after a restart. Given a stored default
+  model that the app no longer offers, then the recommended model is used.
 
 **Ergonomics**
 - **AC-19** At both test sizes and both appearances, on the home, Units, About, and reference calculator screens (and each
@@ -275,7 +299,7 @@ the shell be tested before any calculator spec is implemented.
   contrast is at least 7 : 1, and all other text is at least 4.5 : 1.
 - **AC-22** At 360 × 640 portrait, when a calculator opens, then the primary result is within the viewport without
   scrolling; at 320 px wide, no screen scrolls horizontally.
-- **AC-23** With text size at 200 % (browser zoom in E2E; the operating system's text size in the native smoke test), no
+- **AC-23** With text size at 200 % (browser zoom in E2E; the operating system's text size in the native smoke test, AC-34), no
   text is cut off or overlapping, and no screen scrolls horizontally at the desktop test size.
 - **AC-24** Using only the keyboard on desktop, the brewer can open a calculator, enter every input, switch a field's unit,
   open the formula detail, switch the model, and return home, with visible focus throughout.
@@ -287,6 +311,10 @@ the shell be tested before any calculator spec is implemented.
   restart.
 - **AC-28** Given a phone in landscape at 640 × 360, then every screen is usable: all controls reachable and no
   horizontal scrolling.
+- **AC-34** A native smoke test runs in CI on the Android emulator and the iOS simulator (the `mobile` workflow from
+  PLAN-0002), on the reference calculator: the primary result is in view when it opens; with the operating system's text
+  size at its largest setting up to 200 %, no text is cut off and nothing scrolls horizontally; and a numeric field opens a
+  decimal keyboard (owner, Q5). The rest of the ergonomics checks run in the browser build.
 
 **Offline and boundary**
 - **AC-29** Given an E2E run with the network blocked, when the brewer opens every screen and uses the reference
@@ -316,9 +344,9 @@ the shell be tested before any calculator spec is implemented.
   thresholds.
 
 ## Data & interoperability
-- **No new stored data.** Inputs, per-field unit switches, and model choices live in memory for the session only (R-15).
-  The only stored data stays SPEC-0001's unit preferences (SPEC-0001 R-22), unless [Q1](#open-questions) adds a model
-  preference.
+- **Stored data (R-33):** each calculator's last inputs, as `{value, unit}` quantities, and the brewer's default model per
+  result, beside SPEC-0001's unit preferences. Like those, it is a small versioned document local to the device (R-35).
+  One-off unit and model switches are kept in memory only. Results are never stored; the core recomputes them.
 - **From the core, for each result:** the value (as a `{value, unit}` quantity, [ADR-0003](../adr/0003-rust-core-conventions.md)
   Decision 1), its formatted display string, its warnings as codes with parameters (Decision 3), the model used, and
   formula metadata (formula text, variables and units, source citation, validated range). Errors come back as codes per
@@ -327,22 +355,22 @@ the shell be tested before any calculator spec is implemented.
 - No import or export in M1.
 
 ## Open questions
-- [ ] **Q1: Model choice as a preference.** This draft proposes that a model switch lasts for the current calculation only
-      (R-19), like a per-field unit switch, so M1 still stores only unit preferences. The alternative is a "use this
-      model by default" action, like SPEC-0001 R-18's, which would store a model preference per calculator and change
-      SPEC-0001 R-22. Which? (owner; blocks acceptance)
-- [ ] **Q2: Inputs across navigation.** This draft keeps inputs in memory for the session (R-15), so they survive going
-      home and back but not a restart. On phones, the operating system may also end a backgrounded app, which loses them.
-      Is that acceptable for M1? (owner; blocks acceptance)
-- [ ] **Q3: Ergonomics thresholds.** Confirm the numbers in the [ergonomics criteria](#ergonomics-criteria): 48 px targets
-      (rather than Apple's 44), 8 px spacing, 16 px body text, a 32 px primary result, and 7 : 1 contrast for the primary
-      result (WCAG AAA). The 32 px figure is a judgment for arm's-length reading, not taken from a standard.
-      (owner; blocks acceptance)
-- [ ] **Q4: Test sizes.** Confirm 360 × 640 (phone) and 1280 × 800 (desktop) as the sizes the criteria are tested at.
-      (owner; doesn't block, the sizes can change before the plan)
-- [ ] **Q5: Native checks.** AC-19 to AC-23 run in the browser build. Should a subset also run on the native iOS and Android
-      builds (e.g. in the `mobile` workflow that PLAN-0002 sets up), or is a manual check on a device before each release
-      enough for M1? (owner with PLAN-0002; doesn't block acceptance)
+All answered by the owner on 2026-12-15.
+
+- [x] **Q1: Model choice as a preference.** **Answer:** offer **"use this model by default"**, like SPEC-0001's unit
+      action. A switch applies to the current calculation, and the action stores a default model per result (R-19, AC-33).
+      This widens what M1 stores (R-33); SPEC-0001 R-22 and the M1 milestone are updated to match.
+- [x] **Q2: Inputs across navigation.** **Answer:** **always restore** each calculator's last inputs, including after a
+      restart (R-15, AC-31, AC-32). The drafter's refinements, for review: inputs come back in preferred units; one-off
+      unit and model switches aren't restored (keeping SPEC-0001 AC-31); and restored inputs are re-validated (R-34).
+      Stale inputs from an earlier batch are a risk on brew day; Clear (R-14) is the remedy.
+- [x] **Q3: Ergonomics thresholds.** **Answer:** accepted as drafted: 48 px targets, 8 px spacing, 16 px body text (nothing
+      below 14 px), a 32 px primary result, 4.5 : 1 text contrast and 7 : 1 for the primary result.
+- [x] **Q4: Test sizes.** **Answer:** 360 × 640 (phone, plus 320 px reflow and landscape) and 1280 × 800 (desktop), as drafted.
+- [x] **Q5: Native checks.** **Answer:** a **smoke subset in CI** on the Android emulator and iOS simulator (AC-34); the full
+      checks run in the browser build.
 
 ## Changelog
 - 2026-12-15: created (draft)
+- 2026-12-15: recorded the owner's answers to Q1–Q5: a "use this model by default" action (R-19, AC-33); inputs restored
+  after restarts (R-15, R-33 to R-35, AC-31, AC-32); thresholds and test sizes confirmed; a native smoke test in CI (AC-34)

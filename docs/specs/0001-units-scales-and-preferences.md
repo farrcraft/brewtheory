@@ -53,8 +53,6 @@ Each item is also in the [backlog](../roadmap/backlog.md#from-spec-0001).
 ## Not doing
 - **Gravity points (GU) as a display unit.** They are SG in another notation (1.050 is 50 points), so a separate unit adds
   a choice without adding information. The core may still use them internally.
-- **Storing anything other than unit preferences in M1.** Saving inputs and results is an M1 Later item
-  ([M1 § Later](../roadmap/M1-calculators.md#later)); this spec stores preferences only (R-22).
 
 ## Users & scenarios
 - **As an** all-grain hobbyist in the US, **I want** every calculator to start in gallons, pounds, ounces, °F, and SG,
@@ -128,7 +126,9 @@ Each item is also in the [backlog](../roadmap/backlog.md#from-spec-0001).
   territories), **Metric** everywhere else. If the region can't be read, the default is Metric.
 - **R-21** Preferences MUST persist on the device across restarts, with no network and no account. If stored preferences
   are missing, unreadable, or from an unknown version, the app MUST start with defaults (R-20), keep working, and not crash.
-- **R-22** Unit preferences MUST be the only data M1 stores. Nothing is sent off the device (vision principle 5).
+- **R-22** Unit preferences, and the calculator state that [SPEC-0002](0002-calculator-shell-and-brew-day-ergonomics.md)
+  R-33 lists (each calculator's last inputs and the brewer's default models), MUST be the only data M1 stores. Nothing is
+  sent off the device (vision principle 5).
 
 ## Domain rules & calculations
 
@@ -320,3 +320,5 @@ Q1 to Q5 were answered by the owner on 2026-12-15.
 - 2026-12-15: created (draft)
 - 2026-12-15: recorded the owner's answers to Q1–Q5 (wider gravity range, locale decimal separator, the "use by default"
   action; R-23, AC-29 to AC-31); restructured to the template's Later / Not doing sections
+- 2026-12-15: R-22 widened to include SPEC-0002's calculator state (last inputs, default models), after the owner's
+  answers to SPEC-0002 Q1 and Q2; removed the matching Not doing item

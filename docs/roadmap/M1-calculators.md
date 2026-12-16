@@ -19,8 +19,10 @@ conversion, gravity and ABV, carbonation, and yeast pitching, in the units they 
 - [ ] Every spec below is `implemented`: its acceptance criteria have passing verification.
 - [ ] Every calculator works **fully offline**. The app makes no network requests at runtime; an E2E test with the network
       blocked proves it.
-- [ ] The user's unit preferences (default system, plus per-quantity overrides) persist across restarts. Per
-      [inventory Q5](../inventory/README.md#answers), they are the only data M1 keeps.
+- [ ] The user's unit preferences (default system, plus per-quantity overrides), each calculator's last inputs, and their
+      default models persist across restarts. They are the only data M1 keeps: [inventory Q5](../inventory/README.md#answers)
+      (preferences only), widened by the owner's answers to [SPEC-0002](../specs/0002-calculator-shell-and-brew-day-ergonomics.md#open-questions)
+      Q1 and Q2.
 - [ ] The brew-day ergonomics criteria (defined in [SPEC-0002](#specs)) are met on every calculator screen, at phone and
       desktop sizes.
 
@@ -74,7 +76,8 @@ finish before the first spec's implementation plan is approved, because it can t
   time-to-interactive targets, but [ADR-0005](../adr/0005-repo-layout-and-tooling.md) doesn't. Proposed: PLAN-0002 measures,
   then a short ADR (or an ADR-0005 successor) sets the budget and the CI check.
 - **Not needed for M1:** storage engine and domain model (before M2), reference data (no catalogs in M1), sync.
-  Preference persistence is an implementation detail of SPEC-0001's plan ([inventory Q5](../inventory/README.md#answers)).
+  Persisting preferences and calculator state is an implementation detail of the SPEC-0001 and SPEC-0002 plans
+  ([inventory Q5](../inventory/README.md#answers)); it is small, versioned, device-local data, not the M2 storage engine.
 
 ## Later
 Deferred to later milestones; each item is also in the [backlog](backlog.md#from-m1).
@@ -84,7 +87,8 @@ Deferred to later milestones; each item is also in the [backlog](backlog.md#from
 - Reference catalogs. No yeast-strain, sugar, or style database: inputs are values the user types, or cited constants
   (e.g. the fermentable fraction of table sugar). See [inventory Q7](../inventory/README.md#answers).
 - Recipe-level calculations: IBU, recipe color, mash and strike temperature, efficiency, and water chemistry.
-- Saving calculator inputs or results, history, export and import, sync.
+- Saving calculator results, history, export and import, sync. (Each calculator's last inputs *are* restored in M1, per
+  [SPEC-0002](../specs/0002-calculator-shell-and-brew-day-ergonomics.md) R-15.)
 - Localization beyond English. Errors already cross the boundary as codes ([ADR-0003](../adr/0003-rust-core-conventions.md)
   Decision 3), so it stays possible.
 - App-store listings, unless the release ADR chooses them.
