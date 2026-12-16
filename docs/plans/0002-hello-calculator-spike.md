@@ -165,7 +165,7 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
     [Results](#results).
 - **Verification:** `just check` green. The Results table holds both baselines and the five error excerpts. If the
   recommendation is fallback, stop and ask the owner before T2.
-- [ ] done (PR: #…)
+- [x] done (PR: #18; recommends the fallback, so T2 waits for the owner)
 
 ### T2: `bt-calc` hello calculation and the citation check
 - **Criteria:** PC-3, PC-5
