@@ -1,13 +1,13 @@
 ---
 title: BrewTheory Product Vision
-status: draft            # draft | accepted
+status: accepted         # draft | accepted
 updated: 2026-12-15
 ---
 
 # BrewTheory: Product Vision
 
-> **Draft, ready for the owner's review.** Seeded 2026-12-14. The owner's answers on personas, the M1 cut, sync, and
-> principles were filled in on 2026-12-15. Only the owner sets `status: accepted`.
+> **Accepted by the owner on 2026-12-15.** Seeded 2026-12-14; personas, the M1 cut, sync, and principles were filled in
+> on 2026-12-15. The open questions below are deferred to the ADRs and specs they name.
 
 ## One-liner
 **A brewer's personal workbench for designing recipes, running brew day, and tracking every batch.
