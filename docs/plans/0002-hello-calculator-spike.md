@@ -1,0 +1,351 @@
+---
+id: PLAN-0002
+title: Hello calculator spike (uom core, mobile projects and CI, WebKit E2E, citation check, measurements)
+status: approved
+created: 2026-12-15
+updated: 2026-12-16
+spec: null               # infrastructure plan; implements the Spike 1 follow-ups of ADR-0002 to ADR-0005 (no product spec)
+milestone: M1
+adrs: [ADR-0002, ADR-0003, ADR-0004, ADR-0005]
+---
+
+# PLAN-0002: Hello calculator spike
+
+## Scope
+This is **Spike 1** from [ADR-0002](../adr/0002-platform-and-local-first-architecture.md), with the follow-ups that
+[ADR-0003](../adr/0003-rust-core-conventions.md), [ADR-0004](../adr/0004-ui-framework.md), and
+[PLAN-0001](completed/0001-repo-skeleton.md#retro-on-completion) attached to it. [M1](../roadmap/M1-calculators.md#specs)
+makes it the milestone's first plan: it runs alongside spec drafting and **must finish before the first spec's
+implementation plan is approved**, because it can trigger ADR-0003's `uom` fallback.
+
+It delivers one thin vertical slice, the **hello calculator**: a gravity reading in SG, converted to °Plato in the Rust
+core, sent through a typed Tauri command to a minimal React screen, and running on desktop, Android, and iOS. Around
+that slice it builds the infrastructure the four calculator specs need: mobile projects and CI, WebKit E2E, and the
+formula-citation check. It also takes the measurements that the mobile performance-budget ADR needs.
+
+This is infrastructure, so it has no product spec. Its verification targets are the plan criteria (**PC-n**) below.
+
+**Relationship to SPEC-0001 and SPEC-0002.** The slice touches rules that the accepted
+[SPEC-0001](../specs/0001-units-scales-and-preferences.md) defines: the gravity limits, the SG → °P conversion and its
+source, and the `{value, unit}` boundary shape. Where it does, it **follows** SPEC-0001, so the code can be kept. But it
+**claims no SPEC-0001 or SPEC-0002 acceptance criteria**. Their implementation plans own those ACs, and they may reshape
+or replace anything built here. In particular, this plan does **not** build:
+- the °P → SG inverse, °Brix, color, carbonation, or any other unit beyond those listed in T1;
+- locale-aware formatting (SPEC-0001 R-23), unit preferences, or persistence;
+- the calculator shell, the home screen, or any SPEC-0002 ergonomics. The spike screen is throwaway, and SPEC-0002's
+  plan replaces it;
+- the native UI smoke test of SPEC-0002 AC-34. This plan gives that test its `mobile` workflow and a launch smoke, and
+  T7 records how AC-34 could be driven.
+
+**Time-box: seven task sessions.** M1 lists infrastructure creep as a risk. If a task overruns by more than one extra
+session, stop, record what's blocking in the Changelog, and ask the owner whether to cut scope. Per the
+[M1 risks](../roadmap/M1-calculators.md#notes--risks), if Tauri mobile is blocked, the desktop path still ships and the
+gap is recorded, not worked around.
+
+### Plan criteria
+- **PC-1 `uom` in the core.** `bt-units` defines `uom`-backed short aliases for every physical kind M1 uses (mass,
+  volume, absolute temperature, temperature interval, time, pressure, volume rate) and a hand-written `Gravity` newtype
+  with validating constructors. `°F ↔ °C` (absolute and interval) goes through `uom`.
+- **PC-2 A verdict on `uom`.** Compile times with and without `uom`, and how readable compiler errors are on seeded
+  mistakes, are measured against the [thresholds](#uom-fallback-thresholds) below. A recommendation is recorded:
+  keep `uom`, or take ADR-0003's option-1B fallback. The owner decides.
+- **PC-3 A cited calculation with a warning.** `bt-calc` has `Calculated<T>` and coded warnings (ADR-0003 Decision 3)
+  and the hello calculation SG → °P. That calculation cites its source and states its validity range. It agrees with
+  NBS C440 Table 114 within ±0.05 °P from 0 to 30 °P, returns a value with a warning outside that range, and is
+  rejected with a coded error outside 0.950–1.300 SG. Golden tests and property tests cover it.
+- **PC-4 The boundary works end to end.** The command takes and returns quantities shaped `{ value, unit }`. Warnings
+  and errors cross as `{ code, params }` (ADR-0003 Decision 3). The TS bindings are generated, the mock client serves
+  the command from fixtures (with no conversion code in TS), and the screen shows the core's formatted result. All of
+  this works in the browser with mocks and in the desktop app with real Rust.
+- **PC-5 The citation check.** A CI check (part of `just lint`) fails when a formula function or named numeric
+  constant in the core lacks a source or a validity range. A deliberate violation shows it failing, then it is reverted.
+  This meets the [M1 exit criterion](../roadmap/M1-calculators.md#exit-criteria) on citations.
+- **PC-6 WebKit E2E.** `just e2e` runs every Playwright test on Chromium and WebKit, locally and in CI, and the hello
+  calculator test passes on both. WebKit stands in for WKWebView on macOS and iOS.
+- **PC-7 Mobile projects.** Tauri's Android and iOS projects are generated and committed under `src-tauri/gen/`. The
+  Rust mobile targets are pinned in `rust-toolchain.toml`. `just build-android` and `just build-ios` replace the stubs;
+  `build-ios` runs on macOS only and says so elsewhere.
+- **PC-8 The `mobile` workflow.** `.github/workflows/mobile.yml` (ADR-0005 Decision 7) runs on pushes to `main`, nightly,
+  and by manual dispatch. It builds an unsigned Android APK and an iOS simulator app, installs each on an emulator or
+  simulator, launches it, checks it's still running after the UI loads, and uploads a screenshot and the build
+  artifacts. A run on the plan's branch is green. It is not a required check.
+- **PC-9 Measurements.** The [Results](#results) section records:
+  - JS bundle size (initial chunk, raw and gzip);
+  - desktop installer, APK, and iOS app sizes;
+  - cold start to first interactive screen on the Android emulator and the iOS simulator (CI and the owner's Mac). There
+    is no physical Android device ([open question 1](#open-questions)), so these are emulator and simulator numbers only;
+  - build and iteration times: incremental core rebuild, desktop dev start, Android and iOS builds;
+  - the `uom` numbers from PC-2.
+- **PC-10 Findings.** Results also records Tauri mobile rough edges, whether the browser-mock loop held up, and how
+  SPEC-0002 AC-34 could be automated. The follow-ups (the performance-budget ADR, any `uom` swap) go in the retro and,
+  where they are deferred, the backlog.
+
+### `uom` fallback thresholds
+Confirmed by the owner (2026-12-16, [open question 4](#open-questions)). Measured on the Windows dev box and on CI ubuntu, against a baseline of the same
+code with plain `f64` aliases. Any one of these recommends the fallback:
+- `uom` adds more than **30 s** to a clean `cargo build -p bt-calc`;
+- an incremental `cargo check -p bt-calc` after a one-line edit in `bt-units` takes more than **5 s**;
+- of **five seeded mistakes** (add a mass to a volume, pass a temperature where an interval is expected, pass a
+  `Volume` where a `Mass` is expected, return the wrong alias, call a missing unit), more than one produces an error that
+  doesn't name the quantity kinds involved within its first 10 lines.
+
+## Approach
+- **The slice.** In `bt-units`:
+  - quantity aliases;
+  - a `Gravity` newtype (canonical SG; `from_sg` rejects non-finite values and anything outside 0.950–1.300 SG);
+  - BeerJSON unit codes for the units in this slice: `sg`, `plato`, `C`, `F`;
+  - a minimal formatter that applies SPEC-0001's per-unit precision ("1.050", "12.4 °P"), with no locale yet.
+
+  In `bt-calc`, `gravity_to_plato(Gravity) -> Calculated<Plato>`, using **Buhl's third-order fit** [S2, eq. 41]. It is
+  the one cited fit that SPEC-0001's
+  [Q6 check](../specs/0001-units-scales-and-preferences.md#gravity-sg-plato-brix) found within tolerance, at 0.026 °P
+  from Table 114. SG → °P is chosen because it has every property the spike needs to prove: it's non-linear, cited,
+  range-limited, and warns.
+- **Warnings across layers.** ADR-0003 puts `Calculated<T>` and warnings in `bt-calc`, but SPEC-0001 R-12 says a
+  conversion outside its validated range also warns, and conversions live in `bt-units`. The plan keeps ADR-0003's
+  layout: `bt-units` conversions return their value together with a plain *range check* (validated range and whether
+  the input is inside it), and `bt-calc` turns that into a `CalcWarning`. That is an implementation detail inside the
+  ADR, not a new decision, and the owner confirmed it ([open question 3](#open-questions)). If T1 or T2 finds it can't
+  stay that way, they stop and raise it.
+- **The command.** `convert_gravity(input: QuantityDto, to: GravityUnitDto) -> Result<GravityResultDto, ErrorDto>`, in
+  the app crate. `QuantityDto` is `{ value, unit }`. The result carries the value, the core's display string, warnings
+  as `{ code, params }`, and the model's source id. DTOs live in the app crate and map from core types (ADR-0003
+  Decision 5). The **mock** answers from a fixture table keyed by input. Inputs it has no fixture for return a
+  `mock.no_fixture` error, so the UI can never compute anything itself.
+- **The citation check** is a new `cargo xtask check-citations`, run by `just lint`. It parses `bt-*` sources with `syn`
+  (xtask only, so the core gets no new dependencies). Every public function in `bt-calc`, every `f64` const or static in
+  any `bt-*` crate, and every public conversion function in `bt-units` must have a doc comment with a `# Source` heading
+  and a `# Validity` heading. Exact definitional constants write "Exact by definition" under `# Validity`. T2 fixes the
+  precise rule set and documents it in the xtask's module docs and `CLAUDE.md`.
+- **Mobile.** Generated with `tauri android init` and `tauri ios init` per ADR-0005 Decision 2. `ios init` and iOS builds
+  need macOS. The Windows dev box does the Android work (T4); T5 runs on the **owner's M1 Mac** (Apple silicon), in an agent
+  session there ([open question 2](#open-questions)). CI's macOS runners then build iOS in the `mobile` workflow. The launch smoke stays at "installs, launches, keeps running, screenshot". The
+  UI-level checks are SPEC-0002's.
+- **Measurements** use repeatable commands, which are written into Results so that the performance-budget ADR's CI check
+  can reuse them. Cold start uses `adb shell am start -W` (Android) and a WebView "interactive" timestamp sent from the UI
+  through a debug-only log line (both platforms). Emulator and simulator numbers are recorded as such; they show
+  relative changes, not real phone speed.
+
+## Affected areas
+| Path | Change |
+|---|---|
+| `crates/bt-units/` | Quantity aliases, `Gravity`, unit codes, range checks, minimal formatter, tests; `uom` and `thiserror` dependencies; `approx` and `proptest` as dev-dependencies |
+| `crates/bt-calc/` | `Calculated<T>`, `CalcWarning`, error enum, `gravity_to_plato`, golden and property tests |
+| `Cargo.toml`, `Cargo.lock` | Workspace dependencies: `uom`, `thiserror`, `approx`, `proptest`, `syn` (xtask) |
+| `xtask/` | `check-citations` |
+| `apps/brewtheory/src-tauri/src/` | `convert_gravity` command and DTOs; `build.rs` and capability grant |
+| `apps/brewtheory/src/` | Regenerated bindings; mock fixtures; the spike screen; component tests |
+| `apps/brewtheory/e2e/`, `playwright.config.ts` | Hello-calculator E2E; WebKit project |
+| `apps/brewtheory/src-tauri/gen/` | Generated Android and iOS projects (committed) |
+| `apps/brewtheory/src-tauri/tauri.conf.json` | Mobile bundle settings (identifier, Android min SDK) as needed |
+| `rust-toolchain.toml` | Android and iOS targets |
+| `justfile`, `tools/repo-tools/src/doctor.ts` | `build-android`, `build-ios`, WebKit in `setup`; an optional mobile toolchain check (Android SDK, NDK, JDK) |
+| `.github/workflows/ci.yml` | WebKit browser for `just e2e` |
+| `.github/workflows/mobile.yml` | New |
+| `renovate.json` | Any new pinned tool versions (e.g. NDK, emulator image) |
+| `CLAUDE.md`, `README.md` | Mobile recipes, the citation rule, Android setup prerequisites |
+| `docs/plans/`, `docs/roadmap/` | This plan's checklist, Results, retro; M1 status notes |
+
+## Tasks
+
+### T1: `bt-units` on `uom`, and the `uom` verdict
+- **Criteria:** PC-1, PC-2
+- **Depends on:** none · **Parallel:** yes, with T4 (no shared files) · **Actor:** agent · **PR:** yes
+- **Work:**
+  - Before adding `uom`, record the baseline: clean build and incremental check times of `bt-units` and `bt-calc`, with
+    `f64` aliases for the same kinds (kept on a scratch branch; not merged).
+  - Add `uom` (f64, SI, only the quantity features needed) and `thiserror`. Write the `units` aliases for mass, volume,
+    temperature, temperature interval, time, pressure, and volume rate, with `°F ↔ °C` absolute and interval conversions.
+  - Add `Gravity` with `from_sg` validation (SPEC-0001 limits) and the typed error enum. Add unit codes `sg`, `plato`,
+    `C`, `F`, the range-check type, and the minimal per-unit formatter.
+  - Tests: temperature golden values (152 °F = 66.666… °C; −40 °C = −40 °F; a 5 °C interval = 9 °F); a property test
+    that `°F ↔ °C` round trips within 10⁻⁹ relative; rejection tests for non-finite and out-of-range SG.
+  - Measure against the [thresholds](#uom-fallback-thresholds) (timings with `cargo build --timings`; the seeded
+    mistakes in a scratch file, with the first 10 lines of each error kept). Record the numbers and a recommendation in
+    [Results](#results).
+- **Verification:** `just check` green. The Results table holds both baselines and the five error excerpts. If the
+  recommendation is fallback, stop and ask the owner before T2.
+- [ ] done (PR: #…)
+
+### T2: `bt-calc` hello calculation and the citation check
+- **Criteria:** PC-3, PC-5
+- **Depends on:** T1 · **Parallel:** yes, with T4 · **Actor:** agent · **PR:** yes
+- **Work:**
+  - `Calculated<T> { value, warnings }`, `CalcWarning` (with stable codes, e.g. `calc.outside_validated_range`), and the
+    `bt-calc` error enum with codes.
+  - `gravity_to_plato`, with Buhl's cubic, its source [S2, eq. 41] and validity range in the doc comment, and its
+    coefficients as cited constants.
+  - Golden tests against NBS C440 Table 114 points from 0 to 30 °Bx (table cited in the test module, ±0.05 °P). A
+    property test that °P increases with SG over 0.950–1.300. Warning tests at SG 1.140 and 0.990.
+  - `cargo xtask check-citations`, added to `just lint`. Its rules are documented in the module docs and in a `CLAUDE.md`
+    hard-rule line.
+- **Verification:** `just check` green. PC-5 shown: removing the `# Source` heading from `gravity_to_plato` fails the
+  check with a message naming the item; reverted. Output recorded in the PR description.
+- [ ] done (PR: #…)
+
+### T3: The command, bindings, mock, spike screen, and WebKit E2E
+- **Criteria:** PC-4, PC-6
+- **Depends on:** T2 · **Parallel:** no · **Actor:** agent · **PR:** yes
+- **Work:**
+  - `convert_gravity` and its DTOs in the app crate, registered in `specta_builder`, `build.rs`, and the capability.
+    Map core errors and warnings to `{ code, params }`; any internal failure becomes a generic code (ADR-0003).
+  - Regenerate the bindings (`just bindings`). Add the mock fixtures: a normal value, a value with a warning, an
+    out-of-range value, and `mock.no_fixture`.
+  - The spike screen: one SG field, a convert action, and the result rendered from the core's display string, with
+    warning and error codes shown as their code text. No styling work; SPEC-0002 replaces it.
+  - Vitest: the screen renders each fixture case. Playwright: the hello-calculator flow, offline after load (as
+    PLAN-0001 T6 set up).
+  - Add a WebKit project to `playwright.config.ts`; install WebKit in `just setup` and in `ci.yml` (with
+    `--with-deps` on Linux). Fix anything WebKit-specific that it finds.
+- **Verification:** `just check` and `just e2e` green on Chromium and WebKit, locally and in CI. `just dev-app` shows a
+  real conversion from Rust (checked as in PLAN-0001 T6, by reading the live DOM over the WebView2 debug port).
+- [ ] done (PR: #…)
+
+### T4: Android project and local build
+- **Criteria:** PC-7 (Android)
+- **Depends on:** none · **Parallel:** yes, with T1 and T2 · **Actor:** agent · **PR:** yes
+- **Work:**
+  - Add the Android Rust targets to `rust-toolchain.toml`, then run `pnpm tauri android init` and commit `gen/android`
+    (wrapper jar included). Check the generated files' licenses and the Gradle wrapper checksum.
+  - Pin the JDK, NDK, and compile SDK versions the build uses. Android Gradle needs a JDK the plugin supports, and the dev
+    box's default is JDK 25, so document `JAVA_HOME` and `ANDROID_HOME`/`NDK_HOME` in the README and teach the setup
+    doctor an optional `--mobile` check.
+  - Replace the `build-android` stub with an unsigned debug APK build (`tauri android build --debug --apk`, or
+    `--target` as needed).
+  - Check the capability and CSP still hold on Android, and that the app runs on the local emulator.
+- **Verification:** `just build-android` produces an APK on the dev box. It installs and launches on the emulator,
+  showing the app (a screenshot in the PR). `just check` green. The desktop `build` workflow is still green.
+- [ ] done (PR: #…)
+
+### T5: iOS project, on the Mac
+- **Criteria:** PC-7 (iOS)
+- **Depends on:** T4 (toolchain file and recipe pattern) · **Parallel:** no · **Actor:** agent, in a session on the
+  owner's M1 Mac ([open question 2](#open-questions)) · **PR:** yes
+- **Work:**
+  - Set up the Mac per the README (Xcode and its command-line tools, CocoaPods if Tauri needs it, `just setup`), and note
+    any missing steps in the README. The Mac also confirms `just check` passes on macOS (ADR-0005 D2).
+  - Add the iOS Rust targets to `rust-toolchain.toml` (`aarch64-apple-ios`, `aarch64-apple-ios-sim`, and
+    `x86_64-apple-ios` for Intel simulators on CI runners, if needed).
+  - Run `pnpm tauri ios init`, then review and commit `gen/apple`.
+  - Replace the `build-ios` stub with an unsigned simulator build (`tauri ios build` for the simulator target, no
+    signing). On non-macOS it prints that iOS builds need macOS and exits non-zero.
+- **Verification:** `just build-ios` builds the simulator app on the Mac. It installs and launches in the simulator,
+  showing the app (a screenshot in the PR). `just check` green on macOS and Windows.
+- [ ] done (PR: #…)
+
+### T6: The `mobile` workflow
+- **Criteria:** PC-8
+- **Depends on:** T3, T4, T5 · **Parallel:** no · **Actor:** agent · **PR:** yes
+- **Work:**
+  - `mobile.yml`: triggers on push to `main`, a nightly schedule, and `workflow_dispatch`. Least-privilege permissions
+    and SHA-pinned actions, following `build.yml`. Concurrency per ref.
+  - **Android job** (ubuntu, KVM-accelerated emulator): build the APK, boot an emulator at a pinned API level, install,
+    launch, wait for the UI, assert the process is still running, and capture a screenshot and logcat.
+  - **iOS job** (macos): build for the simulator, boot a pinned simulator device, install, launch, wait, assert it is
+    still running, and capture a screenshot and the system log.
+  - Upload the APK, the simulator app, the screenshots, and the logs as artifacts. Add Renovate markers for the pinned
+    tool versions.
+  - Not a required check: it doesn't run on PRs (ADR-0005 Decision 7). For this PR only, also trigger it once on the
+    branch.
+- **Verification:** actionlint clean; a green run on the branch (link in the PR); a deliberate crash on launch (e.g. a
+  panic in `run` behind a temporary env check) shown failing the smoke, then reverted.
+- [ ] done (PR: #…)
+
+### T7: Measurements, findings, and close-out
+- **Criteria:** PC-9, PC-10
+- **Depends on:** T6 · **Parallel:** no · **Actor:** agent; iOS simulator measurements in a session on the owner's Mac ·
+  **PR:** yes (docs, plus any measurement scripts)
+- **Work:**
+  - Take every PC-9 measurement with the commands written into [Results](#results). Measure three times each and
+    record the median, with the machine, OS, and tool versions.
+  - Record Tauri mobile rough edges, the browser-mock loop's state, and how SPEC-0002 AC-34 can be automated (e.g.
+    WebDriver through Appium for the WebView, or the platform UI test frameworks), with a recommendation.
+  - Write the retro. Add the follow-ups: the mobile performance-budget ADR (M1 key ADR), a `uom` swap task if the owner
+    chose fallback, and anything deferred (backlog). Close the plan (`done`, moved to `completed/`), and update M1's
+    notes and the plans index.
+- **Verification:** `just check` green. Every PC-9 row in Results has a value or a recorded reason why not.
+- [ ] done (PR: #…)
+
+## Test strategy
+| Criterion | Verification |
+|---|---|
+| PC-1 | Unit and property tests in `bt-units` (T1); `cargo xtask check-arch` still passes with `uom` on the allowlist |
+| PC-2 | Timings and error excerpts in Results; owner decision recorded in the Changelog (T1) |
+| PC-3 | Golden tests against NBS C440 Table 114; property test for monotonicity; warning and rejection tests (T2) |
+| PC-4 | DTO mapping unit tests in the app crate; the bindings drift test; Vitest on fixtures; Playwright; a manual desktop run (T3) |
+| PC-5 | A deliberate missing citation fails `just lint`, then is reverted (T2) |
+| PC-6 | `just e2e` with Chromium and WebKit, locally and in the `ci` workflow (T3) |
+| PC-7 | `just build-android` locally (T4); a CI simulator build (T5) |
+| PC-8 | A green `mobile` run on the branch, and a deliberate launch crash failing it (T6) |
+| PC-9, PC-10 | The Results section, reviewed by the owner (T7) |
+
+## Risks & mitigations
+- **Tauri mobile rough edges** (the Gradle/AGP and JDK versions, NDK linking on Windows, Xcode versions on runners).
+  Pin every version that the build reads. Record each workaround in the Changelog. If a platform stays blocked for more
+  than one extra session, stop and ask (the time-box); desktop still ships.
+- **iOS work is split across machines.** iOS runs only on the owner's M1 Mac and on CI's macOS runners, so agents on
+  the Windows dev box can't check it. T5 and the iOS part of T7 run in sessions on the Mac; `mobile.yml` guards iOS
+  from then on. M1 only needs the simulator build.
+- **No physical Android device.** Emulator start times don't show real-phone speed. The performance-budget ADR must
+  say its Android numbers are emulator-relative, and it may set a budget that a later device measurement revisits.
+- **Emulator flakiness in CI** (boot timeouts, KVM availability). Use a pinned system image with KVM on ubuntu runners,
+  a boot timeout with one retry, and keep the workflow out of the required checks.
+- **`uom` disappoints.** That's what PC-2 is for. The fallback is pre-decided in ADR-0003 (option 1B behind the same
+  aliases), and T1 stops for the owner before T2 builds on it.
+- **The citation check becomes busywork or is too loose.** Keep the rule small (two doc headings on a defined set of
+  items) and let the formula specs extend it. Reviewers still check that the cited source says what the code does.
+- **Toolchain download cost.** Pinning seven mobile targets in `rust-toolchain.toml` makes every CI job download them.
+  Measure the effect in T4 and T5. If it's significant, propose installing mobile targets only in mobile jobs; that
+  departs from ADR-0005 Decision 3, so it is raised with the owner, not done quietly.
+- **Spike code mistaken for spec work.** The code follows SPEC-0001 but claims none of its ACs. The SPEC-0001 plan
+  starts by reviewing it and may replace it.
+
+## Rollback
+Each task is its own PR and can be reverted alone. The core changes (T1, T2) are additive. Removing `gen/` and
+`mobile.yml` returns the repo to desktop-only, as it was after PLAN-0001. If the owner chooses the `uom` fallback,
+only the alias definitions in `bt-units` change.
+
+## Results
+Filled in by T1 (`uom`) and T7 (everything else).
+
+| Measurement | Command | Value | Notes |
+|---|---|---|---|
+| `uom` clean build, `bt-calc` (with / without) | | | |
+| `uom` incremental check after a `bt-units` edit (with / without) | | | |
+| `uom` seeded-mistake error readability (n of 5 pass) | | | |
+| JS initial chunk (raw / gzip) | | | |
+| Desktop installer size (per OS) | | | |
+| Android APK size | | | |
+| iOS simulator app size | | | |
+| Cold start, Android emulator | | | |
+| Cold start, iOS simulator (owner's Mac / CI) | | | |
+| Cold start, physical Android device | | n/a | No device available ([open question 1](#open-questions)) |
+| Incremental core rebuild + test | | | |
+| Desktop dev start (`just dev-app`) | | | |
+| Android build (clean / incremental) | | | |
+| iOS simulator build (CI) | | | |
+
+## Open questions
+1. [x] **A physical phone for measurements.** Emulator and simulator start times don't reflect real devices. Is a
+   physical Android phone available for T7's cold-start measurement?
+   **Answer (owner, 2026-12-15):** no Android device. T7 records emulator and simulator numbers only, and the
+   performance-budget ADR says so.
+2. [x] **A Mac.** Does the owner have a Mac for running `tauri ios init` and the iOS build locally?
+   **Answer (owner, 2026-12-15):** yes, an M1 Mac (Apple silicon). T5 and T7's iOS measurements run in agent sessions on it.
+3. [x] **Where conversion warnings live.** The plan keeps ADR-0003's layout ([Approach](#approach)): `bt-units` returns
+   range checks and `bt-calc` turns them into warnings. The alternative, one warning type in `bt-units` used by both
+   crates, would change ADR-0003's crate contents table and need a superseding ADR.
+   **Answer (owner, 2026-12-16):** keep ADR-0003's layout.
+4. [x] **The `uom` thresholds** ([above](#uom-fallback-thresholds)).
+   **Answer (owner, 2026-12-16):** the thresholds are fine as written.
+
+## Changelog
+- 2026-12-15: drafted
+- 2026-12-15: recorded the owner's answers to open questions 1 and 2 (no Android device; an M1 Mac). T5 now runs on the
+  Mac instead of generating the iOS project in CI; T7 measures emulators and simulators only.
+- 2026-12-16: recorded the owner's answers to open questions 3 and 4 (warnings keep ADR-0003's layout; the `uom`
+  thresholds stand). No open questions remain.
+- 2026-12-16: approved by owner
+
+## Retro (on completion)
+Written in T7.

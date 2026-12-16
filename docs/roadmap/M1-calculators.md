@@ -59,7 +59,7 @@ In delivery order. IDs are reserved here; each spec is drafted in its own sessio
 concerns their own specs. Units and the calculator shell are shared by all four groups. Putting them in the first group's
 spec would make that spec too large and hide decisions the other three depend on.
 
-**Infrastructure plan (no spec):** PLAN-0002, the "hello calculator" spike that [ADR-0002](../adr/0002-platform-and-local-first-architecture.md)
+**Infrastructure plan (no spec):** [PLAN-0002](../plans/0002-hello-calculator-spike.md) (approved 2026-12-16), the "hello calculator" spike that [ADR-0002](../adr/0002-platform-and-local-first-architecture.md)
 calls Spike 1 and that [PLAN-0001](../plans/completed/0001-repo-skeleton.md) deferred: the first real `bt-units` and
 `bt-calc` code on `uom`, mobile projects and the `mobile` CI workflow, WebKit E2E, the formula-citation check, and the first
 bundle-size and startup measurements on iOS and Android. It runs **alongside SPEC-0001 and SPEC-0002 drafting** and must
