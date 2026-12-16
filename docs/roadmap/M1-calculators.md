@@ -7,9 +7,8 @@ target: when ready
 
 # M1: Calculators
 
-> **Draft for owner review (2026-12-15).** The scope comes from the accepted [vision § M1 cut](../vision.md#m1-the-calculator-cut).
-> The spec breakdown, the infrastructure M1 carries, and the exit criteria are proposals. The
-> [open questions](#open-questions) need the owner's answer before this milestone becomes `active`.
+> **Drafted 2026-12-15; [open questions](#open-questions) answered by the owner on 2026-12-15.** The scope comes from the
+> accepted [vision § M1 cut](../vision.md#m1-the-calculator-cut). The milestone stays `planned` until the owner makes it `active`.
 
 ## Goal
 A brewer can install BrewTheory on their computer or phone and, with no connection, get trustworthy answers for unit
@@ -34,9 +33,11 @@ conversion, gravity and ABV, carbonation, and yeast pitching, in the units they 
       source (vision principle 3 and the "model choice" open question, settled in [SPEC-0002](#specs)).
 
 **Shipping**
-- [ ] The app builds and runs on Windows, macOS, Linux, and Android, and on iOS at least in the simulator (see
-      [open question 2](#open-questions)).
-- [ ] An installable build is produced from a tagged commit, so a brewer other than the owner can install it.
+- [ ] The app builds and runs on Windows, macOS, Linux, and Android, and on iOS in the simulator. A device or TestFlight
+      build isn't required ([open question 2](#open-questions)).
+- [ ] A tagged GitHub release carries CI-built desktop installers and an Android APK, so a brewer other than the owner can
+      install the app. They may be unsigned; signing follows the release ADR and doesn't block M1
+      ([open question 3](#open-questions)).
 - [ ] Each calculator group was usable on `main` as soon as its spec was implemented: M1 ships incrementally, not at the end
       (vision risk mitigation).
 
@@ -67,8 +68,8 @@ finish before the first spec's implementation plan is approved, because it can t
 - **UI components and styling** (an [ADR-0004](../adr/0004-ui-framework.md) follow-up): headless accessible primitives
   plus a styling system and design-system direction. Needed before SPEC-0002's implementation plan.
 - **Release, signing, and distribution** (an [ADR-0005](../adr/0005-repo-layout-and-tooling.md) follow-up): code signing,
-  notarization, the Android keystore, app stores vs. direct download, and the update channel. Needed before the "installable
-  build" exit criterion.
+  notarization, the Android keystore, app stores vs. direct download, and the update channel. The release workflow is
+  needed for the GitHub-release exit criterion, but signing doesn't block M1 ([open question 3](#open-questions)).
 - **Mobile performance budget:** [ADR-0004](../adr/0004-ui-framework.md) says the tooling ADR sets the initial bundle and
   time-to-interactive targets, but [ADR-0005](../adr/0005-repo-layout-and-tooling.md) doesn't. Proposed: PLAN-0002 measures,
   then a short ADR (or an ADR-0005 successor) sets the budget and the CI check.
@@ -100,13 +101,17 @@ finish before the first spec's implementation plan is approved, because it can t
   covers a mead, cider, or wine scenario where the math applies.
 
 ## Open questions
-1. **Spike placement.** [ADR-0002](../adr/0002-platform-and-local-first-architecture.md) labels Spike 1 "(M0)", but M0
-   excludes feature implementation and its exit criteria don't list the spike. Proposed: PLAN-0002 is M1's first plan, as
-   above. Alternative: add it to M0's exit criteria.
-2. **iOS in M1.** Shipping to an iPhone needs an Apple Developer Program membership. Proposed: M1 requires iOS to build and
-   run in the simulator (as the `mobile` workflow already plans), and a device or TestFlight build is a release-ADR decision.
-3. **What "shipped" means.** Proposed: unsigned desktop installers and an Android APK attached to a GitHub release, with
-   signing as soon as the release ADR settles it. Alternative: M1 ends at "builds in CI", and releasing is its own milestone.
-4. **Spec order within the groups.** The vision orders the groups unit conversion → gravity/ABV → carbonation → yeast.
-   Should SPEC-0004 split (e.g. ABV and corrections first, adjustment and dilution second) if it exceeds three plans?
-   Proposed: decide when it's drafted.
+All answered by the owner on 2026-12-15.
+
+1. [x] **Spike placement.** [ADR-0002](../adr/0002-platform-and-local-first-architecture.md) labels Spike 1 "(M0)", but M0
+   excludes feature implementation and its exit criteria don't list the spike.
+   **Answer:** PLAN-0002 is M1's first plan, as described [above](#specs). It isn't an M0 exit criterion.
+2. [x] **iOS in M1.** Shipping to an iPhone needs an Apple Developer Program membership.
+   **Answer:** M1 requires iOS to build and run in the simulator (as the `mobile` workflow already plans). A device or
+   TestFlight build is a release-ADR decision and doesn't block M1.
+3. [x] **What "shipped" means.**
+   **Answer:** a tagged GitHub release with CI-built desktop installers and an Android APK. They may be unsigned; signing
+   comes as soon as the release ADR settles it, and doesn't block M1.
+4. [x] **The size of SPEC-0004** (gravity and ABV, six calculators).
+   **Answer:** one spec stays reserved. Whoever drafts it splits it (e.g. ABV and corrections first, then adjustment,
+   dilution, and boil-off) if it clearly needs more than three plans.
