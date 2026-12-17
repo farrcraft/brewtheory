@@ -17,9 +17,12 @@ export default defineConfig({
     baseURL,
     trace: "on-first-retry",
   },
-  // WebView2 (Windows) and Android System WebView are Chromium. WebKit (macOS, iOS) is added with the mobile
-  // work in PLAN-0002.
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // WebView2 (Windows) and Android System WebView are Chromium. Playwright's WebKit stands in for WKWebView on
+  // macOS and iOS (PLAN-0002 PC-6); it is close, not identical, so the native smoke tests still run on devices.
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+  ],
   webServer: {
     command: "pnpm build && pnpm preview",
     url: baseURL,

@@ -12,12 +12,12 @@ app := "brewtheory"
 default:
     @just --list --unsorted
 
-# Verify toolchains, then install the pinned Rust toolchain, JS dependencies, and the Playwright browser
+# Verify toolchains, then install the pinned Rust toolchain, JS dependencies, and the Playwright browsers
 setup:
     node tools/repo-tools/src/doctor.ts
     rustup toolchain install
     pnpm install --frozen-lockfile
-    pnpm --filter {{ app }} exec playwright install chromium
+    pnpm --filter {{ app }} exec playwright install chromium webkit
 
 # Run the UI in the browser against mock commands (fast loop, no native build)
 dev:
@@ -50,7 +50,7 @@ test:
     cargo test --workspace --locked
     pnpm -r test
 
-# Playwright against the browser build with mock commands
+# Playwright against the browser build with mock commands, on Chromium and WebKit
 e2e:
     pnpm --filter {{ app }} e2e
 

@@ -180,7 +180,10 @@ dependencies = [
 name = "brewtheory"
 version = "0.0.0"
 dependencies = [
+ "bt-calc",
+ "bt-units",
  "serde",
+ "serde_json",
  "specta",
  "specta-typescript",
  "tauri",

@@ -12,6 +12,15 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 export const commands = {
 	/** Returns the app's name and version. */
 	appInfo: (options?: InvokeOptions) => __TAURI_INVOKE<AppInfo>("app_info", undefined, options),
+	/**
+	 * Converts a gravity reading to `to`. The input must be in SG for now (PLAN-0002's hello calculator).
+	 * 
+	 * # Errors
+	 * An [`ErrorDto`] with a stable code: `units.unknown_unit` for an unknown unit code, `app.unsupported_unit`
+	 * for a known unit that isn't SG, `units.out_of_range` or `units.not_finite` for an SG outside the
+	 * physical limits, and `app.internal` for anything else.
+	 */
+	convertGravity: (input: QuantityDto, to: GravityUnitDto, options?: InvokeOptions) => __TAURI_INVOKE<GravityResultDto_Serialize>("convert_gravity", { input, to }, options),
 };
 
 /** Built-in Tauri events */
@@ -57,6 +66,81 @@ export type AppInfo = {
 	name: string,
 	/**  The app version (semver). */
 	version: string,
+};
+
+/**
+ *  An error: the command couldn't produce a value (ADR-0003 Decision 3). The UI renders the text from the
+ *  code and its parameters. Internal failures carry only [`ErrorDto::INTERNAL`]; the details are logged.
+ */
+export type ErrorDto = {
+	/**  A stable code, such as `units.out_of_range`. */
+	code: string,
+	/**  The code's parameters. */
+	params: { [key in string]: ParamDto },
+};
+
+/**  A converted gravity. */
+export type GravityResultDto = GravityResultDto_Serialize | GravityResultDto_Deserialize;
+
+/**  A converted gravity. */
+export type GravityResultDto_Deserialize = {
+	/**  The converted value, unrounded. */
+	value: QuantityDto,
+	/**  The value as the core formats it for display (SPEC-0001 R-13, R-14), e.g. `"12.4 °P"`. */
+	display: string,
+	/**  Why the value needs care, if it does. Empty otherwise. */
+	warnings: WarningDto[],
+	/**  The id of the cited model the conversion used, or `null` when no model was needed (SPEC-0001 R-9). */
+	source?: string | null,
+};
+
+/**  A converted gravity. */
+export type GravityResultDto_Serialize = {
+	/**  The converted value, unrounded. */
+	value: QuantityDto,
+	/**  The value as the core formats it for display (SPEC-0001 R-13, R-14), e.g. `"12.4 °P"`. */
+	display: string,
+	/**  Why the value needs care, if it does. Empty otherwise. */
+	warnings: WarningDto[],
+	/**  The id of the cited model the conversion used, or `null` when no model was needed (SPEC-0001 R-9). */
+	source: string | null,
+};
+
+/**  The scale `convert_gravity` converts to. Serialized as the unit's code. */
+export type GravityUnitDto = 
+/**  Specific gravity (`"sg"`). */
+"sg" | 
+/**  Degrees Plato (`"plato"`). */
+"plato";
+
+/**  One parameter of a warning or error: a number or a string (such as a unit code). */
+export type ParamDto = 
+/**  A number, in the unit that a sibling `unit` parameter names. */
+number | null | 
+/**  A string, such as a unit code. */
+string;
+
+/**
+ *  A value and its unit code, the boundary shape of every quantity (SPEC-0001 § Data & interoperability).
+ *  `unit` is a BeerJSON unit code such as `"sg"` or `"plato"`. It is a string, not an enum, because the core
+ *  owns the code table: an unknown code comes back as a `units.unknown_unit` error.
+ */
+export type QuantityDto = {
+	/**  The number, in `unit`. */
+	value: number | null,
+	/**  The unit code. */
+	unit: string,
+};
+
+/**
+ *  A warning: the value was computed but needs care (ADR-0003 Decision 3). The UI renders the text from the
+ *  code and its parameters.
+ */
+export type WarningDto = {
+	/**  A stable code, such as `calc.outside_validated_range`. */
+	code: string,
+	/**  The code's parameters. */
+	params: { [key in string]: ParamDto },
 };
 
 /* Tauri Specta runtime */

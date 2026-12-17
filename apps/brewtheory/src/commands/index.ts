@@ -3,9 +3,19 @@ import type { CommandClient } from "./client";
 import { createMockClient } from "./mock";
 import { tauriClient } from "./tauri";
 
-export type { AppInfo, CommandClient } from "./client";
+export type {
+  AppInfo,
+  CommandClient,
+  CommandResult,
+  ErrorDto,
+  GravityResult,
+  GravityUnitDto,
+  QuantityDto,
+  WarningDto,
+} from "./client";
 export { CommandsProvider, useCommands } from "./context";
-export { createMockClient, mockFixtures } from "./mock";
+export { createMockClient, mockFixtures, NO_FIXTURE_CODE, type ConvertGravityFixture } from "./mock";
+export { INTERNAL_ERROR_CODE } from "./tauri";
 
 /**
  * Picks the command client: the mock in Vite's `mock` mode (`pnpm dev:mock`) or when the page isn't

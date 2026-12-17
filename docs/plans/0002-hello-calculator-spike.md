@@ -200,7 +200,7 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
     `--with-deps` on Linux). Fix anything WebKit-specific that it finds.
 - **Verification:** `just check` and `just e2e` green on Chromium and WebKit, locally and in CI. `just dev-app` shows a
   real conversion from Rust (checked as in PLAN-0001 T6, by reading the live DOM over the WebView2 debug port).
-- [ ] done (PR: #…)
+- [x] done (PR: #20)
 
 ### T4: Android project and local build
 - **Criteria:** PC-7 (Android)
@@ -473,6 +473,27 @@ and the newtypes measured 13.05 s (median of five, 12.1–13.6 s), with an incre
     `bt-units` except a listed exemption set (`version`, `format::precision`, `format::format`, each with a reason;
     a stale entry is an error). Methods aren't checked: per-unit methods multiply by cited factor constants. The rules
     are in `xtask/src/citations.rs` and summarized in `CLAUDE.md`.
+- 2026-12-16: T3 implemented. How it differs from the task text, and what later tasks inherit:
+  - **The command's shapes.** `convert_gravity(input: QuantityDto, to: GravityUnitDto)`. `QuantityDto.unit` is a
+    string, not an enum: it is the boundary shape for every quantity kind, and the core owns the code table, so an
+    unknown code comes back as `units.unknown_unit`. `GravityUnitDto` is a `"sg" | "plato"` enum, with a test that its
+    codes match `Unit::code`. Only SG input converts; any other known unit is `app.unsupported_unit` until SPEC-0001's
+    plan adds the inverse. Params are a map of numbers and strings, and a missing limit is left out.
+  - **The source id** (`buhl-2023-eq41`) lives in the app crate for now. SPEC-0001's plan should decide whether the
+    core owns model ids, since R-9 and SPEC-0002's formula detail need them.
+  - **Errors in TypeScript.** tauri-specta's binding throws the `ErrorDto` instead of returning a `Result`, so the
+    Tauri client catches it and turns anything that isn't an `ErrorDto` (a rejected invocation, malformed arguments)
+    into `app.internal`. `convertGravity` never rejects. Internal details go to stderr until there's a logging adapter.
+  - **The mock can't drift.** Its fixtures are JSON (`src/commands/fixtures/convert-gravity.json`), and the app
+    crate's `mock_fixtures` test runs each through the real command and requires the same answer. Arguments with no
+    fixture get `mock.no_fixture`.
+  - **tauri-specta rough edges (for T7's findings):** every `f64` is typed `number | null` in TypeScript (NaN
+    serializes as `null`), and a struct with an `Option` field is split into `_Serialize` and `_Deserialize` types
+    even when it only derives `Serialize` (specta-serde's phase split). The client aliases
+    `GravityResultDto_Serialize` as `GravityResult`. SPEC-0001's plan should decide whether to live with both.
+  - **Desktop check:** `pnpm tauri dev` with WebView2's debug port, driven over CDP: no mock banner; 1.05 → 12.4 °P,
+    1.14 → 32.2 °P with `calc.outside_validated_range`, 1.4 → `units.out_of_range`, and 1.06 → 14.7 °P (a value the
+    mock has no fixture for, so it came from Rust).
 
 ## Retro (on completion)
 Written in T7.

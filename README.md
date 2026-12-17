@@ -39,7 +39,7 @@ Every task runs through [`just`](https://just.systems). Install these first:
 Then:
 
 ```sh
-just setup   # verify the tools above, install dependencies and the Playwright browser
+just setup   # verify the tools above, install dependencies and the Playwright browsers (Chromium, WebKit)
 just dev     # the UI in a browser against mock commands
 just dev-app # the desktop app
 just check   # everything a PR must pass

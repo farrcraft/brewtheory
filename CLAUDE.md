@@ -37,6 +37,8 @@ Each session plays **one role on one artifact** (draft a spec, draft an ADR, wri
   calculation (a `pub fn` returning `Calculated`), every `f64`/`f32` `const` or `static` in `bt-*`, and every public free
   function in `bt-units` (minus a listed exemption set). The rules live in `xtask/src/citations.rs`.
 - **TS bindings are generated** from Rust (`just bindings`, into `apps/brewtheory/src/bindings/`). Never hand-edit them.
+  The mock client answers only from fixtures in `apps/brewtheory/src/commands/fixtures/`, and the app crate's
+  `mock_fixtures` test checks each one against the real command.
 - **Docs change with the code.** Update the spec, plan checklist, and indexes in the same PR.
 - **Dependencies:** licenses must be MIT-compatible and permissive (no GPL, LGPL, or AGPL). JS versions are exact
   (`save-exact`); Rust resolves exactly through `Cargo.lock`. Lockfiles are committed. `just deps` checks licenses
@@ -50,13 +52,13 @@ Every task runs through [`just`](https://just.systems); run `just` to list the r
 
 | Recipe | What it does |
 |---|---|
-| `just setup` | Check tool versions, then install the Rust toolchain, JS dependencies, and the Playwright browser |
+| `just setup` | Check tool versions, then install the Rust toolchain, JS dependencies, and the Playwright browsers (Chromium, WebKit) |
 | `just dev` | UI in the browser against **mock** commands (no native build) |
 | `just dev-app` | Full Tauri desktop app |
 | `just fmt` / `just fmt-check` | rustfmt + Prettier (Markdown isn't formatted; `docs-lint` covers docs) |
 | `just lint` | clippy `-D warnings`, `cargo xtask check-arch`, `cargo xtask check-citations`, `tsc`, ESLint |
 | `just test` | `cargo test` (incl. proptest), Vitest, the repo tools' tests |
-| `just e2e` | Playwright against the browser build with mocks (not part of `check`; CI runs it) |
+| `just e2e` | Playwright on Chromium and WebKit against the browser build with mocks (not part of `check`; CI runs it) |
 | `just bindings` / `just bindings-check` | Regenerate the TS bindings / fail if the committed ones are stale |
 | `just deps` | cargo-deny, core-purity bans, `pnpm audit`, JS license check |
 | `just docs-lint` | Front matter, statuses, indexes, and links in `docs/` |

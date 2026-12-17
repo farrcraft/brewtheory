@@ -2,13 +2,15 @@
 //! `bt-*` core crates (ADR-0003); this crate only maps between them and the UI.
 
 mod commands;
+mod dto;
 
 use std::path::Path;
 
 use specta_typescript::Typescript;
 use tauri_specta::{Builder, collect_commands};
 
-pub use commands::AppInfo;
+pub use commands::{AppInfo, GravityResultDto, GravityUnitDto, convert_gravity};
+pub use dto::{ErrorDto, ParamDto, QuantityDto, WarningDto};
 
 /// Where the generated bindings live, relative to this crate's manifest directory.
 pub const BINDINGS_PATH: &str = "../src/bindings/commands.ts";
@@ -22,7 +24,10 @@ const BINDINGS_HEADER: &str = "\
 /// The single registry of commands exposed to the UI. Both the running app and the bindings export use it,
 /// so the generated TypeScript can't describe a different set of commands than the app handles.
 fn specta_builder() -> Builder<tauri::Wry> {
-    Builder::new().commands(collect_commands![commands::app_info])
+    Builder::new().commands(collect_commands![
+        commands::app_info,
+        commands::convert_gravity
+    ])
 }
 
 /// Writes the TypeScript bindings for every command to `path`.
