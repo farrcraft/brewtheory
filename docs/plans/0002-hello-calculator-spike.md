@@ -216,7 +216,7 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
   - Check the capability and CSP still hold on Android, and that the app runs on the local emulator.
 - **Verification:** `just build-android` produces an APK on the dev box. It installs and launches on the emulator,
   showing the app (a screenshot in the PR). `just check` green. The desktop `build` workflow is still green.
-- [ ] done (PR: #…)
+- [x] done (PR: #…)
 
 ### T5: iOS project, on the Mac
 - **Criteria:** PC-7 (iOS)
@@ -494,6 +494,53 @@ and the newtypes measured 13.05 s (median of five, 12.1–13.6 s), with an incre
   - **Desktop check:** `pnpm tauri dev` with WebView2's debug port, driven over CDP: no mock banner; 1.05 → 12.4 °P,
     1.14 → 32.2 °P with `calc.outside_validated_range`, 1.4 → `units.out_of_range`, and 1.06 → 14.7 °P (a value the
     mock has no fixture for, so it came from Rust).
+- 2026-12-16: T4 implemented. How it differs from the task text, and what later tasks inherit:
+  - **What `tauri android init` generated** (Tauri CLI 2.13.1): AGP 9.5.2, Kotlin 2.2.10, compile and target SDK 37,
+    min SDK 24. Its Gradle wrapper jar was the genuine Gradle 9.6.1 wrapper (checksum matched Gradle's published list)
+    under a 9.9.2 distribution URL. T4 regenerated the wrapper at 9.9.2: the jar now matches 9.9.2's published
+    checksum, and `gradle-wrapper.properties` pins `distributionSha256Sum`.
+  - **Pins live in the Gradle project, one copy each.** The NDK is `ndkVersion = "28.2.13676358"` in
+    `app/build.gradle.kts` (r28 aligns native libraries for 16 KB pages by default); the compile SDK is `compileSdk`
+    there. The JDK is pinned with Gradle's daemon JVM criteria (`gradle/gradle-daemon-jvm.properties`,
+    `toolchainVersion=17`) instead of a documented `JAVA_HOME`: Gradle finds an installed JDK 17 itself, so the dev
+    box's default JDK 25 can stay on `JAVA_HOME` (checked: the daemon ran on 17 with `JAVA_HOME` on 25). The setup
+    doctor and the build wrapper read these pins from the files. Renovate tracks AGP, Kotlin, AndroidX, and the
+    wrapper (an `android` group); it doesn't track the NDK or JDK pins.
+  - **`NDK_HOME` isn't a setup step.** `just build-android` runs `tools/repo-tools/src/android.ts`, which checks the
+    toolchain (the same checks as `doctor.ts --mobile`), then runs `tauri android build --debug --apk` with `NDK_HOME`
+    set to the pinned NDK inside the SDK. Extra arguments pass through (`just build-android --target x86_64`). The
+    SDK comes from `ANDROID_HOME` or Android Studio's default location.
+  - **Removed the template's unused test dependencies** (`junit` 4.13.2, which is EPL-1.0, and the AndroidX test
+    libraries). There are no Android tests; SPEC-0002 AC-34 can add what it needs. Nothing else in `gen/android` was
+    hand-edited.
+  - **Licenses.** The generated project is Tauri's template (MIT or Apache-2.0) and Gradle's wrapper (Apache-2.0).
+    Every app runtime dependency (`armReleaseRuntimeClasspath`: AndroidX, Material, Jackson, Kotlin and kotlinx,
+    JetBrains annotations, Error Prone annotations, Guava listenablefuture, JSpecify) is Apache-2.0. **`just deps`
+    doesn't check Gradle dependencies.** That was checked by hand here; T7 lists an automated check as a follow-up.
+  - **Android on the dev box** (Windows 11, NDK r28, JDK 17 daemon, Pixel 9 API 35 x86_64 emulator):
+    - the first build, all four ABIs, took 9 min 29 s (including Gradle's downloads);
+    - with the Rust libraries already built, `just build-android` took 1 min 32 s, and an x86_64-only build after a JDK switch
+      took 1 min 51 s;
+    - the universal debug APK is 561 MB and the x86_64-only one 152 MB, almost all of it debug symbols. T7 measures
+      release sizes.
+    - Downloading the four Android Rust targets took about 18 s locally, a cost every CI job now pays (the plan's
+      toolchain-download risk). T5 adds the iOS targets, and T7 measures the total.
+  - **On the emulator:** it installed and launched (`am start -W`: cold start in 1.3 to 1.8 s). The version comes back
+    from `app_info`, and with no mock banner, 1.06 SG → 14.7 °P (no fixture, so it came from Rust) and 1.14 SG →
+    32.2 °P with `calc.outside_validated_range`. The capability needs no change: it grants the `main` window, which is
+    also the window's label on Android. The CSP holds: the WebView (origin `http://tauri.localhost`) reaches IPC at
+    `http://ipc.localhost`, and an injected inline script was blocked (checked over the WebView's DevTools socket).
+  - **Rough edges (for T7's findings):**
+    - On Windows, when the Cargo registry and the repo are on different drives, Kotlin's incremental compiler fails
+      to close its caches for Tauri's Android library ("different roots"). It prints a stack trace and falls back to
+      a non-incremental compile. The build still succeeds.
+    - Under JDK 25, `javac` warns that Java 8 source and target (the template's setting) are obsolete. The daemon pin
+      avoids that.
+    - AGP 9 warns that the template's `android.builtInKotlin=false`, `android.newDsl=false`, and
+      `android.proguard.failOnMissingFiles=false` options are deprecated. Tauri's template sets them on purpose until
+      Tauri 3, so they stay.
+    - The template's manifest asks for the `INTERNET` permission, which `tauri android dev` needs for its dev server.
+      An offline app doesn't need it in a release build. T7 records it for the release ADR.
 
 ## Retro (on completion)
 Written in T7.

@@ -80,10 +80,9 @@ check: fmt-check lint test bindings-check deps docs-lint
 build-desktop:
     pnpm --filter {{ app }} tauri build
 
-# Build the Android app (not set up yet: PLAN-0002)
-build-android:
-    @echo "build-android: mobile projects are generated in PLAN-0002 (docs/plans/README.md)"
-    @exit 1
+# Build an unsigned debug APK for every ABI (`just build-android --target x86_64` builds the emulator's ABI only)
+build-android *args:
+    node tools/repo-tools/src/android.ts build --debug --apk {{ args }}
 
 # Build the iOS app (not set up yet: PLAN-0002)
 build-ios:
