@@ -47,6 +47,26 @@ just check   # everything a PR must pass
 
 Run `just` to list every recipe.
 
+### Android
+
+Only Android builds need these. The desktop and browser loops don't.
+- The Android SDK (Android Studio's SDK Manager, or the command-line tools). Set `ANDROID_HOME` to it, unless it is in
+  Android Studio's default location (`%LOCALAPPDATA%\Android\Sdk`, `~/Library/Android/sdk`, or `~/Android/Sdk`).
+- The pinned NDK, `ndkVersion` in `apps/brewtheory/src-tauri/gen/android/app/build.gradle.kts`:
+  `sdkmanager "ndk;28.2.13676358"`. You don't need to set `NDK_HOME`: `just build-android` points it at the pinned NDK.
+- JDK 17. Gradle runs its daemon on the JDK pinned in `gen/android/gradle/gradle-daemon-jvm.properties` and finds an
+  installed JDK 17 on its own, so `JAVA_HOME` (or `java` on `PATH`) can be any JDK from 17 up.
+- Accepted SDK licenses (`sdkmanager --licenses`), so Gradle can install the compile SDK platform itself.
+
+```sh
+node tools/repo-tools/src/doctor.ts --mobile   # check the Android toolchain
+just build-android                             # unsigned debug APK for every ABI
+just build-android --target x86_64             # only the emulator's ABI: much faster
+```
+
+The APK is written to `apps/brewtheory/src-tauri/gen/android/app/build/outputs/apk/universal/debug/`. Install it on a
+running emulator with `adb install -r <apk>`.
+
 ## History
 
 Earlier BrewTheory attempts (2015–2022) live in git history. The final state of the 2022 Go/Electron codebase is

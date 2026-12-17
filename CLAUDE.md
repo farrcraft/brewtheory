@@ -63,7 +63,8 @@ Every task runs through [`just`](https://just.systems); run `just` to list the r
 | `just deps` | cargo-deny, core-purity bans, `pnpm audit`, JS license check |
 | `just docs-lint` | Front matter, statuses, indexes, and links in `docs/` |
 | `just check` | `fmt-check` + `lint` + `test` + `bindings-check` + `deps` + `docs-lint` |
-| `just build-desktop` | Unsigned desktop build. Mobile recipes are stubs until PLAN-0002 |
+| `just build-desktop` | Unsigned desktop build |
+| `just build-android` | Unsigned debug APK (`--target x86_64` for the emulator only). Setup: [README](README.md#android). `build-ios` is a stub until PLAN-0002 T5 |
 
 Before opening a PR, run `just check`, plus `just e2e` if the UI changed. Fill in
 [the PR template](.github/pull_request_template.md). The required CI checks are `ci` and `build`.

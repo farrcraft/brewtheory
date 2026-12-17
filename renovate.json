@@ -39,6 +39,11 @@
       "groupName": "github-actions"
     },
     {
+      "description": "The generated Android project (PLAN-0002 T4): Gradle, its wrapper, AGP, Kotlin, and the AndroidX libraries.",
+      "matchManagers": ["gradle", "gradle-wrapper"],
+      "groupName": "android"
+    },
+    {
       "description": "Toolchains: Rust, Node, pnpm, and the CI tools just and cargo-deny. Bumped deliberately, so grouped apart from libraries.",
       "matchDepNames": ["rust", "node", "pnpm", "casey/just", "cargo-deny"],
       "groupName": "toolchains"
