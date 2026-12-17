@@ -26,7 +26,11 @@ describe("App", () => {
   });
 
   it("reports a failed command", async () => {
-    const failing: CommandClient = { kind: "tauri", appInfo: () => Promise.reject(new Error("boom")) };
+    const failing: CommandClient = {
+      ...createMockClient(),
+      kind: "tauri",
+      appInfo: () => Promise.reject(new Error("boom")),
+    };
     renderWith(failing);
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load the app information.");

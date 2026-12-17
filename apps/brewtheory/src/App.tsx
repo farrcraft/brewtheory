@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useCommands, type AppInfo } from "./commands";
+import { HelloCalculator } from "./HelloCalculator";
 
 type AppInfoState = { status: "loading" } | { status: "ready"; info: AppInfo } | { status: "error" };
 
@@ -37,6 +38,7 @@ export function App() {
           <p>Version {state.info.version}</p>
         </>
       )}
+      <HelloCalculator />
     </main>
   );
 }

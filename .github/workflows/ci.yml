@@ -92,8 +92,9 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-      - name: Install Chromium and its system dependencies
-        run: pnpm --filter brewtheory exec playwright install --with-deps chromium
+      # WebKit stands in for WKWebView on macOS and iOS (PLAN-0002 PC-6).
+      - name: Install Chromium, WebKit, and their system dependencies
+        run: pnpm --filter brewtheory exec playwright install --with-deps chromium webkit
 
       - run: just e2e
 
