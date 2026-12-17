@@ -216,7 +216,7 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
   - Check the capability and CSP still hold on Android, and that the app runs on the local emulator.
 - **Verification:** `just build-android` produces an APK on the dev box. It installs and launches on the emulator,
   showing the app (a screenshot in the PR). `just check` green. The desktop `build` workflow is still green.
-- [x] done (PR: #…)
+- [x] done (PR: #21)
 
 ### T5: iOS project, on the Mac
 - **Criteria:** PC-7 (iOS)
