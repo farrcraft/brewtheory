@@ -32,6 +32,9 @@ tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
 
 # Tooling (xtask only)
 cargo_metadata = "0.23.1"
+# Line numbers in check-citations messages need span locations.
+proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
+syn = { version = "3.0.10", default-features = false, features = ["full", "parsing", "visit"] }
 
 # Baseline lints for every crate. CI runs clippy with `-D warnings`, so `warn` fails the build.
 # Core crates (`bt-*`) don't inherit this table: they repeat it in their own manifests and add the

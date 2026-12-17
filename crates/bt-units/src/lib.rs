@@ -6,6 +6,7 @@
 //! - [`quantity`]: newtypes for the physical quantities M1 uses (ADR-0003 Decision 1, option 1B),
 //!   with exact, cited unit factors and temperature input and read-out in unit codes.
 //! - [`Gravity`]: the hand-written brewing-scale newtype for gravity, canonical in SG.
+//! - [`Plato`]: an extract reading in °P, the result of `bt-calc`'s SG → °P model.
 //! - [`Unit`]: the stable unit codes that cross the app boundary (BeerJSON identifiers).
 //! - [`ValidatedRange`] and [`RangeCheck`]: a model's validated range, which `bt-calc` turns into
 //!   warnings (PLAN-0002 Approach).
@@ -15,12 +16,14 @@
 
 pub mod format;
 mod gravity;
+mod plato;
 pub mod quantity;
 mod range;
 mod unit;
 mod units_error;
 
 pub use gravity::Gravity;
+pub use plato::Plato;
 pub use range::{RangeCheck, ValidatedRange};
 pub use unit::{GravityUnit, TemperatureUnit, Unit};
 pub use units_error::UnitsError;

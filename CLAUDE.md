@@ -33,6 +33,9 @@ Each session plays **one role on one artifact** (draft a spec, draft an ADR, wri
   Don't loosen them to make code compile.
 - **All units and calculations live in Rust.** The UI never converts units or applies domain rules.
 - **Formulas cite their sources** and state their validity ranges. Calculations have golden tests and property tests.
+  `cargo xtask check-citations` (in `just lint`) requires `# Source` and `# Validity` doc sections on every public
+  calculation (a `pub fn` returning `Calculated`), every `f64`/`f32` `const` or `static` in `bt-*`, and every public free
+  function in `bt-units` (minus a listed exemption set). The rules live in `xtask/src/citations.rs`.
 - **TS bindings are generated** from Rust (`just bindings`, into `apps/brewtheory/src/bindings/`). Never hand-edit them.
 - **Docs change with the code.** Update the spec, plan checklist, and indexes in the same PR.
 - **Dependencies:** licenses must be MIT-compatible and permissive (no GPL, LGPL, or AGPL). JS versions are exact
@@ -51,7 +54,7 @@ Every task runs through [`just`](https://just.systems); run `just` to list the r
 | `just dev` | UI in the browser against **mock** commands (no native build) |
 | `just dev-app` | Full Tauri desktop app |
 | `just fmt` / `just fmt-check` | rustfmt + Prettier (Markdown isn't formatted; `docs-lint` covers docs) |
-| `just lint` | clippy `-D warnings`, `cargo xtask check-arch`, `tsc`, ESLint |
+| `just lint` | clippy `-D warnings`, `cargo xtask check-arch`, `cargo xtask check-citations`, `tsc`, ESLint |
 | `just test` | `cargo test` (incl. proptest), Vitest, the repo tools' tests |
 | `just e2e` | Playwright against the browser build with mocks (not part of `check`; CI runs it) |
 | `just bindings` / `just bindings-check` | Regenerate the TS bindings / fail if the committed ones are stale |

@@ -1,0 +1,44 @@
+//! The errors of this crate (ADR-0003 Decision 3): why a calculation can't produce a value. Each
+//! has a stable code; the app crate sends the code and its parameters to the UI.
+
+use bt_units::UnitsError;
+
+/// Why a calculation can't produce a value.
+#[derive(Debug, Clone, PartialEq, thiserror::Error)]
+#[non_exhaustive]
+pub enum CalcError {
+    /// An input or result isn't a valid quantity: not finite, or outside its physical limits
+    /// (SPEC-0001 R-10, R-11). It keeps the `bt-units` error and its code.
+    #[error(transparent)]
+    Units(#[from] UnitsError),
+}
+
+impl CalcError {
+    /// The stable code for this error (ADR-0003 Decision 3). A wrapped `bt-units` error keeps its
+    /// own code, so the UI sees the same code whichever layer rejected the value.
+    #[must_use]
+    pub const fn code(&self) -> &'static str {
+        match self {
+            Self::Units(error) => error.code(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bt_units::Unit;
+
+    #[test]
+    fn units_errors_keep_their_codes() {
+        let not_finite = CalcError::from(UnitsError::NotFinite { unit: Unit::Plato });
+        assert_eq!(not_finite.code(), "units.not_finite");
+        let out_of_range = CalcError::from(UnitsError::OutOfRange {
+            unit: Unit::Sg,
+            min: Some(0.95),
+            max: Some(1.3),
+            actual: 1.4,
+        });
+        assert_eq!(out_of_range.code(), "units.out_of_range");
+    }
+}
