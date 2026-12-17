@@ -232,7 +232,7 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
     signing). On non-macOS it prints that iOS builds need macOS and exits non-zero.
 - **Verification:** `just build-ios` builds the simulator app on the Mac. It installs and launches in the simulator,
   showing the app (a screenshot in the PR). `just check` green on macOS and Windows.
-- [x] done (PR: #…)
+- [x] done (PR: #24)
 
 ### T6: The `mobile` workflow
 - **Criteria:** PC-8
