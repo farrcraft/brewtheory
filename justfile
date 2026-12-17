@@ -84,7 +84,6 @@ build-desktop:
 build-android *args:
     node tools/repo-tools/src/android.ts build --debug --apk {{ args }}
 
-# Build the iOS app (not set up yet: PLAN-0002)
-build-ios:
-    @echo "build-ios: mobile projects are generated in PLAN-0002 (docs/plans/README.md)"
-    @exit 1
+# Build an unsigned iOS simulator app for Apple silicon (macOS only; elsewhere it says so and fails)
+build-ios *args:
+    node tools/repo-tools/src/ios.ts build --debug --target aarch64-sim --no-sign {{ args }}
