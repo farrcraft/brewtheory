@@ -67,6 +67,26 @@ just build-android --target x86_64             # only the emulator's ABI: much f
 The APK is written to `apps/brewtheory/src-tauri/gen/android/app/build/outputs/apk/universal/debug/`. Install it on a
 running emulator with `adb install -r <apk>`.
 
+### iOS
+
+iOS builds need a Mac with Apple silicon. Only iOS builds need these:
+- Xcode, from the App Store, opened once to accept its license and install its components. Select it with
+  `sudo xcode-select -s /Applications/Xcode.app` if `xcode-select -p` points at the command-line tools.
+- An iOS simulator runtime (Xcode's Components settings, or `xcodebuild -downloadPlatform iOS`) to run the app.
+- [Homebrew](https://brew.sh). The first iOS build has Tauri's CLI install XcodeGen and libimobiledevice with it.
+  CocoaPods isn't needed.
+
+The iOS Rust targets come from `rust-toolchain.toml`, so `just setup` installs them.
+
+```sh
+node tools/repo-tools/src/doctor.ts --mobile   # check the Android and iOS toolchains
+just build-ios                                 # unsigned debug simulator app (Apple silicon)
+```
+
+On Windows and Linux, `just build-ios` says that iOS needs macOS and fails. The app is written to
+`apps/brewtheory/src-tauri/gen/apple/build/arm64-sim/BrewTheory.app`. Install it on a booted simulator with
+`xcrun simctl install booted <app>`, then launch it with `xcrun simctl launch booted com.farrcraft.brewtheory`.
+
 ## History
 
 Earlier BrewTheory attempts (2015–2022) live in git history. The final state of the 2022 Go/Electron codebase is

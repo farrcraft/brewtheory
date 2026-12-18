@@ -4,7 +4,8 @@
  * runs before `pnpm install`.
  *
  * Usage: `node tools/repo-tools/src/doctor.ts` (run by `just setup`). Add `--mobile` to also check the Android
- * toolchain (SDK, the pinned NDK, and the JDK), which only mobile builds need.
+ * toolchain (SDK, the pinned NDK, and the JDK) and, on macOS, the iOS toolchain (Xcode, a simulator runtime, XcodeGen),
+ * which only mobile builds need.
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -12,6 +13,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { checkAndroid } from "./android.ts";
+import { checkIos } from "./ios.ts";
 
 /**
  * cargo-deny isn't pinned by any lockfile; this is the version the checks are written against. CI pins the same
@@ -107,7 +109,8 @@ function checkRust(): Check[] {
 
 function main(): void {
   const mobile = process.argv.includes("--mobile");
-  const checks = [...checkNode(), ...checkPnpm(), ...checkRust(), ...(mobile ? checkAndroid() : [])];
+  const mobileChecks = mobile ? [...checkAndroid(), ...(process.platform === "darwin" ? checkIos() : [])] : [];
+  const checks = [...checkNode(), ...checkPnpm(), ...checkRust(), ...mobileChecks];
   for (const check of checks) {
     const mark = check.ok ? "ok  " : check.required ? "FAIL" : "warn";
     console.log(`${mark} ${check.tool.padEnd(10)} ${check.detail}`);

@@ -232,7 +232,7 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
     signing). On non-macOS it prints that iOS builds need macOS and exits non-zero.
 - **Verification:** `just build-ios` builds the simulator app on the Mac. It installs and launches in the simulator,
   showing the app (a screenshot in the PR). `just check` green on macOS and Windows.
-- [ ] done (PR: #…)
+- [x] done (PR: #24)
 
 ### T6: The `mobile` workflow
 - **Criteria:** PC-8
@@ -541,6 +541,42 @@ and the newtypes measured 13.05 s (median of five, 12.1–13.6 s), with an incre
       Tauri 3, so they stay.
     - The template's manifest asks for the `INTERNET` permission, which `tauri android dev` needs for its dev server.
       An offline app doesn't need it in a release build. T7 records it for the release ADR.
+- 2026-12-16: T5 implemented on the owner's M1 Mac (macOS 26.6, Xcode 27.2, iOS 27.2 simulator). How it differs from
+  the task text, and what later tasks inherit:
+  - **Two iOS targets, not three.** `rust-toolchain.toml` adds `aarch64-apple-ios` and `aarch64-apple-ios-sim`. The
+    plan's optional `x86_64-apple-ios` is left out: the Mac and GitHub's `macos-latest` runners are Apple silicon, and
+    `just build-ios` builds `aarch64-sim` only. T6 adds it if it needs an Intel runner. The two targets took about 6 s
+    to download on the Mac.
+  - **What `tauri ios init` generated** (Tauri CLI 2.13.1): an XcodeGen project (`project.yml` and the generated
+    `brewtheory.xcodeproj`), deployment target iOS 15.0, bundle id `com.farrcraft.brewtheory`, arm64 only, and the app
+    icons from `icons/`. Its `.gitignore` covers `build/`, `Externals/` (the Rust static libraries), and `xcuserdata/`.
+    Nothing in `gen/apple` was hand-edited. The template's `Podfile` names a `brewtheory_macOS` target that doesn't
+    exist; nothing runs CocoaPods, so it stays as generated. Licenses: Tauri's template (MIT or Apache-2.0), with no
+    third-party iOS dependencies.
+  - **Setup.** Tauri's CLI installs XcodeGen and libimobiledevice with Homebrew on first use, so the README lists
+    Homebrew, not those tools, and CocoaPods isn't needed. `doctor.ts --mobile` checks Xcode, a simulator runtime,
+    and XcodeGen on macOS (`tools/repo-tools/src/ios.ts`). The README had no macOS gaps beyond that: `just setup` and
+    `just check` passed on the Mac as written (with `just`, rustup, and Node 24.19.0 through fnm installed first).
+  - **`just build-ios`** runs `ios.ts`, which fails off macOS with a message, checks the toolchain, then runs
+    `tauri ios build --debug --target aarch64-sim --no-sign` (extra arguments pass through). The result is
+    `gen/apple/build/arm64-sim/BrewTheory.app`. A debug build keeps the WebView inspectable, which the checks below
+    and T6 use. The build rewrites `Info.plist` with the same values, so it leaves the tree clean.
+  - **Build times on the Mac:** first build 71 s, incremental 27 s, a fresh clone of the branch 81 s (Cargo registry
+    already cached). The debug simulator app is 84 MB. T7 measures release sizes and CI times.
+  - **In the simulator** (iPhone 17, iOS 27.2): it installed, launched, and kept running. Driven over the WebKit
+    inspector (`ios_webkit_debug_proxy` on the simulator's `webinspectord_sim` socket): origin `tauri://localhost`,
+    no mock banner, the version from `app_info`, 1.06 SG → 14.7 °P (no fixture, so from Rust), 1.14 SG → 32.2 °P with
+    `calc.outside_validated_range`, and 1.4 SG → `units.out_of_range`. An injected inline script was blocked, so the
+    CSP holds; the capability needed no change.
+  - **Rough edges (for T7's findings):**
+    - The first launch on a just-booted simulator showed a blank page for about 9 s (WebKit's `firstVisualLayout`)
+      before the UI appeared. T7's cold-start measurement should boot and warm the simulator first, and record both.
+    - The iOS inspector wraps every command in its `Target` domain (`Target.sendMessageToTarget`), unlike Android's
+      DevTools socket, so CDP tools such as Playwright can't attach directly. That matters for SPEC-0002 AC-34.
+    - `xcodebuild` warns that it picked the first of several matching destinations. It is harmless here; T6 may pass an
+      explicit simulator destination.
+  - **Not verified on Windows in this session.** The changes that reach Windows are the `build-ios` recipe and
+    `ios.ts`, whose tests are platform-independent. The owner's Windows check, or CI, covers the rest.
 
 ## Retro (on completion)
 Written in T7.
