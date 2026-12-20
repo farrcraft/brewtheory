@@ -3,7 +3,7 @@ id: PLAN-0002
 title: Hello calculator spike (uom core, mobile projects and CI, WebKit E2E, citation check, measurements)
 status: approved
 created: 2026-12-15
-updated: 2026-12-16
+updated: 2026-12-20
 spec: null               # infrastructure plan; implements the Spike 1 follow-ups of ADR-0002 to ADR-0005 (no product spec)
 milestone: M1
 adrs: [ADR-0002, ADR-0003, ADR-0004, ADR-0005]
@@ -577,6 +577,34 @@ and the newtypes measured 13.05 s (median of five, 12.1–13.6 s), with an incre
       explicit simulator destination.
   - **Not verified on Windows in this session.** The changes that reach Windows are the `build-ios` recipe and
     `ios.ts`, whose tests are platform-independent. The owner's Windows check, or CI, covers the rest.
+- 2026-12-20: T6 implemented. How it differs from the task text, and what T7 inherits:
+  - **The smoke is a script, not workflow steps:** `tools/repo-tools/src/mobile-smoke.ts` (`android` and `ios`
+    subcommands, with unit tests for its parsing). It installs, launches, waits up to 180 s for the UI, checks the app
+    is still running 10 s later, and always saves a screenshot and logs. The README shows how to run it locally on an
+    emulator or simulator.
+  - **What "the UI loaded" means.** The UI has called `app_info` and Rust has answered. On Android the smoke polls
+    `uiautomator dump`, which includes the WebView's accessibility tree, for the "Version …" line. On iOS no command-line
+    tool can see into WKWebView, so a debug build of the app prints `brewtheory: ui-ready` to stdout when it serves
+    `app_info` (`UI_READY_MARKER` in `commands.rs`; release builds don't). Tauri's iOS entry point forwards stdout to
+    the unified log (not to `simctl launch --stdout`, which the first run tried), so the smoke polls `log show` from the
+    launch time. T7 can reuse the line as the iOS "interactive" timestamp.
+  - **Android** (ubuntu, KVM): JDK 17 through `setup-java`, the NDK version read from `build.gradle.kts` and installed
+    with `sdkmanager`, `just build-android --target x86_64`, then `ReactiveCircus/android-emulator-runner` at API 35
+    (`google_apis`, x86_64). A failed smoke is retried once on a fresh emulator (the plan's boot-flakiness mitigation),
+    so a real crash fails twice.
+  - **iOS** (`macos-latest`, Xcode 26.6 on the first run): `just build-ios`, then the smoke on a simulator named by
+    `IOS_SIMULATOR` (`iPhone 17`), on the newest iOS runtime that has one. If GitHub's image drops that device, the
+    smoke fails and lists the ones it has. The workflow also prints Xcode's version and the simulators.
+  - **Not tracked by Renovate:** the emulator API level and the simulator name (the custom regex manager needs an
+    `x.y.z` version). The actions are SHA-pinned and tracked as usual.
+  - **Branch runs:** a workflow can be dispatched by hand only once it's on `main`, so a temporary commit added the
+    task branch to the `push` trigger, and it was removed before merge. First run: Android green; iOS timed out on the
+    stdout file while its screenshot showed the loaded UI, which found the log forwarding. Second run
+    ([50691498496](https://github.com/farrcraft/brewtheory/actions/runs/50691498496)): green, Android 4 min 44 s and
+    iOS 10 min 22 s. A temporary `panic!` at the top of `run`
+    failed the smoke on both platforms ([50692677886](https://github.com/farrcraft/brewtheory/actions/runs/50692677886):
+    Android on both attempts, iOS once), then was reverted. A crash on launch shows up as the UI never appearing, so it
+    fails only after the 180 s wait (twice on Android, with the retry).
 
 ## Retro (on completion)
 Written in T7.
