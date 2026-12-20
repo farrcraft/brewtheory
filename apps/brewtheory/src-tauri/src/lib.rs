@@ -40,8 +40,6 @@ pub fn export_bindings(path: &Path) -> Result<(), specta_typescript::Error> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    // TEMPORARY (PLAN-0002/T6): a crash on launch, to show the mobile launch smoke failing. Reverted.
-    panic!("deliberate crash on launch (PLAN-0002/T6)");
     let builder = specta_builder();
     tauri::Builder::default()
         .invoke_handler(builder.invoke_handler())
