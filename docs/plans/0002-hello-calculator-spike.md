@@ -250,7 +250,7 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
     branch.
 - **Verification:** actionlint clean; a green run on the branch (link in the PR); a deliberate crash on launch (e.g. a
   panic in `run` behind a temporary env check) shown failing the smoke, then reverted.
-- [ ] done (PR: #…)
+- [x] done (PR: #25)
 
 ### T7: Measurements, findings, and close-out
 - **Criteria:** PC-9, PC-10
