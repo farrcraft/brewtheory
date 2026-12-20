@@ -3,7 +3,15 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { UI_READY_MARKER, androidUiReady, findSimulator, parsePidof, parseSimctlLaunch } from "./mobile-smoke.ts";
+import {
+  UI_READY_MARKER,
+  androidUiReady,
+  findSimulator,
+  iosLogReady,
+  logShowTime,
+  parsePidof,
+  parseSimctlLaunch,
+} from "./mobile-smoke.ts";
 
 describe("UI_READY_MARKER", () => {
   test("matches the line the app crate prints", () => {
@@ -71,5 +79,24 @@ describe("findSimulator", () => {
 
   test("returns null for an unknown name", () => {
     assert.equal(findSimulator(list, "iPad Pro"), null);
+  });
+});
+
+describe("logShowTime", () => {
+  test("formats a local time for log show --start", () => {
+    assert.equal(logShowTime(new Date(2026, 11, 2, 7, 5, 9)), "2026-12-02 07:05:09");
+  });
+});
+
+describe("iosLogReady", () => {
+  const filtering = `Filtering the log data using "process == \\"BrewTheory\\" AND composedMessage CONTAINS \\"${UI_READY_MARKER}\\""`;
+
+  test("finds the ready line in the app's log", () => {
+    const entry = `2026-12-20 22:48:07.491 Df BrewTheory[9181:94cc] [com.farrcraft.brewtheory:app] [stdout] ${UI_READY_MARKER}`;
+    assert.equal(iosLogReady(`${filtering}\nTimestamp Ty Process[PID:TID]\n${entry}\n`), true);
+  });
+
+  test("ignores the predicate that log show repeats", () => {
+    assert.equal(iosLogReady(`${filtering}\nTimestamp Ty Process[PID:TID]\n`), false);
   });
 });

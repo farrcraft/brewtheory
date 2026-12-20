@@ -6,8 +6,10 @@
  * "The UI loaded" means the UI has called the `app_info` command and Rust has answered:
  * - Android: the UI hierarchy (`uiautomator dump`, which includes the WebView's accessibility tree) shows the
  *   "Version …" line that the UI renders from `app_info`'s answer;
- * - iOS: the app's stdout has the line that a debug build prints when it serves `app_info` (`UI_READY_MARKER` in the
- *   app crate). WKWebView exposes neither its console nor its accessibility tree to a command-line tool.
+ * - iOS: the unified log has the line that a debug build prints to stdout when it serves `app_info`
+ *   (`UI_READY_MARKER` in the app crate). Tauri's iOS entry point forwards stdout to the unified log, so `simctl
+ *   launch --stdout` sees nothing. WKWebView exposes neither its console nor its accessibility tree to a command-line
+ *   tool.
  *
  * Every artifact (screenshot, UI dump, logs) is written to `--out`, also when a check fails. Uses only Node built-ins.
  *
@@ -16,7 +18,7 @@
  *   node tools/repo-tools/src/mobile-smoke.ts ios --app <path> --device <simulator name> --out <dir>
  */
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
@@ -49,6 +51,23 @@ export function parsePidof(output: string): number | null {
 export function parseSimctlLaunch(output: string): number | null {
   const match = /^\S+: (\d+)\s*$/m.exec(output);
   return match?.[1] === undefined ? null : Number(match[1]);
+}
+
+/**
+ * Whether `log show` output has the app's ready line. The first line of the output repeats the predicate, which names
+ * the marker too, so only log entries count.
+ */
+export function iosLogReady(logShowOutput: string): boolean {
+  return logShowOutput
+    .split("\n")
+    .some((line) => line.includes(UI_READY_MARKER) && !line.startsWith("Filtering the log data"));
+}
+
+/** A local time in the form `log show --start` takes ("2026-12-20 22:47:59"). */
+export function logShowTime(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const day = `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  return `${day} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 }
 
 interface SimDevice {
@@ -152,30 +171,25 @@ async function ios(app: string, deviceName: string, out: string): Promise<void> 
     const names = [...new Set([...list.matchAll(/"name" : "([^"]+)"/g)].map((m) => m[1]))].join(", ");
     throw new Error(`no available simulator named "${deviceName}". Available: ${names}`);
   }
-  const stdoutFile = path.join(out, "ios-stdout.txt");
+  // A second early, so the launch's own log lines are inside the window; nothing from an earlier launch is.
+  const start = logShowTime(new Date(Date.now() - 1_000));
+  const logShow = (predicate: string) =>
+    run(
+      "xcrun",
+      ["simctl", "spawn", udid, "log", "show", "--start", start, "--style", "compact", "--predicate", predicate],
+      false,
+    ).stdout;
   try {
     run("xcrun", ["simctl", "bootstatus", udid, "-b"]);
     run("xcrun", ["simctl", "install", udid, app]);
-    const launch = run("xcrun", [
-      "simctl",
-      "launch",
-      "--terminate-running-process",
-      `--stdout=${stdoutFile}`,
-      `--stderr=${path.join(out, "ios-stderr.txt")}`,
-      udid,
-      APP_ID,
-    ]).stdout;
+    const launch = run("xcrun", ["simctl", "launch", "--terminate-running-process", udid, APP_ID]).stdout;
     const pid = parseSimctlLaunch(launch);
     if (pid === null) throw new Error(`simctl launch printed no process id: ${launch}`);
     console.log(`launched; app pid ${String(pid)}`);
 
-    await waitFor(`"${UI_READY_MARKER}" on the app's stdout`, () => {
-      try {
-        return readFileSync(stdoutFile, "utf8").includes(UI_READY_MARKER);
-      } catch {
-        return false;
-      }
-    });
+    await waitFor(`"${UI_READY_MARKER}" in the app's log`, () =>
+      iosLogReady(logShow(`process == "BrewTheory" AND eventMessage CONTAINS "${UI_READY_MARKER}"`)),
+    );
     console.log("UI loaded");
 
     // Simulator apps are host processes, so signal 0 tells whether the pid is still alive.
@@ -190,24 +204,7 @@ async function ios(app: string, deviceName: string, out: string): Promise<void> 
     console.log(`still running after ${String(SETTLE_MS / 1000)} s`);
   } finally {
     run("xcrun", ["simctl", "io", udid, "screenshot", path.join(out, "ios.png")], false);
-    const log = run(
-      "xcrun",
-      [
-        "simctl",
-        "spawn",
-        udid,
-        "log",
-        "show",
-        "--last",
-        "10m",
-        "--style",
-        "compact",
-        "--predicate",
-        'process == "BrewTheory"',
-      ],
-      false,
-    );
-    writeFileSync(path.join(out, "ios-system.log"), log.stdout);
+    writeFileSync(path.join(out, "ios-system.log"), logShow('process == "BrewTheory"'));
   }
 }
 

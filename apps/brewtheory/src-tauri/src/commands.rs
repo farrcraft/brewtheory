@@ -33,8 +33,8 @@ impl From<&PackageInfo> for AppInfo {
 
 /// The line a debug build prints to stdout when it serves `app_info`. The UI calls `app_info` as soon as it mounts, so
 /// the line shows that the WebView loaded the UI and reached Rust. The `mobile` workflow's iOS launch smoke waits for
-/// it (`tools/repo-tools/src/mobile-smoke.ts`), because WKWebView exposes neither its console nor its accessibility
-/// tree to a command-line tool.
+/// it in the unified log, where Tauri's iOS entry point forwards stdout (`tools/repo-tools/src/mobile-smoke.ts`),
+/// because WKWebView exposes neither its console nor its accessibility tree to a command-line tool.
 const UI_READY_MARKER: &str = "brewtheory: ui-ready";
 
 /// Returns the app's name and version.
