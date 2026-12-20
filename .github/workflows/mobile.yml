@@ -6,7 +6,8 @@ name: mobile
 
 on:
   push:
-    branches: [main]
+    # TEMPORARY (PLAN-0002/T6): the task branch runs it once; removed before merge.
+    branches: [main, plan-0002/t6-mobile-workflow]
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
