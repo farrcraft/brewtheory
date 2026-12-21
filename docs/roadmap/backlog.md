@@ -35,7 +35,6 @@ Source: [PLAN-0002 § Retro](../plans/completed/0002-hello-calculator-spike.md#r
 
 | Idea | Notes |
 |---|---|
-| An ADR that supersedes ADR-0003 Decision 1 with the newtype fallback | The owner asked for it (2026-12-20), so ADR-0003 doesn't read as if `uom` is current |
 | A license check for Gradle dependencies in `just deps` | PLAN-0002 T4 checked the Android dependencies by hand |
 | Protect the `mobile` workflow's Gradle downloads from Maven Central rate limits | Its first run on `main` failed on `429 Too Many Requests`; e.g. cache Gradle's dependencies even when a run fails |
 
