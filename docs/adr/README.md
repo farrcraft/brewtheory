@@ -6,10 +6,10 @@ Process: [lifecycle.md § ADRs](../process/lifecycle.md#adrs-the-why) · Templat
 |---|---|---|---|
 | [ADR-0001](0001-record-architecture-decisions.md) | Record architecture decisions and run a docs-as-code SDLC | accepted | 2026-12-14 |
 | [ADR-0002](0002-platform-and-local-first-architecture.md) | Platform and core: Tauri 2 native apps, Rust core, web-technology UI | accepted | 2026-12-14 |
-| [ADR-0003](0003-rust-core-conventions.md) | Rust core conventions: quantities and units, precision, errors, crate layout | accepted | 2026-12-14 |
+| [ADR-0003](0003-rust-core-conventions.md) | Rust core conventions: quantities and units, precision, errors, crate layout (Decision 1 superseded by ADR-0006) | accepted | 2026-12-14 |
 | [ADR-0004](0004-ui-framework.md) | UI framework: React + TypeScript (Vite) inside Tauri | accepted | 2026-12-14 |
 | [ADR-0005](0005-repo-layout-and-tooling.md) | Repository layout, toolchains, dependency policy, and CI | accepted | 2026-12-14 |
-| [ADR-0006](0006-quantity-newtypes.md) | Quantity representation with hand-written newtypes (supersedes ADR-0003 Decision 1) | proposed | 2026-12-20 |
+| [ADR-0006](0006-quantity-newtypes.md) | Quantity representation with hand-written newtypes (supersedes ADR-0003 Decision 1) | accepted | 2026-12-20 |
 
 ## Anticipated decisions (not yet written)
 
@@ -23,7 +23,7 @@ Roughly in dependency order:
 5. Domain model and interchange format, **before M2**. The owner decided on 2026-12-15 that BeerJSON is **interchange only**
    (we own the model) and that the model **covers mead, cider, and wine**. The ADR records this and works out the details
    (inventory Q6).
-6. ~~Units and quantities representation~~ → ADR-0003; Decision 1 superseded by ADR-0006 (proposed)
+6. ~~Units and quantities representation~~ → ADR-0003; Decision 1 superseded by ADR-0006
 7. Reference data sourcing, **before the milestone that ships catalogs**. Licensing rules are already set (inventory Q7):
    data must be redistributable in an MIT app, or be facts we compile ourselves with cited sources. Options include
    user-supplied data imported at runtime.

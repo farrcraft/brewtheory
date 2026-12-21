@@ -1,7 +1,7 @@
 ---
 id: ADR-0006
 title: Quantity representation with hand-written newtypes (supersedes ADR-0003 Decision 1)
-status: proposed
+status: accepted
 date: 2026-12-20
 deciders: [Joshua Farr]
 supersedes: ADR-0003
@@ -13,8 +13,8 @@ related: [ADR-0003, ADR-0005, SPEC-0001, PLAN-0002, PLAN-0003]
 
 > **Scope: this ADR replaces only Decision 1 of [ADR-0003](0003-rust-core-conventions.md)** (quantity and unit
 > representation). ADR-0003's Decisions 2 to 5 (precision, errors and warnings, calculation conventions, crate layout)
-> stay accepted and unchanged. When this ADR is accepted, ADR-0003 stays `accepted` and gains a status-history line
-> pointing here, so readers know that its Decision 1 is no longer current.
+> stay accepted and unchanged. ADR-0003 stays `accepted`, and its status history points here, so readers know that its
+> Decision 1 is no longer current.
 
 ## Context
 [ADR-0003](0003-rust-core-conventions.md) Decision 1 chose a **hybrid** (option 1D): the `uom` crate for physical
@@ -124,9 +124,9 @@ crates (e.g. `dimensioned`) share A's error-readability problem, so they weren't
   - Dimension checks cover only the operators that exist. A formula that needs a missing operator has to drop to `f64`
     through `.si()` or add the operator. Reviewers should prefer adding the operator.
 - **Follow-ups:**
-  - **On acceptance:** add a status-history line to ADR-0003 ("Decision 1 superseded by ADR-0006"), with `superseded_by`
-    left `null` and the status left `accepted`, because its other decisions still stand. Update ADR-0003's row in
-    the [ADR index](README.md) to say the same.
+  - **Done on acceptance (2026-12-20):** ADR-0003's status history says "Decision 1 superseded by ADR-0006", with
+    `superseded_by` left `null` and the status left `accepted`, because its other decisions still stand. Its row in
+    the [ADR index](README.md) says the same.
   - **Revisit before M2** if hand-written derived quantities multiply (for example, more than about ten cross-kind
     operators). That would be a new ADR, not an edit to this one.
 
@@ -141,3 +141,4 @@ crates (e.g. `dimensioned`) share A's error-readability problem, so they weren't
 
 ## Status history
 - 2026-12-20: proposed
+- 2026-12-20: accepted by the owner
