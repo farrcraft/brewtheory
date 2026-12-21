@@ -1,7 +1,7 @@
 # Mobile builds and launch smoke (ADR-0005 Decision 7, PLAN-0002 T6): an unsigned debug Android APK and iOS simulator
 # app, each installed on an emulator or simulator, launched, and checked to still be running after its UI loads
-# (tools/repo-tools/src/mobile-smoke.ts). It runs on pushes to main, nightly, and by hand. It doesn't run on PRs and
-# isn't a required check: emulators are slow and can be flaky.
+# (tools/repo-tools/src/mobile-smoke.ts). It runs on pushes to main that touch the app (ADR-0007), nightly, and by hand.
+# It doesn't run on PRs and isn't a required check: emulators are slow and can be flaky.
 name: mobile
 
 on:
@@ -28,8 +28,39 @@ env:
   IOS_SIMULATOR: iPhone 17
 
 jobs:
+  changes:
+    name: detect app changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.filter.outputs.app }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The same app paths as build.yml's `changes` job; keep the two patterns in step. A push is diffed from the commit
+      # main pointed at before it. Nightly and manual runs, and a push whose old commit is unknown, always build.
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" != push ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          pattern='^(apps/|crates/|Cargo\.(toml|lock)$|package\.json$|pnpm-(lock|workspace)\.yaml$|\.npmrc$|rust-toolchain\.toml$|\.node-version$|justfile$|tools/repo-tools/src/mobile-smoke\.ts$|\.github/workflows/mobile\.yml$)'
+          if git diff --name-only --no-renames "$BEFORE" HEAD | grep -qE "$pattern"; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          fi
+
   android:
     name: android
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -125,6 +156,8 @@ jobs:
 
   ios:
     name: ios
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: macos-latest
     timeout-minutes: 60
     steps:

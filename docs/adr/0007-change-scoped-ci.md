@@ -1,7 +1,7 @@
 ---
 id: ADR-0007
 title: Change-scoped CI checks (supersedes ADR-0005 Decision 7)
-status: proposed
+status: accepted
 date: 2026-12-21
 deciders: [Joshua Farr]
 supersedes: ADR-0005
@@ -123,3 +123,4 @@ We will take **Option B** and scope `mobile` the same way. Decision 7 of ADR-000
 
 ## Status history
 - 2026-12-21: proposed
+- 2026-12-21: accepted by the owner, and implemented in the same PR (#47) as a single task, not a plan

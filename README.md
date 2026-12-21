@@ -94,8 +94,8 @@ On Windows and Linux, `just build-ios` says that iOS needs macOS and fails. The 
 The launch smoke works here too: `node tools/repo-tools/src/mobile-smoke.ts ios --app <app> --device "iPhone 17"
 --out mobile-smoke` (it boots the named simulator if needed).
 
-The `mobile` workflow builds both apps and runs the launch smoke on pushes to `main`, nightly, and by hand (Actions →
-mobile → Run workflow). It doesn't run on PRs and isn't a required check.
+The `mobile` workflow builds both apps and runs the launch smoke on pushes to `main` that touch the app, nightly, and by
+hand (Actions → mobile → Run workflow). It doesn't run on PRs and isn't a required check.
 
 ## History
 

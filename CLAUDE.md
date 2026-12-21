@@ -10,7 +10,8 @@ The project is being **rebuilt from scratch**. Current milestone: **M0 Discovery
 - **Tauri 2** native apps for desktop and mobile; local-first, fully offline ([ADR-0002](docs/adr/0002-platform-and-local-first-architecture.md))
 - **Rust core** in layered crates `bt-units` → `bt-calc` → (`bt-domain`) → app crate ([ADR-0003](docs/adr/0003-rust-core-conventions.md))
 - **React + TypeScript + Vite** UI in the Tauri webview ([ADR-0004](docs/adr/0004-ui-framework.md))
-- Cargo + pnpm workspaces, `just` task runner, GitHub Actions; **MIT** license; default branch `main` ([ADR-0005](docs/adr/0005-repo-layout-and-tooling.md))
+- Cargo + pnpm workspaces, `just` task runner, GitHub Actions; **MIT** license; default branch `main` ([ADR-0005](docs/adr/0005-repo-layout-and-tooling.md)); CI scoped to
+  the change ([ADR-0007](docs/adr/0007-change-scoped-ci.md))
 
 ## How we work
 This is a docs-as-code, AI-driven SDLC ([ADR-0001](docs/adr/0001-record-architecture-decisions.md)). Before starting any
@@ -48,7 +49,9 @@ Each session plays **one role on one artifact** (draft a spec, draft an ADR, wri
 
 ## Commands
 Every task runs through [`just`](https://just.systems); run `just` to list the recipes. Tool prerequisites are in the
-[README](README.md#development). **`just check` defines green for every PR**, and CI runs the same recipe.
+[README](README.md#development). **`just check` defines green for every PR**, and CI runs the same recipe. A docs-only
+PR (only Markdown, none under `.github/`) runs just its docs lint in CI, and `main` always runs the full check
+([ADR-0007](docs/adr/0007-change-scoped-ci.md)).
 
 | Recipe | What it does |
 |---|---|
