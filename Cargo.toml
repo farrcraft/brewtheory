@@ -15,28 +15,28 @@ bt-units = { path = "crates/bt-units" }
 bt-calc = { path = "crates/bt-calc" }
 
 # Core crates (bt-*). Allowlisted per layer in xtask/src/arch.rs.
-thiserror = "2.0.21"
+thiserror = "=2.0.21"
 
 # Test-only (dev-dependencies)
-approx = "0.7.0"
-proptest = "1.12.0"
+approx = "=0.7.0"
+proptest = "=1.12.0"
 
 # App crate only (apps/brewtheory/src-tauri). Core crates may never use these (`cargo xtask deny-core`).
-tauri = { version = "2.13.1", features = [] }
-tauri-build = { version = "2.8.1", features = [] }
-serde = { version = "1.0.230", features = ["derive"] }
+tauri = { version = "=2.13.1", features = [] }
+tauri-build = { version = "=2.8.1", features = [] }
+serde = { version = "=1.0.230", features = ["derive"] }
 # Test-only in the app crate: checks the mock fixtures against the real commands.
-serde_json = "1.0.157"
+serde_json = "=1.0.157"
 # Release candidates: pinned exactly, because their APIs change between RCs (PLAN-0001 Risks).
 specta = { version = "=2.0.0-rc.29", features = ["derive"] }
 specta-typescript = "=0.0.16"
 tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
 
 # Tooling (xtask only)
-cargo_metadata = "0.23.1"
+cargo_metadata = "=0.23.1"
 # Line numbers in check-citations messages need span locations.
-proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
-syn = { version = "3.0.10", default-features = false, features = ["full", "parsing", "visit"] }
+proc-macro2 = { version = "=1.0.107", features = ["span-locations"] }
+syn = { version = "=3.0.10", default-features = false, features = ["full", "parsing", "visit"] }
 
 # Baseline lints for every crate. CI runs clippy with `-D warnings`, so `warn` fails the build.
 # Core crates (`bt-*`) don't inherit this table: they repeat it in their own manifests and add the
