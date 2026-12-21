@@ -99,7 +99,10 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: node tools/repo-tools/src/mobile-smoke.ts android --apk "$APK" --out mobile-smoke/android
+          script: |
+            node tools/repo-tools/src/mobile-smoke.ts android --apk "$APK" --out mobile-smoke/android
+            node tools/repo-tools/src/measure.ts android-start --runs 3 --clear
+            node tools/repo-tools/src/measure.ts android-start --runs 3
       - name: Launch smoke (retry)
         if: steps.smoke.outcome == 'failure'
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
@@ -162,6 +165,18 @@ jobs:
         run: |
           node tools/repo-tools/src/mobile-smoke.ts ios --device "$IOS_SIMULATOR" \
             --app apps/brewtheory/src-tauri/gen/apple/build/arm64-sim/BrewTheory.app --out mobile-smoke/ios
+
+      # TEMPORARY (PLAN-0002 T7): cold-start and release-size measurements; removed before merge.
+      - name: Measure cold start
+        run: |
+          app=apps/brewtheory/src-tauri/gen/apple/build/arm64-sim/BrewTheory.app
+          du -sk "$app"
+          node tools/repo-tools/src/measure.ts ios-start --device "$IOS_SIMULATOR" --app "$app" --runs 3 --clear
+          node tools/repo-tools/src/measure.ts ios-start --device "$IOS_SIMULATOR" --runs 3
+      - name: Build a release simulator app
+        run: |
+          node tools/repo-tools/src/ios.ts build --target aarch64-sim --no-sign
+          du -sk apps/brewtheory/src-tauri/gen/apple/build/arm64-sim/BrewTheory.app
 
       - name: Upload the simulator app, screenshot, and logs
         if: always()
