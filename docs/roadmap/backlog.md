@@ -29,6 +29,16 @@ Source: [M1 § Later](M1-calculators.md#later).
 | Localization beyond English | Errors already cross the boundary as codes ([ADR-0003](../adr/0003-rust-core-conventions.md) Decision 3) |
 | App-store listings | Unless the release ADR puts them in M1 |
 
+## From PLAN-0002
+
+Source: [PLAN-0002 § Retro](../plans/completed/0002-hello-calculator-spike.md#retro-on-completion).
+
+| Idea | Notes |
+|---|---|
+| An ADR that supersedes ADR-0003 Decision 1 with the newtype fallback | The owner asked for it (2026-12-20), so ADR-0003 doesn't read as if `uom` is current |
+| A license check for Gradle dependencies in `just deps` | PLAN-0002 T4 checked the Android dependencies by hand |
+| Protect the `mobile` workflow's Gradle downloads from Maven Central rate limits | Its first run on `main` failed on `429 Too Many Requests`; e.g. cache Gradle's dependencies even when a run fails |
+
 ## From SPEC-0001
 
 Source: [SPEC-0001 § Later](../specs/0001-units-scales-and-preferences.md#later).

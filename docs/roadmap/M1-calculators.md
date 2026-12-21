@@ -59,12 +59,13 @@ In delivery order. IDs are reserved here; each spec is drafted in its own sessio
 concerns their own specs. Units and the calculator shell are shared by all four groups. Putting them in the first group's
 spec would make that spec too large and hide decisions the other three depend on.
 
-**Infrastructure plan (no spec):** [PLAN-0002](../plans/0002-hello-calculator-spike.md) (approved 2026-12-16), the "hello calculator" spike that [ADR-0002](../adr/0002-platform-and-local-first-architecture.md)
+**Infrastructure plan (no spec):** [PLAN-0002](../plans/completed/0002-hello-calculator-spike.md) (done 2026-12-20), the "hello calculator" spike that [ADR-0002](../adr/0002-platform-and-local-first-architecture.md)
 calls Spike 1 and that [PLAN-0001](../plans/completed/0001-repo-skeleton.md) deferred: the first real `bt-units` and
-`bt-calc` code on `uom`, mobile projects and the `mobile` CI workflow, WebKit E2E, the formula-citation check, and the first
-bundle-size and startup measurements on iOS and Android. It runs **alongside SPEC-0001 and SPEC-0002 drafting** and must
-finish before the first spec's implementation plan is approved, because it can trigger the
-[ADR-0003 `uom` fallback](../adr/0003-rust-core-conventions.md).
+`bt-calc` code, mobile projects and the `mobile` CI workflow, WebKit E2E, the formula-citation check, and the first
+bundle-size and startup measurements on iOS and Android. It took the
+[ADR-0003 `uom` fallback](../adr/0003-rust-core-conventions.md): the quantities are hand-written newtypes. Its
+[retro](../plans/completed/0002-hello-calculator-spike.md#retro-on-completion) lists what SPEC-0001's and SPEC-0002's plans
+inherit.
 
 ## Key ADRs needed
 - **UI components and styling** (an [ADR-0004](../adr/0004-ui-framework.md) follow-up): headless accessible primitives
@@ -73,8 +74,9 @@ finish before the first spec's implementation plan is approved, because it can t
   notarization, the Android keystore, app stores vs. direct download, and the update channel. The release workflow is
   needed for the GitHub-release exit criterion, but signing doesn't block M1 ([open question 3](#open-questions)).
 - **Mobile performance budget:** [ADR-0004](../adr/0004-ui-framework.md) says the tooling ADR sets the initial bundle and
-  time-to-interactive targets, but [ADR-0005](../adr/0005-repo-layout-and-tooling.md) doesn't. Proposed: PLAN-0002 measures,
-  then a short ADR (or an ADR-0005 successor) sets the budget and the CI check.
+  time-to-interactive targets, but [ADR-0005](../adr/0005-repo-layout-and-tooling.md) doesn't. PLAN-0002 has measured
+  the [baselines](../plans/completed/0002-hello-calculator-spike.md#results); a short ADR (or an ADR-0005 successor) now
+  sets the budget and the CI check.
 - **Not needed for M1:** storage engine and domain model (before M2), reference data (no catalogs in M1), sync.
   Persisting preferences and calculator state is an implementation detail of the SPEC-0001 and SPEC-0002 plans
   ([inventory Q5](../inventory/README.md#answers)); it is small, versioned, device-local data, not the M2 storage engine.

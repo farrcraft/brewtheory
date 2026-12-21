@@ -1,7 +1,7 @@
 ---
 id: PLAN-0002
 title: Hello calculator spike (uom core, mobile projects and CI, WebKit E2E, citation check, measurements)
-status: approved
+status: done
 created: 2026-12-15
 updated: 2026-12-20
 spec: null               # infrastructure plan; implements the Spike 1 follow-ups of ADR-0002 to ADR-0005 (no product spec)
@@ -12,9 +12,9 @@ adrs: [ADR-0002, ADR-0003, ADR-0004, ADR-0005]
 # PLAN-0002: Hello calculator spike
 
 ## Scope
-This is **Spike 1** from [ADR-0002](../adr/0002-platform-and-local-first-architecture.md), with the follow-ups that
-[ADR-0003](../adr/0003-rust-core-conventions.md), [ADR-0004](../adr/0004-ui-framework.md), and
-[PLAN-0001](completed/0001-repo-skeleton.md#retro-on-completion) attached to it. [M1](../roadmap/M1-calculators.md#specs)
+This is **Spike 1** from [ADR-0002](../../adr/0002-platform-and-local-first-architecture.md), with the follow-ups that
+[ADR-0003](../../adr/0003-rust-core-conventions.md), [ADR-0004](../../adr/0004-ui-framework.md), and
+[PLAN-0001](0001-repo-skeleton.md#retro-on-completion) attached to it. [M1](../../roadmap/M1-calculators.md#specs)
 makes it the milestone's first plan: it runs alongside spec drafting and **must finish before the first spec's
 implementation plan is approved**, because it can trigger ADR-0003's `uom` fallback.
 
@@ -26,7 +26,7 @@ formula-citation check. It also takes the measurements that the mobile performan
 This is infrastructure, so it has no product spec. Its verification targets are the plan criteria (**PC-n**) below.
 
 **Relationship to SPEC-0001 and SPEC-0002.** The slice touches rules that the accepted
-[SPEC-0001](../specs/0001-units-scales-and-preferences.md) defines: the gravity limits, the SG → °P conversion and its
+[SPEC-0001](../../specs/0001-units-scales-and-preferences.md) defines: the gravity limits, the SG → °P conversion and its
 source, and the `{value, unit}` boundary shape. Where it does, it **follows** SPEC-0001, so the code can be kept. But it
 **claims no SPEC-0001 or SPEC-0002 acceptance criteria**. Their implementation plans own those ACs, and they may reshape
 or replace anything built here. In particular, this plan does **not** build:
@@ -39,7 +39,7 @@ or replace anything built here. In particular, this plan does **not** build:
 
 **Time-box: seven task sessions.** M1 lists infrastructure creep as a risk. If a task overruns by more than one extra
 session, stop, record what's blocking in the Changelog, and ask the owner whether to cut scope. Per the
-[M1 risks](../roadmap/M1-calculators.md#notes--risks), if Tauri mobile is blocked, the desktop path still ships and the
+[M1 risks](../../roadmap/M1-calculators.md#notes--risks), if Tauri mobile is blocked, the desktop path still ships and the
 gap is recorded, not worked around.
 
 ### Plan criteria
@@ -60,7 +60,7 @@ gap is recorded, not worked around.
   this works in the browser with mocks and in the desktop app with real Rust.
 - **PC-5 The citation check.** A CI check (part of `just lint`) fails when a formula function or named numeric
   constant in the core lacks a source or a validity range. A deliberate violation shows it failing, then it is reverted.
-  This meets the [M1 exit criterion](../roadmap/M1-calculators.md#exit-criteria) on citations.
+  This meets the [M1 exit criterion](../../roadmap/M1-calculators.md#exit-criteria) on citations.
 - **PC-6 WebKit E2E.** `just e2e` runs every Playwright test on Chromium and WebKit, locally and in CI, and the hello
   calculator test passes on both. WebKit stands in for WKWebView on macOS and iOS.
 - **PC-7 Mobile projects.** Tauri's Android and iOS projects are generated and committed under `src-tauri/gen/`. The
@@ -99,7 +99,7 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
 
   In `bt-calc`, `gravity_to_plato(Gravity) -> Calculated<Plato>`, using **Buhl's third-order fit** [S2, eq. 41]. It is
   the one cited fit that SPEC-0001's
-  [Q6 check](../specs/0001-units-scales-and-preferences.md#gravity-sg-plato-brix) found within tolerance, at 0.026 °P
+  [Q6 check](../../specs/0001-units-scales-and-preferences.md#gravity-sg-plato-brix) found within tolerance, at 0.026 °P
   from Table 114. SG → °P is chosen because it has every property the spike needs to prove: it's non-linear, cited,
   range-limited, and warns.
 - **Warnings across layers.** ADR-0003 puts `Calculated<T>` and warnings in `bt-calc`, but SPEC-0001 R-12 says a
@@ -265,7 +265,7 @@ code with plain `f64` aliases. Any one of these recommends the fallback:
     Decision 1 if the owner wants the `uom` fallback recorded there, and anything deferred (backlog). Close the plan (`done`, moved to `completed/`), and update M1's
     notes and the plans index.
 - **Verification:** `just check` green. Every PC-9 row in Results has a value or a recorded reason why not.
-- [ ] done (PR: #…)
+- [x] done (PR: #28)
 
 ## Test strategy
 | Criterion | Verification |
@@ -314,17 +314,29 @@ Filled in by T1 (`uom`) and T7 (everything else).
 | `uom` clean build, `bt-calc` (with / without) | [timing script](#how-t1-measured) | Windows: 18.10 s / 5.72 s (+12.4 s). CI ubuntu: 7.85 s / 2.01 s (+5.8 s) | Threshold: +30 s. **Pass** |
 | `uom` incremental check after a `bt-units` edit (with / without) | [timing script](#how-t1-measured) | Windows: 0.66 s / 0.58 s. CI ubuntu: 0.15 s / 0.14 s | Threshold: 5 s. **Pass** |
 | `uom` seeded-mistake error readability (n of 5 pass) | [seeded mistakes](#seeded-mistakes) | 1 of 5 strictly; 3 of 5 leniently | Threshold: at most one may fail. **Fail** |
-| JS initial chunk (raw / gzip) | | | |
-| Desktop installer size (per OS) | | | |
-| Android APK size | | | |
-| iOS simulator app size | | | |
-| Cold start, Android emulator | | | |
-| Cold start, iOS simulator (owner's Mac / CI) | | | |
+| JS initial chunk (raw / gzip) | `pnpm --filter brewtheory build`, then `node tools/repo-tools/src/measure.ts bundle` | 219.7 KiB / 68.2 KiB | One JS file (224,637 B) and one CSS file (364 B); gzip level 9. Vite prints 70.5 kB gzip at its default level |
+| Desktop installer size (per OS) | `just build-desktop` (release, unsigned), in the `build` workflow ([50704370376](https://github.com/farrcraft/brewtheory/actions/runs/50704370376)) | Windows: MSI 2.05 MiB, NSIS 1.40 MiB. macOS: DMG 1.81 MiB (arm64). Linux: deb 1.94 MiB, rpm 1.95 MiB, AppImage 81.7 MiB | The AppImage bundles WebKitGTK; the others use the system WebView |
+| Android APK size | Release: `node tools/repo-tools/src/android.ts build --apk` (and `--split-per-abi`), unsigned, on the dev box. Debug: `just build-android` | Release, unsigned: universal 18.0 MiB; per ABI arm64-v8a 5.72 MiB, armeabi-v7a 4.46 MiB, x86 6.17 MiB, x86_64 6.22 MiB | Debug: universal 535 MiB (dev box), x86_64 136 MiB (CI). Debug builds keep the Rust debug symbols |
+| iOS simulator app size | `just build-ios` (debug); `node tools/repo-tools/src/ios.ts build --target aarch64-sim --no-sign` (release); in CI ([50704367608](https://github.com/farrcraft/brewtheory/actions/runs/50704367608)) | Release 3.2 MiB; debug 84 MiB | `du -sk` of `BrewTheory.app`. A device build needs signing ([M1 open question 2](../../roadmap/M1-calculators.md#open-questions)) |
+| Cold start, Android emulator | `node tools/repo-tools/src/measure.ts android-start [--clear]`, after the app is installed | Dev box: interactive 3.17 s (first frame 1.69 s); first launch 3.94 s (2.23 s). CI: interactive 2.09 s (1.38 s); first launch 3.92 s (2.12 s); first launch on a just-booted emulator 4.90 s (2.44 s) | Debug build. "First frame" is `am start -W`'s TotalTime; "interactive" ends at the `ui-ready` line. "First launch" clears the app's data first |
+| Cold start, iOS simulator (owner's Mac / CI) | `node tools/repo-tools/src/measure.ts ios-start --device "iPhone 17" [--app <path> --clear]` | Owner's Mac: not taken (owner, 2026-12-20: CI's macOS runner stands in). CI: interactive 2.27 s; first launch (reinstalled) 3.19 s; first launch on a just-booted simulator 13.7 s | Debug build. One CI cold-start run took 46.4 s (runs: 2.27, 2.09, 46.38 s): the median hides it, but a budget check must expect simulator outliers |
 | Cold start, physical Android device | | n/a | No device available ([open question 1](#open-questions)) |
-| Incremental core rebuild + test | | | |
-| Desktop dev start (`just dev-app`) | | | |
-| Android build (clean / incremental) | | | |
-| iOS simulator build (CI) | | | |
+| Incremental core rebuild + test | Append a comment line to `crates/bt-units/src/format.rs`, then `cargo test -p bt-units -p bt-calc --locked` | 1.96 s | Dev box |
+| Desktop dev start (`just dev-app`) | `node tools/repo-tools/src/measure.ts dev-start` (to the `ui-ready` line) | 7.79 s with nothing to rebuild; 16.66 s after a one-line `bt-units` edit | Dev box. Warm runs: 29.92 s (the session's first start), 7.79 s, 7.67 s |
+| Android build (clean / incremental) | `just build-android` (debug, all four ABIs) on the dev box; "clean" removes the Android target directories and Gradle's build outputs, not its download cache. Incremental: after a one-line `bt-units` edit | Dev box: 5 min 29 s / 1 min 12 s. CI (x86_64 only, `rust-cache` warm): 1 min 15 s to 3 min 43 s | Dev box runs: 350, 242, 329 s / 131, 72, 54 s; a no-op build took 89 s, mostly Gradle. CI: the `just build-android` step in runs 50691498496 and 50704367608 |
+| iOS simulator build (CI) | The `just build-ios` step of the `mobile` workflow | Debug: 2 min 10 s to 3 min 10 s. Release: 3 min 36 s | Runs 50691498496 (180 s), 50703605192 (190 s), 50704367608 (130 s; release 216 s). On the owner's Mac (T5): 71 s first, 27 s incremental |
+
+**Machines and versions.** Dev box: Windows 11 Pro, AMD Ryzen 7 5800X (8 cores, 16 threads), 64 GB, NVMe SSD; Rust
+1.99.1, Node 24.19.0, pnpm 12.29.0, Tauri CLI 2.13.1; Android emulator Pixel 9, API 35 (Android 15), x86_64. CI:
+GitHub's `ubuntu-26.04` image (4 vCPU; the emulator at API 35 `google_apis` x86_64 with SwiftShader), `windows-latest`,
+and `macos-26-arm64` with Xcode 26.6 (17F113) and an iPhone 17 simulator. Timings are medians of three runs, except where a row gives single CI runs or a range.
+The cold starts use debug builds, because only those print the `ui-ready` line, so they include debug overhead; they
+show relative changes, not phone speed.
+
+**How "interactive" is measured.** A debug build prints `brewtheory: ui-ready` when the UI calls `app_info`, which it
+does as soon as it mounts (T6). Android forwards stdout to logcat, and iOS to the unified log. On Android, `measure.ts`
+times from the activity manager's `START` line to that line, both in logcat's clock. On iOS, it times from just before
+`simctl launch` to the line's timestamp in `log show`. A CI check can reuse the same script.
 
 ### `uom` verdict (T1)
 **Recommendation: take ADR-0003's option-1B fallback. Owner decision (2026-12-16): fallback taken.** T1 rewrote
@@ -418,6 +430,59 @@ Windows. The first lines of each error (paths shortened):
 **Build cost after the fallback:** the newtypes add no dependencies, so a clean build costs what the `f64` baseline
 does. Re-timing on the dev box (2026-12-16) was too noisy to show more: run together, the baseline ranged 4.3–13.7 s,
 and the newtypes measured 13.05 s (median of five, 12.1–13.6 s), with an incremental check of 1.2 s.
+
+### Findings (T7, PC-10)
+
+#### Tauri mobile rough edges
+None blocked the spike, and none needed a hand edit of the generated projects beyond T4's test-dependency removal. They
+are listed so the specs' plans and the release ADR don't rediscover them.
+
+| Where | Rough edge | State |
+|---|---|---|
+| Android, Windows | Kotlin's incremental compiler fails to close its caches when the Cargo registry and the repo are on different drives ("different roots"), prints a stack trace, then compiles non-incrementally (T4) | Harmless; the build succeeds |
+| Android | The template's Gradle options (`android.builtInKotlin=false`, `android.newDsl=false`, `android.proguard.failOnMissingFiles=false`) are deprecated in AGP 9; Tauri keeps them until Tauri 3 (T4) | Left as generated |
+| Android | The template sets Java 8 source and target, which JDK 25's `javac` calls obsolete; the Gradle daemon pin to JDK 17 avoids it (T4) | Pinned |
+| Android | The manifest asks for `INTERNET`, which only `tauri android dev` needs. An offline app shouldn't ship it (T4) | For the release ADR |
+| Android | `just deps` doesn't check Gradle dependencies' licenses; T4 checked them by hand | [Backlog](../../roadmap/backlog.md#from-plan-0002) |
+| Android CI | Gradle downloads its plugins from Maven Central on every run. The first `mobile` run on `main` ([50703605192](https://github.com/farrcraft/brewtheory/actions/runs/50703605192)) failed when Maven Central answered `429 Too Many Requests`. `setup-java`'s Gradle cache only saves after a successful run | [Backlog](../../roadmap/backlog.md#from-plan-0002); the workflow isn't a required check |
+| Android | Debug APKs are huge (561 MB universal, 152 MB x86_64 in T4), almost all debug symbols; see the release sizes in [Results](#results) | Expected |
+| iOS | The template's `Podfile` names a `brewtheory_macOS` target that doesn't exist; nothing runs CocoaPods (T5) | Left as generated |
+| iOS | Tauri's iOS entry point forwards stdout to the unified log, not to `simctl launch --stdout` (T6) | The smoke and `measure.ts` read the unified log |
+| iOS | The first launch on a just-booted simulator shows a blank page for several seconds before WebKit lays out the UI (T5); see the cold-start rows | Measured separately |
+| iOS | The WebKit inspector wraps every command in its `Target` domain, so CDP tools such as Playwright can't attach to WKWebView (T5) | Shapes the AC-34 recommendation below |
+| Bindings | tauri-specta types every `f64` as `number \| null` and splits structs with an `Option` field into `_Serialize` and `_Deserialize` types (T3) | For SPEC-0001's plan |
+| Toolchain | The four Android and two iOS Rust targets in `rust-toolchain.toml` raised "Install the pinned Rust toolchain" from about 9 s to 16–21 s in every CI job that runs it (ci runs [49960143118](https://github.com/farrcraft/brewtheory/actions/runs/49960143118) before T4, [50703745249](https://github.com/farrcraft/brewtheory/actions/runs/50703745249) after T5) | About 10 s a job: not worth departing from ADR-0005 Decision 3 |
+
+#### The browser-mock loop
+It held up. The spike screen was built in `just dev` and tested by Vitest and Playwright against the mock (T3), and the
+native checks in T3 to T5 (desktop, Android emulator, iOS simulator) found no UI difference from the browser build. The `mock_fixtures` test, which runs each fixture through the real
+command, kept the mock honest: the fixtures can't drift from Rust, and the mock can't compute anything.
+
+One limit will matter soon. The mock answers only inputs it has a fixture for, and anything else is `mock.no_fixture`.
+That suits a convert button and a fixed E2E script, but SPEC-0002 updates results live as the brewer types, so in
+`just dev` every keystroke between fixture values ("1", "1.", "1.0") shows the error. SPEC-0002's plan should choose
+how the mock covers live input. Options: more fixtures plus a "no result yet" state for `mock.no_fixture`, or serving
+the real core to the browser build (for example compiled to WebAssembly), which keeps the math in Rust but adds a
+build target and is an architectural decision (an ADR).
+
+#### Automating SPEC-0002 AC-34
+AC-34 needs, on both the Android emulator and the iOS simulator: the primary result in view when the reference
+calculator opens; no clipped text and no horizontal scroll with the operating system's text size at its largest
+setting up to 200 %; and a decimal keyboard for a numeric field. The text-size setting is a command on both platforms
+(`adb shell settings put system font_scale 2.0`; `xcrun simctl ui <device> content_size accessibility-extra-extra-extra-large`).
+The checks themselves need the DOM (an element's bounds, `scrollWidth` against `clientWidth`, `inputmode`) and the native
+keyboard.
+
+| Option | Android | iOS | Assessment |
+|---|---|---|---|
+| **Appium** (UiAutomator2 and XCUITest drivers, a WebdriverIO client), switching between the native and `WEBVIEW` contexts | Chromedriver attaches to the WebView, which Tauri makes debuggable in debug builds | Appium's remote debugger speaks the WebKit inspector's `Target`-wrapped protocol, so it reaches WKWebView in a debug simulator build | One test, both platforms. DOM checks in the web context, the keyboard in the native one. Costs: the Appium server and drivers (Apache-2.0) in CI, and building WebDriverAgent on the macOS runner (minutes) |
+| **Platform UI test frameworks** (Espresso Web or UiAutomator; XCUITest) | Espresso Web reaches the DOM; UiAutomator sees only the accessibility tree | XCUITest sees WKWebView's accessibility tree and the keyboard, not the DOM | Two test suites in two languages, in the generated projects that `tauri … init` owns. No DOM on iOS, so "nothing scrolls horizontally" can only be inferred |
+| **Extend `mobile-smoke.ts`** (CDP over the Android WebView's DevTools socket; a `Target`-domain shim over `ios_webkit_debug_proxy` on iOS, as T5 did by hand) | Works, as T4 showed | Works, as T5 showed, but the shim is ours to maintain | No new dependencies, but two hand-rolled protocol clients and no native keyboard check on iOS |
+
+**Recommendation: Appium**, for SPEC-0002's plan to confirm. It is the only option that runs one test on both
+platforms and reaches both the DOM and the native keyboard. Its cost is CI time in a workflow that already isn't
+required. Adding it is a tooling choice the plan should record (in its approach, or an ADR if the owner wants one). Run
+it in the `mobile` workflow after the launch smoke, against the same debug builds.
 
 ## Open questions
 1. [x] **A physical phone for measurements.** Emulator and simulator start times don't reflect real devices. Is a
@@ -605,6 +670,45 @@ and the newtypes measured 13.05 s (median of five, 12.1–13.6 s), with an incre
     failed the smoke on both platforms ([50692677886](https://github.com/farrcraft/brewtheory/actions/runs/50692677886):
     Android on both attempts, iOS once), then was reverted. A crash on launch shows up as the UI never appearing, so it
     fails only after the 180 s wait (twice on Android, with the retry).
+- 2026-12-20: T7 implemented. How it differs from the task text:
+  - **`tools/repo-tools/src/measure.ts`** takes the bundle and cold-start measurements (`bundle`, `android-start`,
+    `ios-start`, `dev-start`), with unit tests for its parsing. It reuses T6's `ui-ready` line as the "interactive"
+    timestamp on Android too, where stdout reaches logcat; the Approach's separate WebView log line wasn't needed.
+  - **CI numbers came from a temporary commit** that added measurement steps to `mobile.yml` and an installer listing
+    to `build.yml`, dispatched once on the branch ([50704367608](https://github.com/farrcraft/brewtheory/actions/runs/50704367608),
+    [50704370376](https://github.com/farrcraft/brewtheory/actions/runs/50704370376)) and reverted before merge.
+  - **Release sizes** were measured alongside the debug ones, as T4 and T5 asked.
+  - **No Mac session.** The owner chose CI's macOS-runner numbers for the iOS simulator cold start (2026-12-20), and
+    asked for the ADR superseding ADR-0003 Decision 1 to be listed as a follow-up.
+- 2026-12-20: done; moved to `completed/`
 
 ## Retro (on completion)
-Written in T7.
+**What differed from the plan:**
+- **No `uom`.** T1 measured it against the thresholds and it failed on error readability. The owner took ADR-0003's
+  newtype fallback (option 1B), so PC-1 was met with hand-written quantity types instead (the [verdict](#uom-verdict-t1)).
+- **`gravity_to_plato` returns `Result<Calculated<Plato>, CalcError>`,** the shape ADR-0003 Decision 4 gives every public
+  calculation, and `bt-units` gained a `Plato` newtype (T2).
+- **The launch smoke and the measurements are scripts** (`mobile-smoke.ts`, `measure.ts`), not workflow steps, so they
+  run the same way locally and in CI. On iOS, "the UI loaded" comes from a debug-only stdout line in the unified log,
+  because no command-line tool can see into WKWebView (T6).
+- **The CI measurements came from temporary workflow steps on the T7 branch,** removed before merge, like T6's branch
+  runs. The desktop installer sizes for macOS and Linux come from there too: the `build` workflow doesn't keep its
+  bundles.
+- **The iOS cold start wasn't measured on the owner's Mac.** The owner chose CI's macOS-runner numbers instead
+  (2026-12-20), so no Mac session was needed for T7.
+
+**Follow-ups:**
+- **The mobile performance-budget ADR** (an [M1 key ADR](../../roadmap/M1-calculators.md#key-adrs-needed)). The baselines
+  are in [Results](#results), and `measure.ts` gives its CI check repeatable bundle and cold-start commands. It must say
+  that the Android numbers are emulator-relative ([open question 1](#open-questions)), and allow for simulator outliers
+  (one CI run took 46 s against a 2.3 s median).
+- **A short ADR that supersedes ADR-0003 Decision 1,** recording the newtype fallback so ADR-0003 doesn't read as if
+  `uom` is current (the owner asked for it, 2026-12-20). In the [backlog](../../roadmap/backlog.md#from-plan-0002).
+- **The release ADR** should take: dropping Android's `INTERNET` permission from release builds; the release sizes in
+  Results (the Linux AppImage is 82 MiB because it bundles WebKitGTK); and signing, which no build here has.
+- **SPEC-0001's plan:** whether the core owns model source ids, and whether to live with tauri-specta's
+  `number | null` and `_Serialize`/`_Deserialize` types (T3).
+- **SPEC-0002's plan:** how the mock covers live input ([the browser-mock loop](#the-browser-mock-loop)), and the
+  tool for AC-34 (Appium recommended, [above](#automating-spec-0002-ac-34)).
+- **Gradle in CI and in `just deps`:** a license check for Gradle dependencies, and protection from Maven Central's
+  rate limits. Both are in the [backlog](../../roadmap/backlog.md#from-plan-0002).

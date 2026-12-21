@@ -209,7 +209,8 @@ async function iosStart(deviceName: string, app: string | undefined, runs: numbe
 async function devStartOnce(): Promise<number> {
   const started = Date.now();
   const windows = process.platform === "win32";
-  const child = spawn("just", ["dev-app"], { shell: windows, detached: !windows, stdio: ["ignore", "pipe", "pipe"] });
+  // A shell finds `just` on every platform; detached on Unix so the whole process group can be stopped.
+  const child = spawn("just dev-app", { shell: true, detached: !windows, stdio: ["ignore", "pipe", "pipe"] });
   const stop = () => {
     if (child.pid === undefined) return;
     if (windows) run("taskkill", ["/pid", String(child.pid), "/T", "/F"], false);
