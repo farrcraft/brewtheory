@@ -49,6 +49,11 @@
       "groupName": "toolchains"
     },
     {
+      "description": "Hold TypeScript on 6.x (owner, 2026-12-20). Moving to 7 is a deliberate upgrade, not a routine bump: remove this rule to allow it.",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    },
+    {
       "description": "Major updates get their own PR (separateMajorMinor) and always need human review: nothing automerges.",
       "matchUpdateTypes": ["major"],
       "automerge": false,
