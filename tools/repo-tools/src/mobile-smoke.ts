@@ -103,7 +103,11 @@ export function findSimulator(listJson: string, name: string): string | null {
 }
 
 /** Runs a command without a shell. Throws if it fails, unless `check` is false. */
-function run(command: string, args: string[], check = true): { status: number | null; stdout: string; stderr: string } {
+export function run(
+  command: string,
+  args: string[],
+  check = true,
+): { status: number | null; stdout: string; stderr: string } {
   const result = spawnSync(command, args, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
   const stdout = result.stdout;
   const stderr = result.stderr;
