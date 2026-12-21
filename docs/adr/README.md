@@ -10,6 +10,7 @@ Process: [lifecycle.md § ADRs](../process/lifecycle.md#adrs-the-why) · Templat
 | [ADR-0004](0004-ui-framework.md) | UI framework: React + TypeScript (Vite) inside Tauri | accepted | 2026-12-14 |
 | [ADR-0005](0005-repo-layout-and-tooling.md) | Repository layout, toolchains, dependency policy, and CI | accepted | 2026-12-14 |
 | [ADR-0006](0006-quantity-newtypes.md) | Quantity representation with hand-written newtypes (supersedes ADR-0003 Decision 1) | accepted | 2026-12-20 |
+| [ADR-0007](0007-change-scoped-ci.md) | Change-scoped CI checks (supersedes ADR-0005 Decision 7) | proposed | 2026-12-21 |
 
 ## Anticipated decisions (not yet written)
 
