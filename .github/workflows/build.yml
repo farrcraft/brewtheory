@@ -92,11 +92,6 @@ jobs:
 
       - run: just build-desktop
 
-      # TEMPORARY (PLAN-0002 T7): installer sizes; removed before merge.
-      - name: Installer sizes
-        shell: bash
-        run: find target/release/bundle -maxdepth 2 -type f -exec ls -l {} \;
-
   # The single required status check (PLAN-0001/T10). Skipped native builds count as a pass.
   build:
     name: build
