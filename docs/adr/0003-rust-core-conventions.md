@@ -176,3 +176,5 @@ A Cargo workspace with layered crates, introduced only when needed:
 ## Status history
 - 2026-12-14: proposed
 - 2026-12-14: accepted
+- 2026-12-20: Decision 1 superseded by [ADR-0006](0006-quantity-newtypes.md) (hand-written quantity newtypes, the
+  fallback taken after PLAN-0002 T1). Decisions 2 to 5 stand.

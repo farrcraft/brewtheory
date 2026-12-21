@@ -6,7 +6,7 @@ created: 2026-12-20
 updated: 2026-12-20
 spec: SPEC-0001
 milestone: M1
-adrs: [ADR-0002, ADR-0003, ADR-0005]
+adrs: [ADR-0002, ADR-0003, ADR-0005, ADR-0006]
 ---
 
 # PLAN-0003: Units, scales, and unit preferences in the core and at the boundary
@@ -47,9 +47,8 @@ finishes the UI-level ACs** listed below. This split was approved by the owner (
 R-33) isn't stored here, but T7's store is laid out so that it can be added beside the preferences without a migration.
 
 **No new ADR is needed.** The hand-written quantity types follow ADR-0003's own fallback clause (Decision 1, option 1B),
-which the owner took on 2026-12-16. The ADR that records it, so ADR-0003 doesn't read as if `uom` is current, is in the
-[backlog](../roadmap/backlog.md#from-plan-0002). It doesn't block this plan, but it's worth accepting first so tasks can
-cite it.
+which the owner took on 2026-12-16. [ADR-0006](../adr/0006-quantity-newtypes.md) (accepted 2026-12-20) records it and supersedes ADR-0003 Decision 1;
+tasks cite ADR-0006 for quantity representation.
 
 ## Approach
 
@@ -334,6 +333,7 @@ All answered by the owner on 2026-12-20, when they approved the plan: each takes
 ## Changelog
 - 2026-12-20: drafted
 - 2026-12-20: approved by the owner, with the recommended answer to each open question
+- 2026-12-20: ADR-0006 accepted; added to `adrs`
 
 ## Retro (on completion)
 To be written when the plan closes.
