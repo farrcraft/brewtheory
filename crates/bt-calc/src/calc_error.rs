@@ -1,7 +1,7 @@
 //! The errors of this crate (ADR-0003 Decision 3): why a calculation can't produce a value. Each
 //! has a stable code; the app crate sends the code and its parameters to the UI.
 
-use bt_units::UnitsError;
+use bt_units::{QuantityKind, Unit, UnitsError};
 
 /// Why a calculation can't produce a value.
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
@@ -11,6 +11,17 @@ pub enum CalcError {
     /// (SPEC-0001 R-10, R-11). It keeps the `bt-units` error and its code.
     #[error(transparent)]
     Units(#[from] UnitsError),
+    /// No conversion is defined between two units of a kind. Every pair in SPEC-0001's unit table
+    /// has one (a test checks each), so this guards the dispatch rather than the input.
+    #[error("no conversion from {from} to {to} for {kind}")]
+    NoConversion {
+        /// The kind of the value.
+        kind: QuantityKind,
+        /// The unit converted from.
+        from: Unit,
+        /// The unit converted to.
+        to: Unit,
+    },
 }
 
 impl CalcError {
@@ -20,6 +31,7 @@ impl CalcError {
     pub const fn code(&self) -> &'static str {
         match self {
             Self::Units(error) => error.code(),
+            Self::NoConversion { .. } => "calc.no_conversion",
         }
     }
 }
@@ -27,7 +39,6 @@ impl CalcError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bt_units::Unit;
 
     #[test]
     fn units_errors_keep_their_codes() {
@@ -40,5 +51,15 @@ mod tests {
             actual: 1.4,
         });
         assert_eq!(out_of_range.code(), "units.out_of_range");
+    }
+
+    #[test]
+    fn no_conversion_has_its_own_code() {
+        let error = CalcError::NoConversion {
+            kind: QuantityKind::VolumeLarge,
+            from: Unit::Liter,
+            to: Unit::Liter,
+        };
+        assert_eq!(error.code(), "calc.no_conversion");
     }
 }

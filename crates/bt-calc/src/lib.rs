@@ -6,19 +6,26 @@
 //!
 //! - [`Calculated`]: a computed value and its [`CalcWarning`]s.
 //! - [`CalcError`]: why a calculation can't produce a value, with a stable code.
-//! - [`gravity_to_plato`]: SG → °P with Buhl's cubic (PLAN-0002's hello calculation).
+//! - [`convert`]: every conversion between units of a kind, exact or through a model, and
+//!   [`conversion_info`], the source and validated range of each model (PLAN-0003 T3).
+//! - [`gravity_to_plato`] and [`plato_to_gravity`]: SG ↔ °P with Buhl's cubic and its inverse.
+//! - SRM ↔ °Lovibond with the maltsters' fit ([`SRM_PER_LOVIBOND`]).
 
 mod calc_error;
 mod calc_warning;
 mod calculated;
+mod color;
+mod convert;
 mod gravity;
 
 pub use calc_error::CalcError;
 pub use calc_warning::CalcWarning;
 pub use calculated::Calculated;
+pub use color::{SRM_OFFSET_LOVIBOND, SRM_PER_LOVIBOND};
+pub use convert::{ConversionInfo, conversion_info, convert};
 pub use gravity::{
-    BUHL_SG_TO_PLATO, PLATO_VALIDATED_MAX_SG, PLATO_VALIDATED_MIN_SG, gravity_to_plato,
-    plato_validated_range,
+    BUHL_SG_TO_PLATO, PLATO_INVERSE_TOLERANCE_SG, PLATO_VALIDATED_MAX_SG, PLATO_VALIDATED_MIN_SG,
+    gravity_to_plato, plato_to_gravity, plato_validated_range,
 };
 
 /// The versions of the core crates this build links, as `(bt-units, bt-calc)`.

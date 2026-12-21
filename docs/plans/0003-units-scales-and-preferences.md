@@ -217,7 +217,7 @@ T2. T5 needs T1. T6 and T7 come last, in order.
 - **Verification:** AC-8 stays green; a property test of SG → °P → SG within 1 × 10⁻⁶ from 0.950 to 1.300 (AC-9); 12.0 °P =
   12.0 °Bx and SG → °Bx = SG → °P (AC-10); 10 °L = 12.786 SRM ± 0.001, plus a round trip (AC-12); warnings at 1.140 and
   0.996 SG (AC-16); a table-driven test that every non-linear pair has a citation and a range (AC-17). `just check` green.
-- [ ] done (PR: #…)
+- [x] done (PR: #43)
 
 ### T4: Locale-aware formatting and text input
 - **ACs:** SPEC-0001/AC-18, AC-29, AC-30; the core half of AC-14, AC-15, and AC-19
@@ -329,6 +329,12 @@ All answered by the owner on 2026-12-20, when they approved the plan: each takes
 4. [x] **The store.** **Recommended:** a hand-written versioned JSON file, rather than `tauri-plugin-store`
    ([Approach](#persistence-app-crate)).
    **Answer (owner, 2026-12-20):** the hand-written file.
+5. [ ] **A converted °L can be below the °L input limit.** SRM 0 converts to 0.561 °L, and inputs below 0.6 °L are
+   rejected (SPEC-0001 § Color, Validity). `convert` returns it, because it validates inputs, not results. It shows as
+   "0.6 °L", which parses back. **Recommended:** keep it. A field keeps its full-precision value and converts it rather
+   than parsing its display (R-8), so it never re-validates a converted value. SPEC-0002's plan should keep it that way.
+   The alternative is to clamp results to the input limits, which would break the round trip for colors near 0.
+   Found in T3, for the owner.
 
 ## Changelog
 - 2026-12-20: drafted
@@ -354,6 +360,24 @@ All answered by the owner on 2026-12-20, when they approved the plan: each takes
   - **AC-2's "1 lb → g"** crosses size classes (lb is a large mass, g a small one), so the test converts 1 lb to kg.
   - **AC-7's property test** samples each of the 34 exact ordered pairs over its physical range, up to 10⁶ where the
     kind has no upper limit.
+- 2026-12-20: T3 implemented. Details the task text left open:
+  - **°P → SG** is `plato_to_gravity`: Newton's method on Buhl's cubic inside a shrinking bracket over 0.950–1.300 SG,
+    bisecting whenever a Newton step would leave it, stopping at 10⁻¹⁴ SG (`PLATO_INVERSE_TOLERANCE_SG`) or after 100
+    steps. °P outside `Gravity::MIN_PLATO` to `MAX_PLATO` is rejected with the limits in °P.
+  - **Every gravity direction warns from one range, stated in SG** (1.00000–1.12913, the NBS table's 0–30 °Bx), since
+    the model is a function of SG. °P ↔ °Bx returns the value unchanged and takes its warning from the °P → SG check.
+  - **`convert(kind, value, from, to)`** validates the input as a `Quantity`, takes exact pairs from `convert_exact`, and
+    sends gravity and °L pairs to their models. A new `CalcError::NoConversion` (`calc.no_conversion`) guards the
+    dispatch. A test converts every pair of every kind, so it can't fire for the unit table.
+  - **`conversion_info` covers R-9's whole set:** every pair of gravity, color (SRM ↔ EBC too, for its "1.97" note), and
+    carbonation units. It returns `None` for a unit to itself and for the SI kinds. The plan's "`null` for exact
+    conversions" means those SI kinds.
+  - **Validity is `Limits` plus a unit**, not `ValidatedRange`, because SRM ↔ EBC, °L, and CO₂ have no upper bound.
+    The gravity entry states the same range as the warning, and a test checks this.
+  - **Notes are stable codes** (`conversion.ebc_factor_often_1_97`, `conversion.lovibond_primary_source_unknown`, …).
+    The UI renders them as text, as it does for error and warning codes, so prose stays out of the core. Citations
+    are text, as planned. SPEC-0002's plan writes the note texts. This is for owner review.
+  - [Open question 5](#open-questions): a converted °L can be below the °L input limit.
 
 ## Retro (on completion)
 To be written when the plan closes.

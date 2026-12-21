@@ -25,6 +25,15 @@ impl<T> Calculated<T> {
         }
     }
 
+    /// The same warnings on `f(value)`, such as the number inside a quantity type.
+    #[must_use]
+    pub(crate) fn map<U>(self, f: impl FnOnce(T) -> U) -> Calculated<U> {
+        Calculated {
+            value: f(self.value),
+            warnings: self.warnings,
+        }
+    }
+
     /// Adds `warning` if there is one.
     #[must_use]
     pub fn with_warning(mut self, warning: Option<CalcWarning>) -> Self {
@@ -53,5 +62,14 @@ mod tests {
             .with_warning(None)
             .with_warning(warning);
         assert_eq!(calculated.warnings.len(), 1);
+    }
+
+    #[test]
+    fn map_keeps_the_warnings() {
+        let range = ValidatedRange::new(0.0, 30.0, Unit::Plato);
+        let warning = CalcWarning::from_range_check(range.check(31.0));
+        let mapped = Calculated::new(2_u8).with_warning(warning).map(u16::from);
+        assert_eq!(mapped.value, 2_u16);
+        assert_eq!(mapped.warnings, Vec::from_iter(warning));
     }
 }
