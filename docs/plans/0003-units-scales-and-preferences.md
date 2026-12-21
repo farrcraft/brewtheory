@@ -206,7 +206,7 @@ T2. T5 needs T1. T6 and T7 come last, in order.
 - **Verification:** golden tests for AC-1 to AC-6, AC-11, and AC-13 with their stated tolerances; a property test over
   every linear unit pair in the table, across its physical range (AC-7). `just check` green, including
   `check-citations` for the new constants.
-- [ ] done (PR: #…)
+- [x] done (PR: #42)
 
 ### T3: Empirical conversions, the `convert` entry point, and metadata
 - **ACs:** SPEC-0001/AC-8 (kept), AC-9, AC-10, AC-12, AC-16, AC-17
@@ -344,6 +344,16 @@ All answered by the owner on 2026-12-20, when they approved the plan: each takes
     limits.
   - **Kinds have stable codes** (`volume_large`, …), with `from_code`, ready for T7's stored document. They add two error
     codes, `units.unknown_kind` and `units.unit_not_allowed`, which the app crate already maps.
+- 2026-12-20: T2 implemented. Details the task text left open:
+  - **The `bt-units` half of the API** is `quantity::convert_exact(Quantity, Unit) -> Result<Option<f64>, UnitsError>`.
+    It takes a `Quantity`, so its input is already checked against the kind's limits. `Ok(None)` marks a pair that
+    needs a model (any two gravity scales, or °L with SRM or EBC), which T3's `convert` sends to `bt-calc`. Converting a
+    unit to itself returns the value unchanged for every kind, gravity included.
+  - **The constants** are `factors::EBC_PER_SRM` (25 / 12.7) and `factors::CO2_GRAMS_PER_LITER_PER_VOLUME` (1.9768),
+    next to the other factors.
+  - **AC-2's "1 lb → g"** crosses size classes (lb is a large mass, g a small one), so the test converts 1 lb to kg.
+  - **AC-7's property test** samples each of the 34 exact ordered pairs over its physical range, up to 10⁶ where the
+    kind has no upper limit.
 
 ## Retro (on completion)
 To be written when the plan closes.

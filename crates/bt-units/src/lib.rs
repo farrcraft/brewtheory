@@ -4,7 +4,8 @@
 //! I/O, clocks, randomness, async runtimes, or panics.
 //!
 //! - [`quantity`]: newtypes for the physical quantities M1 uses (ADR-0006),
-//!   with exact, cited unit factors and temperature input and read-out in unit codes.
+//!   with exact, cited unit factors and temperature input and read-out in unit codes; and
+//!   [`quantity::convert_exact`], every conversion that needs no model (PLAN-0003 T2).
 //! - [`Gravity`]: the hand-written brewing-scale newtype for gravity, canonical in SG.
 //! - [`Plato`]: an extract reading in °P, the result of `bt-calc`'s SG → °P model.
 //! - [`Unit`]: the stable unit codes that cross the app boundary (BeerJSON identifiers).
