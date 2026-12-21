@@ -196,7 +196,7 @@ T2. T5 needs T1. T6 and T7 come last, in order.
 - **Verification:** table-driven tests that every unit has SPEC-0001's precision (AC-20) and every kind has SPEC-0001's
   defaults and limits; rejection tests for −1 L, −300 °C, 1.350 SG, and NaN (the core half of AC-14 and AC-15).
   `just check` green.
-- [ ] done (PR: #…)
+- [x] done (PR: #38)
 
 ### T2: Exact conversions across every linear kind
 - **ACs:** SPEC-0001/AC-1 to AC-7, AC-11, AC-13
