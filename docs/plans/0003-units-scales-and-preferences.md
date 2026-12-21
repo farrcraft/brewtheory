@@ -1,7 +1,7 @@
 ---
 id: PLAN-0003
 title: Units, scales, and unit preferences in the core and at the boundary
-status: draft
+status: approved
 created: 2026-12-20
 updated: 2026-12-20
 spec: SPEC-0001
@@ -23,7 +23,7 @@ built from SPEC-0002's shell: its field component, its touch targets, and where 
 SPEC-0002's plan can't start until the **UI components and styling ADR** is accepted
 ([M1 § Key ADRs](../roadmap/M1-calculators.md#key-adrs-needed)). Building these screens here would mean building them twice.
 So this plan ends at the command layer, where every SPEC-0001 rule is already enforced and tested, and **SPEC-0002's plan
-finishes the UI-level ACs** listed below. This split needs the owner's approval ([open question 1](#open-questions)).
+finishes the UI-level ACs** listed below. This split was approved by the owner ([open question 1](#open-questions)).
 
 **Targeted ACs:**
 
@@ -310,25 +310,30 @@ cleanly, and later tasks depend on earlier ones, so they revert in reverse order
 written only on a user change, so reverting T7 leaves at most an unread `preferences.json` behind.
 
 ## Open questions
-For the owner, before approval:
+All answered by the owner on 2026-12-20, when they approved the plan: each takes the recommended option.
 
-1. [ ] **The UI split.** This plan stops at the command layer, and SPEC-0002's plan builds the Units screen and per-field
+1. [x] **The UI split.** This plan stops at the command layer, and SPEC-0002's plan builds the Units screen and per-field
    switch and finishes AC-19, AC-23, AC-24, AC-28, and AC-31 ([Scope](#scope)). The alternative is to wait for the UI components
    ADR and build those screens here. **Recommended:** the split. The core work isn't blocked, and the screens get built once.
-2. [ ] **Where the locale comes from.** **Recommended:** the UI reads the platform's decimal symbol and region once
+   **Answer (owner, 2026-12-20):** the split.
+2. [x] **Where the locale comes from.** **Recommended:** the UI reads the platform's decimal symbol and region once
    (`Intl.NumberFormat`, `navigator.language`) and passes them unprocessed to `load_preferences`. The real app and the mock
    share that path, and E2E can test it. **Alternative:** read the OS locale in the app crate (e.g. with the `sys-locale`
    crate), plus a decimal-separator table in the core. That's closer to the OS region, but it adds a dependency and a data
    table, and the browser mock can't reach it.
-3. [ ] **Field text crosses the boundary.** `parse_quantity` takes the raw field text, so the "." / "," rule lives in the
+   **Answer (owner, 2026-12-20):** the UI reads the platform's values and passes them through.
+3. [x] **Field text crosses the boundary.** `parse_quantity` takes the raw field text, so the "." / "," rule lives in the
    core ([Approach](#display-and-input)). Is that within ADR-0003's boundary convention, or should a short ADR record it?
    **Recommended:** within it. It's the "UI never converts" rule applied to parsing, and quantities still cross as
    `{ value, unit }`.
-4. [ ] **The store.** **Recommended:** a hand-written versioned JSON file, rather than `tauri-plugin-store`
+   **Answer (owner, 2026-12-20):** within ADR-0003; no new ADR.
+4. [x] **The store.** **Recommended:** a hand-written versioned JSON file, rather than `tauri-plugin-store`
    ([Approach](#persistence-app-crate)).
+   **Answer (owner, 2026-12-20):** the hand-written file.
 
 ## Changelog
 - 2026-12-20: drafted
+- 2026-12-20: approved by the owner, with the recommended answer to each open question
 
 ## Retro (on completion)
 To be written when the plan closes.
