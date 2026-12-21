@@ -217,7 +217,7 @@ T2. T5 needs T1. T6 and T7 come last, in order.
 - **Verification:** AC-8 stays green; a property test of SG → °P → SG within 1 × 10⁻⁶ from 0.950 to 1.300 (AC-9); 12.0 °P =
   12.0 °Bx and SG → °Bx = SG → °P (AC-10); 10 °L = 12.786 SRM ± 0.001, plus a round trip (AC-12); warnings at 1.140 and
   0.996 SG (AC-16); a table-driven test that every non-linear pair has a citation and a range (AC-17). `just check` green.
-- [x] done (PR: #…)
+- [x] done (PR: #43)
 
 ### T4: Locale-aware formatting and text input
 - **ACs:** SPEC-0001/AC-18, AC-29, AC-30; the core half of AC-14, AC-15, and AC-19
