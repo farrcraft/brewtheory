@@ -232,3 +232,5 @@ Canonical recipes (the contract that `CLAUDE.md` and CI use):
 ## Status history
 - 2026-12-14: proposed
 - 2026-12-14: accepted
+- 2026-12-21: Decision 7 superseded by [ADR-0007](0007-change-scoped-ci.md) (change-scoped CI checks). The other
+  decisions stand.

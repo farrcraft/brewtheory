@@ -1,5 +1,7 @@
-# Every PR and push to main (ADR-0005 Decision 7): `just check`, the bindings drift diff, E2E, and secret scanning.
-# Branch protection requires the `ci` job, which passes only when every other job passed.
+# Every PR and push to main (ADR-0007): `just check`, the bindings drift diff, E2E, and secret scanning.
+# A docs-only PR (every changed file is Markdown, none under .github/) runs only the docs lint and secret scanning,
+# because nothing else in `just check` reads Markdown. Pushes to main and manual runs always run everything.
+# Branch protection requires the `ci` job, which passes only when the jobs for the change's class passed.
 name: ci
 
 on:
@@ -23,9 +25,60 @@ env:
   JUST_VERSION: 1.59.0
 
 jobs:
+  changes:
+    name: detect code changes
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      # A PR checks out its merge commit, whose first parent is the base branch: depth 2 is enough to diff it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      # ADR-0007: fail safe. Anything that isn't a Markdown file outside .github/ is code, and so is an empty diff.
+      # --no-renames lists a renamed file under both names, so renaming code to .md still counts as code.
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != pull_request ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+          echo "$files"
+          if [ -z "$files" ] || printf '%s\n' "$files" | grep -qvE '\.md$' || printf '%s\n' "$files" | grep -qE '^\.github/'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  docs:
+    name: docs lint
+    needs: changes
+    if: needs.changes.outputs.code == 'false'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The docs lint uses only Node's built-in modules, so it needs no `pnpm install`.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
+        with:
+          tool: just@${{ env.JUST_VERSION }}
+      - run: just docs-lint
+
   check:
     name: just check
-    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -67,7 +120,9 @@ jobs:
 
   e2e:
     name: just e2e
-    runs-on: ubuntu-latest
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -108,7 +163,7 @@ jobs:
 
   secrets:
     name: gitleaks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -124,19 +179,30 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_COMMENTS: false
 
-  # The single required status check (PLAN-0001/T10).
+  # The single required status check (PLAN-0001/T10). It requires the jobs for the change's class (ADR-0007): the docs
+  # lint for a docs-only PR, otherwise `just check` and E2E; and secret scanning always.
   ci:
     name: ci
     if: always()
-    needs: [check, e2e, secrets]
-    runs-on: ubuntu-latest
+    needs: [changes, docs, check, e2e, secrets]
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
-      - name: Require every job to pass
+      - name: Require the jobs for this change to pass
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          CODE: ${{ needs.changes.outputs.code }}
+          CHANGES: ${{ needs.changes.result }}
+          DOCS: ${{ needs.docs.result }}
+          CHECK: ${{ needs.check.result }}
+          E2E: ${{ needs.e2e.result }}
+          SECRETS: ${{ needs.secrets.result }}
         run: |
-          echo "results: $RESULTS"
-          for result in $RESULTS; do
-            if [ "$result" != success ]; then exit 1; fi
-          done
+          echo "code: $CODE, changes: $CHANGES, docs: $DOCS, check: $CHECK, e2e: $E2E, secrets: $SECRETS"
+          [ "$CHANGES" = success ] || exit 1
+          [ "$SECRETS" = success ] || exit 1
+          if [ "$CODE" = false ]; then
+            [ "$DOCS" = success ] || exit 1
+          else
+            [ "$CHECK" = success ] || exit 1
+            [ "$E2E" = success ] || exit 1
+          fi
