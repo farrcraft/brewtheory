@@ -1,0 +1,175 @@
+# Mobile builds and launch smoke (ADR-0005 Decision 7, PLAN-0002 T6): an unsigned debug Android APK and iOS simulator
+# app, each installed on an emulator or simulator, launched, and checked to still be running after its UI loads
+# (tools/repo-tools/src/mobile-smoke.ts). It runs on pushes to main, nightly, and by hand. It doesn't run on PRs and
+# isn't a required check: emulators are slow and can be flaky.
+name: mobile
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  # renovate: datasource=github-releases depName=casey/just
+  JUST_VERSION: 1.59.0
+  # The emulator system image (Android 15, x86_64 with Google APIs) and the iOS simulator. The emulator's ABI is the
+  # only one built. If GitHub's macOS image drops the device, the smoke fails and lists the devices it has.
+  ANDROID_API_LEVEL: 35
+  IOS_SIMULATOR: iPhone 17
+
+jobs:
+  android:
+    name: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      # Gradle runs its daemon on the JDK pinned in gen/android/gradle/gradle-daemon-jvm.properties.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
+        with:
+          tool: just@${{ env.JUST_VERSION }}
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: android
+
+      # The NDK version has one copy, in the app's build.gradle.kts; android.ts reads it from there too.
+      - name: Install the pinned NDK
+        run: |
+          ndk=$(sed -nE 's/^\s*ndkVersion\s*=\s*"([^"]+)".*/\1/p' apps/brewtheory/src-tauri/gen/android/app/build.gradle.kts)
+          echo "NDK $ndk"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk"
+
+      - name: Install JS dependencies
+        run: pnpm install --frozen-lockfile
+
+      - run: just build-android --target x86_64
+
+      - name: Find the APK
+        run: |
+          apk=$(find apps/brewtheory/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)
+          [ -n "$apk" ] || { echo "no APK was built"; exit 1; }
+          ls -l "$apk"
+          echo "APK=$apk" >> "$GITHUB_ENV"
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # An emulator that fails to boot is retried once (PLAN-0002 risks). A crash on launch fails both attempts.
+      - name: Launch smoke
+        id: smoke
+        continue-on-error: true
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ env.ANDROID_API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: node tools/repo-tools/src/mobile-smoke.ts android --apk "$APK" --out mobile-smoke/android
+      - name: Launch smoke (retry)
+        if: steps.smoke.outcome == 'failure'
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ env.ANDROID_API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: node tools/repo-tools/src/mobile-smoke.ts android --apk "$APK" --out mobile-smoke/android-retry
+
+      - name: Upload the APK, screenshot, and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android
+          path: |
+            ${{ env.APK }}
+            mobile-smoke/
+          if-no-files-found: warn
+          retention-days: 14
+
+  ios:
+    name: ios
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
+        with:
+          tool: just@${{ env.JUST_VERSION }}
+
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ios
+
+      - name: Install JS dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Show Xcode and the simulators
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available
+
+      - run: just build-ios
+
+      - name: Launch smoke
+        run: |
+          node tools/repo-tools/src/mobile-smoke.ts ios --device "$IOS_SIMULATOR" \
+            --app apps/brewtheory/src-tauri/gen/apple/build/arm64-sim/BrewTheory.app --out mobile-smoke/ios
+
+      - name: Upload the simulator app, screenshot, and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios
+          path: |
+            apps/brewtheory/src-tauri/gen/apple/build/arm64-sim/BrewTheory.app
+            mobile-smoke/
+          if-no-files-found: warn
+          retention-days: 14
