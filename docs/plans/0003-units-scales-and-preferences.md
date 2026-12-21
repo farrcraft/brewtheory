@@ -1,0 +1,334 @@
+---
+id: PLAN-0003
+title: Units, scales, and unit preferences in the core and at the boundary
+status: draft
+created: 2026-12-20
+updated: 2026-12-20
+spec: SPEC-0001
+milestone: M1
+adrs: [ADR-0002, ADR-0003, ADR-0005]
+---
+
+# PLAN-0003: Units, scales, and unit preferences in the core and at the boundary
+
+## Scope
+This plan delivers [SPEC-0001](../specs/0001-units-scales-and-preferences.md) **below the UI**: the full unit table in
+`bt-units` and `bt-calc`, every conversion, validation, locale-aware formatting and input parsing, the preferences model,
+on-device persistence, and the Tauri commands and mock fixtures that expose them. It builds on the slice that
+[PLAN-0002](completed/0002-hello-calculator-spike.md) left: quantity newtypes, `Gravity`, `Plato`, SG → °P, and the
+minimal formatter.
+
+**Why there's no UI in this plan.** SPEC-0001's screens (the **Units** settings screen and the per-field unit switch) are
+built from SPEC-0002's shell: its field component, its touch targets, and where Units settings live (SPEC-0002 R-4).
+SPEC-0002's plan can't start until the **UI components and styling ADR** is accepted
+([M1 § Key ADRs](../roadmap/M1-calculators.md#key-adrs-needed)). Building these screens here would mean building them twice.
+So this plan ends at the command layer, where every SPEC-0001 rule is already enforced and tested, and **SPEC-0002's plan
+finishes the UI-level ACs** listed below. This split needs the owner's approval ([open question 1](#open-questions)).
+
+**Targeted ACs:**
+
+| AC | Here | Finished by SPEC-0002's plan |
+|---|---|---|
+| AC-1 to AC-13 (conversions) | fully: core golden and property tests | |
+| AC-14, AC-15 (invalid input) | the core rejects the input with a coded error and the limit formatted in the field's unit | the field shows the error (SPEC-0002 R-11) |
+| AC-16, AC-17 (warnings, metadata) | fully: core and command tests | the formula detail shows the metadata (SPEC-0002 R-13) |
+| AC-18, AC-20, AC-29, AC-30 (display, locale) | fully: core and command tests | |
+| AC-19 (same string on two screens) | one formatter in the core; the commands return its strings | E2E across two calculators |
+| AC-21, AC-22 (system and overrides) | fully: core tests and command tests | the Units screen |
+| AC-23, AC-24 (switch a field; change a preference) | the conversion and its display, without drift | the per-field switch and live redisplay |
+| AC-25, AC-26, AC-27 (first launch, restart, corrupt store) | fully: core and app-crate tests with a temporary store | |
+| AC-28 (no network) | | E2E with the network blocked, on the Units screen |
+| AC-31 ("use by default" action) | the command that sets the override | the action and its E2E |
+
+**SPEC-0001 becomes `implemented` when SPEC-0002's plan finishes the right-hand column**, not at the end of this plan.
+
+**Out of scope:** the PLAN-0002 spike screen stays throwaway. T6 ports it to the new conversion command so the E2E and
+`mobile` smoke stay green, and SPEC-0002's plan deletes it. SPEC-0002's calculator state (last inputs, default models,
+R-33) isn't stored here, but T7's store is laid out so that it can be added beside the preferences without a migration.
+
+**No new ADR is needed.** The hand-written quantity types follow ADR-0003's own fallback clause (Decision 1, option 1B),
+which the owner took on 2026-12-16. The ADR that records it, so ADR-0003 doesn't read as if `uom` is current, is in the
+[backlog](../roadmap/backlog.md#from-plan-0002). It doesn't block this plan, but it's worth accepting first so tasks can
+cite it.
+
+## Approach
+
+### Crates and where each rule lives
+ADR-0003 Decision 5 layers the core as `app → bt-calc → bt-units`. This plan keeps PLAN-0002's split: **exact and
+definitional** conversions live in `bt-units`, and **cited empirical models** live in `bt-calc`, which turns their range
+checks into warnings (PLAN-0002 open question 3, owner 2026-12-16).
+
+| Rule | Crate | Why there |
+|---|---|---|
+| Unit codes, labels, precision, quantity kinds and size classes, physical limits | `bt-units` | Definitions, no models |
+| Linear conversions (volume, mass, temperature, time, rate, pressure) | `bt-units` | Exact by definition (NIST SP 811) |
+| SRM ↔ EBC (25 / 12.7) and vol ↔ g/L (1.9768) | `bt-units` | Follow from method definitions and a measured constant; no validated range |
+| SG ↔ °P ↔ °Bx and SRM ↔ °L | `bt-calc` | Empirical fits with validated ranges, so they warn |
+| The single `convert(kind, value, from, to)` entry point | `bt-calc` | It needs both crates, and it returns `Calculated<f64>` |
+| Formatting, input parsing, locale context | `bt-units` | Formatting is owned by the core (ADR-0003 Decision 1) |
+| The preferences model (system, overrides, resolution) | `bt-units` | Pure domain rules (SPEC-0001 R-16 to R-20) |
+| The stored preferences document, file I/O, session state, commands | app crate | I/O and serialization (ADR-0003 Decision 5) |
+
+### The unit table
+- **`Unit`** grows from 4 codes to SPEC-0001's whole table. The codes are checked against the BeerJSON 1.0 schema in T1, as
+  SPEC-0001 § Data & interoperability asks. For a unit BeerJSON lacks (the volume rates L/h and gal/h, probably), T1 composes
+  a code from BeerJSON's parts (e.g. `l/hr`) and notes it in the unit's doc comment.
+- **`QuantityKind`**: volume (large, small), mass (large, small), temperature, temperature difference, time, volume rate,
+  pressure, gravity, color, carbonation, percentage. Each kind is table-driven: its allowed units, its Metric and US
+  default units, and its physical limits. That one table is what T1's tests, the preferences, and the command layer all read.
+- **Temperature difference reuses the `C` and `F` codes.** The kind comes from the field, not the code, so
+  `{ value: 5, unit: "C" }` is a rise of 5 °C in a difference field. Every command that takes a quantity also takes its kind.
+- **Physical limits for non-SG gravity and °L input** are derived from the SG limits through the same fit the conversion
+  uses, so a value that's valid in °P is always valid in SG.
+
+### Conversions
+- **°P → SG** (new, AC-9) **inverts Buhl's cubic numerically** (bracketed Newton with a bisection fallback over
+  0.950–1.300 SG, a fixed iteration cap, and no panics), instead of using a second published fit. A second fit would make
+  SG → °P → SG drift by more than AC-9's 1 × 10⁻⁶ SG. The cubic is monotonic over that range (PLAN-0002 T2's property
+  test), so the root is unique. The source is Buhl eq. 41, cited as "inverse of".
+- **°Bx = °P numerically** (SPEC-0001 § Gravity). It's a cited identity, with the same validated range and warning as °P.
+- **SRM ↔ °L** uses SPEC-0001's fit, cited to [S7] as a secondary source. Its metadata says that the primary source is
+  unknown and that the fit worsens for dark colors (owner, Q8).
+- **Conversion metadata (R-9, AC-17):** each non-linear conversion has a `ConversionInfo` in the core: a stable model id,
+  the citation, a note (for example "many guides round this to 1.97"), and the validated range. **The core owns the model
+  ids and the citation text.** That answers PLAN-0002's retro question: bibliographic text isn't localized, and keeping
+  it in Rust next to the `# Source` doc comment means there's one place to fix it.
+
+### Display and input
+- **Locale context.** The core takes a `NumberFormat { decimal_separator }` and never reads the OS itself (no I/O in
+  `bt-*`). Where the separator comes from is [open question 2](#open-questions). The recommendation is that the UI reads
+  the platform's own value once at startup (`Intl.NumberFormat().formatToParts(1.1)` gives the decimal symbol, and
+  `navigator.language` gives the region) and passes both, unprocessed, to `load_preferences`. That gives the real app and
+  the browser mock the same path, and Playwright can test a German locale. The core accepts only `.` and `,`, and anything
+  else falls back to `.`.
+- **Formatting** gains the locale separator, keeps no grouping, and keeps the PLAN-0002 rules (per-unit precision,
+  trailing zeros, no "-0").
+- **Field input crosses the boundary as text.** `parse_quantity(text, kind, unit)` trims the text, accepts `.` or `,` as the
+  decimal separator (R-23, AC-30), rejects empty, non-numeric, and non-finite text (R-10, AC-14), and checks the kind's
+  physical limits (R-11, AC-15). Parsing in the core keeps the "1,050 means 1.050" rule out of the UI. Values that are
+  already quantities still cross as `{ value, unit }` (ADR-0003 Decision 1). This extends ADR-0003's boundary convention
+  rather than changing it, and [open question 3](#open-questions) asks the owner to confirm that.
+- **Errors carry display strings for their limits.** SPEC-0002 R-16 has the UI render messages from codes and params,
+  but the UI may not round. So `units.out_of_range` gains `min_display` and `max_display` ("−459.7 °F"), formatted in the
+  field's unit and locale, next to the raw numbers.
+
+### Preferences
+- **The model** is `UnitPreferences { system, overrides }`, with `unit_for(kind)`, `set_system`, `set_override` (which
+  rejects a unit outside the kind), `clear_override`, and `reset_overrides`. Overrides survive system changes (R-17, AC-22).
+- **The first-launch default** comes from `default_system_for_region(Option<&str>)`: US for `US` and the ISO 3166-1 codes of
+  its territories (`AS`, `GU`, `MP`, `PR`, `UM`, `VI`), and Metric for any other code or no region (R-20, AC-25).
+- **Defaults aren't written on first launch.** The store is written only when the user changes something, so first launch
+  never touches the disk.
+
+### Persistence (app crate)
+- **A versioned JSON document** at `<app config dir>/preferences.json`, with
+  `{ "version": 1, "system": "us", "overrides": { "gravity": "plato" } }`. Its kind and unit names are the stable codes,
+  never Rust enum names. Tauri's path API gives the directory on every platform, including Android and iOS.
+- **Written atomically:** write to a temporary file, then rename. A crash mid-write leaves the old file.
+- **Reads never fail the app** (R-21, AC-27): a missing, unreadable, or unparseable file, an unknown version, or an
+  unknown kind or unit gives the region defaults. The problem is logged and the bad file is left in place until the
+  next write replaces it.
+- **Hand-written, not `tauri-plugin-store`** ([open question 4](#open-questions)). It needs only `serde_json` (already
+  used) and `std::fs`, and it's tested against a temporary directory without a running app. The plugin adds a JS package,
+  a capability, and its own file format for a single file. SPEC-0002's calculator state goes in a second file next to
+  this one, so a corrupt calculator state can't reset the units (SPEC-0002 R-35).
+- **Session state:** a `Mutex<Session { number_format, preferences, store }>` in Tauri managed state. Every command
+  formats with the session's locale and resolves units from its preferences.
+
+### Commands
+These replace the spike's `convert_gravity`.
+
+| Command | Returns | Used for |
+|---|---|---|
+| `load_preferences(locale)` | `PreferencesDto`: the system, then for each kind its unit, whether it's overridden, and its allowed units with labels | Startup; the Units screen; unit pickers |
+| `set_unit_system(system)`, `set_unit_override(kind, unit)`, `clear_unit_override(kind)`, `reset_unit_overrides()` | `PreferencesDto` | The Units screen; "use by default" (AC-31) |
+| `parse_quantity(text, kind, unit)` | `{ value, display }` or a coded error | Every input field |
+| `convert_quantity(value, kind, to)` | `{ value, display, warnings, model }` | Per-field switches (AC-23); redisplay after a preference change (AC-24) |
+| `conversion_info(kind, from, to)` | `ConversionInfoDto` or `null` for exact conversions | The formula detail (AC-17) |
+
+**The tauri-specta type names** (PLAN-0002 retro): live with `number | null` and the `_Serialize` / `_Deserialize` split.
+`client.ts` keeps re-exporting them under plain aliases, as it does for `GravityResult`, so only one file sees the
+generated names. Revisit if the aliases outgrow a short block.
+
+### The mock
+- **Stateless commands** (`parse_quantity`, `convert_quantity`, `conversion_info`) answer from fixtures keyed by their
+  arguments plus the locale, as `convert_gravity` does now.
+- **Preference commands are stateful.** The mock holds the current stored document (in memory, and in `localStorage` so
+  a browser reload behaves like a restart). Each answer is a fixture keyed by (the document before, the call) and gives
+  the document after and the `PreferencesDto`. The mock **stores and looks up** and never resolves a unit itself. The
+  `mock_fixtures` test replays every fixture through the real session, as it does today. This plan adds the fixtures the
+  command tests need; SPEC-0002's plan adds the ones its screens need.
+
+## Affected areas
+| Path | Change |
+|---|---|
+| `crates/bt-units/src/unit.rs` | The full unit table: codes, labels, `ALL` |
+| `crates/bt-units/src/kind.rs` (new) | `QuantityKind`, size classes, allowed units, defaults, physical limits |
+| `crates/bt-units/src/quantity.rs` | Color and carbonation exact conversions; per-kind linear dispatch |
+| `crates/bt-units/src/format.rs` | Locale separator; precision for every unit |
+| `crates/bt-units/src/parse.rs` (new) | Text input parsing and validation |
+| `crates/bt-units/src/preferences.rs` (new) | `UnitSystem`, `UnitPreferences`, region defaults |
+| `crates/bt-units/src/units_error.rs` | New variants (e.g. `NotANumber`, `UnitNotAllowed`) with codes |
+| `crates/bt-calc/src/gravity.rs` | °P → SG inverse; °Bx |
+| `crates/bt-calc/src/color.rs` (new) | SRM ↔ °L |
+| `crates/bt-calc/src/convert.rs` (new) | The `convert` entry point and `ConversionInfo` |
+| `apps/brewtheory/src-tauri/src/` | `store.rs` and `session.rs` (new); commands and DTOs; `build.rs` and the capability; remove `convert_gravity` |
+| `apps/brewtheory/src-tauri/Cargo.toml`, `Cargo.lock` | `tempfile` as a dev-dependency (MIT / Apache-2.0) |
+| `apps/brewtheory/src/bindings/` | Regenerated |
+| `apps/brewtheory/src/commands/` | Client, Tauri, and mock implementations; fixtures |
+| `apps/brewtheory/src/HelloCalculator.tsx`, `apps/brewtheory/src/main.tsx` | Port the spike screen to `convert_quantity`; call `load_preferences` at startup |
+| `docs/specs/0001-units-scales-and-preferences.md` | Changelog notes for the codes and the AC split (no requirement changes) |
+| `docs/plans/`, `docs/roadmap/M1-calculators.md` | This plan's checklist and retro; M1 links it |
+
+## Tasks
+Each task is one agent session and one PR. T1 comes first. T2 and T4 can then run in parallel with each other. T3 needs
+T2. T5 needs T1. T6 and T7 come last, in order.
+
+### T1: The unit table and quantity kinds
+- **ACs:** SPEC-0001/AC-20; the core half of AC-14 and AC-15
+- **Depends on:** none · **Parallel:** no
+- **Work:**
+  - Check SPEC-0001's codes against the BeerJSON 1.0 schema (the `*UnitType` enums in its JSON Schema files). Record the
+    result in the PR, and in the SPEC-0001 changelog if a code differs.
+  - Extend `Unit` to every unit in the unit table, with codes, labels, and precisions.
+  - Add `QuantityKind` and its table: allowed units, Metric and US defaults, physical limits in each unit.
+  - `Quantity::new(kind, value, unit)` validates finiteness, whether the unit is allowed, and the physical limits, with the
+    limit reported in the given unit.
+- **Verification:** table-driven tests that every unit has SPEC-0001's precision (AC-20) and every kind has SPEC-0001's
+  defaults and limits; rejection tests for −1 L, −300 °C, 1.350 SG, and NaN (the core half of AC-14 and AC-15).
+  `just check` green.
+- [ ] done (PR: #…)
+
+### T2: Exact conversions across every linear kind
+- **ACs:** SPEC-0001/AC-1 to AC-7, AC-11, AC-13
+- **Depends on:** T1 · **Parallel:** yes, with T4 and T5
+- **Work:** per-kind dispatch over `quantity.rs`'s existing factors; SRM ↔ EBC (25 / 12.7) and vol ↔ g/L (1.9768) as cited
+  constants; `bt-units`' half of the conversion API for exact kinds.
+- **Verification:** golden tests for AC-1 to AC-6, AC-11, and AC-13 with their stated tolerances; a property test over
+  every linear unit pair in the table, across its physical range (AC-7). `just check` green, including
+  `check-citations` for the new constants.
+- [ ] done (PR: #…)
+
+### T3: Empirical conversions, the `convert` entry point, and metadata
+- **ACs:** SPEC-0001/AC-8 (kept), AC-9, AC-10, AC-12, AC-16, AC-17
+- **Depends on:** T2 · **Parallel:** no
+- **Work:** °P → SG by inverting Buhl's cubic; °Bx = °P; SRM ↔ °L; `convert(kind, value, from, to) -> Result<Calculated<f64>, CalcError>`
+  covering every kind; `ConversionInfo` for every non-linear pair, with model ids, citations, notes, and validated
+  ranges.
+- **Verification:** AC-8 stays green; a property test of SG → °P → SG within 1 × 10⁻⁶ from 0.950 to 1.300 (AC-9); 12.0 °P =
+  12.0 °Bx and SG → °Bx = SG → °P (AC-10); 10 °L = 12.786 SRM ± 0.001, plus a round trip (AC-12); warnings at 1.140 and
+  0.996 SG (AC-16); a table-driven test that every non-linear pair has a citation and a range (AC-17). `just check` green.
+- [ ] done (PR: #…)
+
+### T4: Locale-aware formatting and text input
+- **ACs:** SPEC-0001/AC-18, AC-29, AC-30; the core half of AC-14, AC-15, and AC-19
+- **Depends on:** T1 · **Parallel:** yes, with T2 and T5
+- **Work:** `NumberFormat` with the decimal separator; formatting for every unit without grouping; `parse_quantity` text
+  parsing (`.` or `,`, trimmed, rejecting empty, non-numeric, and non-finite text); out-of-range errors carry their limits
+  formatted in the field's unit and locale.
+- **Verification:** 1.05 SG → "1.050" and "1,050"; 18.927 L → "18.93 L" and "18,93 L"; 1000 L → "1000.00 L" and never
+  "1,000.00 L" (AC-29); −0.04 °C → "0.0 °C" (AC-18); "1.050" and "1,050" both parse to 1.050 SG in either locale (AC-30);
+  "", "abc", "NaN", and "Infinity" are rejected (AC-14); −460 °F is rejected with `min_display` "-459.7 °F" (AC-15).
+  `just check` green.
+- [ ] done (PR: #…)
+
+### T5: The preferences model
+- **ACs:** SPEC-0001/AC-21, AC-22, AC-25; the core half of AC-23 and AC-24
+- **Depends on:** T1 · **Parallel:** yes, with T2 and T4
+- **Work:** `UnitSystem`, `UnitPreferences`, and `default_system_for_region`.
+- **Verification:** every kind's US and Metric defaults (AC-21); overrides survive Metric → US and are cleared by
+  reset (AC-22); `US`, `PR`, `DE`, and no region (AC-25); 18.93 L ↔ 5.00 gal shown without drift through repeated
+  switches, using T2's conversion (the core half of AC-23); after a preference change, a set of values resolved to the new
+  units equals their converted values (the core half of AC-24). `just check` green.
+- [ ] done (PR: #…)
+
+### T6: The stateless commands, bindings, and mock
+- **ACs:** SPEC-0001/AC-17 and AC-29 at the boundary; keeps PLAN-0002's E2E green
+- **Depends on:** T3, T4 · **Parallel:** no
+- **Work:** `parse_quantity`, `convert_quantity`, and `conversion_info`, with their DTOs, registration, `build.rs`, and the
+  capability. Session state holds only the locale in this task: `load_preferences` arrives in T7, and until then the
+  session uses the `.` separator. Regenerate the bindings. Add client methods and fixtures (including a German-locale
+  case). Port the spike screen to `convert_quantity` and delete `convert_gravity`.
+- **Verification:** app-crate command tests, and the `mock_fixtures` test over the new fixtures. Vitest for the client and
+  mock. `just check` and `just e2e` (Chromium and WebKit) green. `just dev-app` shows a real conversion.
+- [ ] done (PR: #…)
+
+### T7: Preferences commands, the store, and close-out
+- **ACs:** SPEC-0001/AC-21, AC-22, AC-25, AC-26, AC-27 at the boundary; AC-31's command
+- **Depends on:** T5, T6 · **Parallel:** no
+- **Work:** `store.rs` (the versioned document, atomic writes, fallback reads); the full session; `load_preferences` and the four
+  set commands; stateful mock fixtures; the UI calls `load_preferences` at startup with the platform locale. Close the
+  plan: the AC table in Scope gets its results, and the retro lists what SPEC-0002's plan inherits.
+- **Verification:**
+  - App-crate tests against a temporary directory: set the system and overrides, drop the session, load a new one, and the
+    same preferences are in effect (AC-26). Missing, empty, malformed, version 99, and unknown-unit files each start with
+    region defaults and no error (AC-27). `set_unit_override(volume_large, gal)` resolves every large-volume field to gal
+    (AC-31's command).
+  - The `mock_fixtures` test passes over the stateful fixtures. `just check` and `just e2e` are green.
+  - `just dev-app` on Windows: change a preference through the devtools console, restart, and it's kept. On the Android
+    emulator, the same check through the WebView inspector, recorded in the PR. iOS is covered by SPEC-0002's native
+    smoke (AC-34).
+- [ ] done (PR: #…)
+
+## Test strategy
+
+| AC | Verification |
+|---|---|
+| AC-1 to AC-6, AC-11, AC-13 | `bt-units` golden tests, with each tolerance from the spec (T2) |
+| AC-7 | `bt-units` property test over every linear unit pair (T2) |
+| AC-8 | `bt-calc` golden test against NBS C440 Table 114, kept from PLAN-0002 (T3) |
+| AC-9 | `bt-calc` property test, 0.950–1.300 SG (T3) |
+| AC-10, AC-12, AC-16 | `bt-calc` unit tests (T3) |
+| AC-17 | `bt-calc` table-driven test (T3), and an app-crate test of `conversion_info` (T6) |
+| AC-14, AC-15, AC-18, AC-29, AC-30 | `bt-units` unit tests (T4), and app-crate tests and fixtures (T6); field rendering is SPEC-0002's plan |
+| AC-19 | One formatter, tested in T4; the two-screen E2E is SPEC-0002's plan |
+| AC-20 | `bt-units` table-driven test (T1) |
+| AC-21, AC-22, AC-25 | `bt-units` unit tests (T5), and app-crate command tests (T7) |
+| AC-23, AC-24 | `bt-units` and `bt-calc` tests of conversion and resolution (T5); UI E2E in SPEC-0002's plan |
+| AC-26, AC-27 | App-crate integration tests with `tempfile` (T7); manual restart on desktop and the Android emulator (T7) |
+| AC-28, AC-31 (the action) | SPEC-0002's plan, which builds the Units screen and the per-field switch |
+
+Every new fixture is replayed through the real command by `mock_fixtures`, so no expected value in TypeScript is written
+by hand.
+
+## Risks & mitigations
+- **The WebView's locale may not match the OS region** (e.g. an English UI on a German device, or Android WebView reporting
+  only the language). Mitigation: T7 records what `navigator.language` and the decimal symbol report on Windows, the
+  Android emulator, and the iOS simulator. If the region is missing, R-20 already says to use Metric. If that answer is
+  wrong for real users, a native locale read in the app crate is a small change behind the same command.
+- **The stateful mock outgrows its fixtures.** Every pair of (document, call) is a fixture. Mitigation: this plan records
+  only the sequences its tests use. If SPEC-0002's screens need far more, that plan decides whether to generate them
+  (the "live input" question in PLAN-0002's retro).
+- **BeerJSON lacks some codes** (the volume rates). Mitigation: T1 composes codes from BeerJSON's parts and documents each
+  one. The codes are stable from then on, because the stored document uses them.
+- **Task size.** T1 and T7 are the largest. If either passes about 400 changed non-generated lines, it splits at a natural seam
+  (T1: the codes, then the kinds; T7: the store, then the commands), and the split is recorded in the Changelog.
+
+## Rollback
+Each task is one PR on `main`, and nothing outside the app touches it: no migration, no remote data. A task's PR reverts
+cleanly, and later tasks depend on earlier ones, so they revert in reverse order. The stored document is versioned and
+written only on a user change, so reverting T7 leaves at most an unread `preferences.json` behind.
+
+## Open questions
+For the owner, before approval:
+
+1. [ ] **The UI split.** This plan stops at the command layer, and SPEC-0002's plan builds the Units screen and per-field
+   switch and finishes AC-19, AC-23, AC-24, AC-28, and AC-31 ([Scope](#scope)). The alternative is to wait for the UI components
+   ADR and build those screens here. **Recommended:** the split. The core work isn't blocked, and the screens get built once.
+2. [ ] **Where the locale comes from.** **Recommended:** the UI reads the platform's decimal symbol and region once
+   (`Intl.NumberFormat`, `navigator.language`) and passes them unprocessed to `load_preferences`. The real app and the mock
+   share that path, and E2E can test it. **Alternative:** read the OS locale in the app crate (e.g. with the `sys-locale`
+   crate), plus a decimal-separator table in the core. That's closer to the OS region, but it adds a dependency and a data
+   table, and the browser mock can't reach it.
+3. [ ] **Field text crosses the boundary.** `parse_quantity` takes the raw field text, so the "." / "," rule lives in the
+   core ([Approach](#display-and-input)). Is that within ADR-0003's boundary convention, or should a short ADR record it?
+   **Recommended:** within it. It's the "UI never converts" rule applied to parsing, and quantities still cross as
+   `{ value, unit }`.
+4. [ ] **The store.** **Recommended:** a hand-written versioned JSON file, rather than `tauri-plugin-store`
+   ([Approach](#persistence-app-crate)).
+
+## Changelog
+- 2026-12-20: drafted
+
+## Retro (on completion)
+To be written when the plan closes.
