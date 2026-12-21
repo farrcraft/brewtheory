@@ -30,6 +30,29 @@ impl Gravity {
     /// A product limit, not a formula: inputs above it are rejected (SPEC-0001 R-11).
     pub const MAX_SG: f64 = 1.300;
 
+    /// The lowest accepted gravity in °P (and °Bx): [`Self::MIN_SG`] converted with the model the
+    /// conversion uses, so a value valid in °P is valid in SG (PLAN-0003 § The unit table).
+    ///
+    /// # Source
+    /// Buhl, J. "Physical Equations Relating Extract and Relative Density." *Journal of the
+    /// American Society of Brewing Chemists* (2023), eq. 41 [SPEC-0001 S2], evaluated at SG 0.950.
+    /// `bt-calc`'s tests check that it equals `gravity_to_plato(MIN_SG)`.
+    ///
+    /// # Validity
+    /// A product limit derived from [`Self::MIN_SG`]: inputs below it are rejected (SPEC-0001 R-11).
+    pub const MIN_PLATO: f64 = -13.502_388_65;
+
+    /// The highest accepted gravity in °P (and °Bx): [`Self::MAX_SG`] converted with the model the
+    /// conversion uses.
+    ///
+    /// # Source
+    /// Buhl (2023), eq. 41 [SPEC-0001 S2], evaluated at SG 1.300. `bt-calc`'s tests check that it
+    /// equals `gravity_to_plato(MAX_SG)`.
+    ///
+    /// # Validity
+    /// A product limit derived from [`Self::MAX_SG`]: inputs above it are rejected (SPEC-0001 R-11).
+    pub const MAX_PLATO: f64 = 61.210_698_4;
+
     /// A gravity from a specific gravity reading.
     ///
     /// # Errors

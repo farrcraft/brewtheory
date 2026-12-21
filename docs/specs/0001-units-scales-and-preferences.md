@@ -386,3 +386,7 @@ Q1 to Q5 were answered by the owner on 2026-12-15.
 - 2026-12-15: recorded the owner's answers to Q7 to Q9 (EBC = SRM × 25 / 12.7; °L kept with a secondary citation; CO₂
   factor 1.9768); AC-11 and AC-13 updated
 - 2026-12-15: accepted by the owner
+- 2026-12-20: clarifications from PLAN-0003 T1 (no requirement changes). Every code in § Data & interoperability is a
+  BeerJSON 1.0 identifier (`measureable_units.json`, beerjson/beerjson commit 55f9f6c18b), except the volume rates:
+  BeerJSON has no rate type, so they are `l/hr` and `gal/hr`, composed like BeerJSON's `g/l`. § Default units doesn't name
+  the time unit; the core uses **minutes** in both systems, pending the owner's review.

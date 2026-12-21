@@ -196,7 +196,7 @@ T2. T5 needs T1. T6 and T7 come last, in order.
 - **Verification:** table-driven tests that every unit has SPEC-0001's precision (AC-20) and every kind has SPEC-0001's
   defaults and limits; rejection tests for −1 L, −300 °C, 1.350 SG, and NaN (the core half of AC-14 and AC-15).
   `just check` green.
-- [ ] done (PR: #…)
+- [x] done (PR: #38)
 
 ### T2: Exact conversions across every linear kind
 - **ACs:** SPEC-0001/AC-1 to AC-7, AC-11, AC-13
@@ -334,6 +334,16 @@ All answered by the owner on 2026-12-20, when they approved the plan: each takes
 - 2026-12-20: drafted
 - 2026-12-20: approved by the owner, with the recommended answer to each open question
 - 2026-12-20: ADR-0006 accepted; added to `adrs`
+- 2026-12-20: T1 implemented. Details the task text left open:
+  - **BeerJSON codes:** all of SPEC-0001's codes match BeerJSON 1.0, and the volume rates are `l/hr` and `gal/hr`.
+    Recorded in the SPEC-0001 changelog.
+  - **The default time unit is minutes** in both systems, because SPEC-0001 § Default units doesn't name one. This is for
+    owner review, and is noted in the SPEC-0001 changelog.
+  - **°P and °Bx limits are constants in `bt-units`** (`Gravity::MIN_PLATO` and `MAX_PLATO`, Buhl's fit at 0.950 and
+    1.300 SG), because `bt-units` can't call `bt-calc`. A `bt-calc` test keeps them equal to `gravity_to_plato` at the SG
+    limits.
+  - **Kinds have stable codes** (`volume_large`, …), with `from_code`, ready for T7's stored document. They add two error
+    codes, `units.unknown_kind` and `units.unit_not_allowed`, which the app crate already maps.
 
 ## Retro (on completion)
 To be written when the plan closes.

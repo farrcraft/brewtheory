@@ -1,4 +1,4 @@
-//! Physical quantities (ADR-0003 Decision 1, option 1B): hand-written newtypes, stored as `f64` in
+//! Physical quantities (ADR-0006): hand-written newtypes, stored as `f64` in
 //! SI base units.
 //!
 //! PLAN-0002 T1 measured `uom` and the owner took ADR-0003's fallback (2026-12-16): `uom`'s type

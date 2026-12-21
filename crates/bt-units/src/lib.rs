@@ -3,19 +3,22 @@
 //! This is the lowest layer of the BrewTheory core (ADR-0003 Decision 5). It must stay pure: no
 //! I/O, clocks, randomness, async runtimes, or panics.
 //!
-//! - [`quantity`]: newtypes for the physical quantities M1 uses (ADR-0003 Decision 1, option 1B),
+//! - [`quantity`]: newtypes for the physical quantities M1 uses (ADR-0006),
 //!   with exact, cited unit factors and temperature input and read-out in unit codes.
 //! - [`Gravity`]: the hand-written brewing-scale newtype for gravity, canonical in SG.
 //! - [`Plato`]: an extract reading in °P, the result of `bt-calc`'s SG → °P model.
 //! - [`Unit`]: the stable unit codes that cross the app boundary (BeerJSON identifiers).
+//! - [`QuantityKind`]: what a field measures: its units, default units, and physical limits; and
+//!   [`Quantity`], a value checked against them.
 //! - [`ValidatedRange`] and [`RangeCheck`]: a model's validated range, which `bt-calc` turns into
 //!   warnings (PLAN-0002 Approach).
 //! - [`format`]: display formatting at each unit's precision (SPEC-0001 R-13).
 //!
-//! PLAN-0002 T1 builds only the slice the hello calculator needs. SPEC-0001's plan completes it.
+//! PLAN-0003 completes it for SPEC-0001.
 
 pub mod format;
 mod gravity;
+mod kind;
 mod plato;
 pub mod quantity;
 mod range;
@@ -23,6 +26,7 @@ mod unit;
 mod units_error;
 
 pub use gravity::Gravity;
+pub use kind::{Limits, MAX_PERCENT, MIN_LOVIBOND, Quantity, QuantityKind};
 pub use plato::Plato;
 pub use range::{RangeCheck, ValidatedRange};
 pub use unit::{GravityUnit, TemperatureUnit, Unit};
