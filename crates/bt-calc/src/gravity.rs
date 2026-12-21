@@ -1,6 +1,6 @@
 //! Gravity scale conversions that are models, not exact factors (SPEC-0001 § Gravity).
 
-use bt_units::{Gravity, Plato, Unit, ValidatedRange};
+use bt_units::{Gravity, Plato, Unit, UnitsError, ValidatedRange};
 
 use crate::{CalcError, CalcWarning, Calculated};
 
@@ -66,17 +66,115 @@ pub const fn plato_validated_range() -> ValidatedRange {
 /// finite result, so this guards the model rather than the input.
 pub fn gravity_to_plato(gravity: Gravity) -> Result<Calculated<Plato>, CalcError> {
     let sg = gravity.sg();
+    let plato = Plato::from_degrees(buhl(sg))?;
+    Ok(Calculated::new(plato).with_warning(validated_range_warning(sg)))
+}
+
+/// How close two successive estimates of [`plato_to_gravity`]'s root must be for it to stop.
+///
+/// # Source
+/// Chosen for this solver (PLAN-0003 T3): eight orders of magnitude below SPEC-0001 AC-9's
+/// round-trip tolerance of 1 × 10⁻⁶ SG, and about 50 ulp of an SG near 1.3, so it is reachable in
+/// `f64`.
+///
+/// # Validity
+/// For SG between [`Gravity::MIN_SG`] and [`Gravity::MAX_SG`], where Buhl's cubic is strictly
+/// increasing, so Newton's method converges in a few steps.
+pub const PLATO_INVERSE_TOLERANCE_SG: f64 = 1e-14;
+
+/// The most steps [`plato_to_gravity`] takes. Bisection alone halves the 0.35 SG bracket each step,
+/// so 100 steps are far more than `f64` can resolve; Newton's method converges in about five.
+const PLATO_INVERSE_MAX_STEPS: usize = 100;
+
+/// Converts degrees Plato to a gravity by inverting Buhl's third-order fit ([`BUHL_SG_TO_PLATO`])
+/// numerically: Newton's method, kept inside a bracket that shrinks each step, with a bisection
+/// step whenever Newton's would leave it.
+///
+/// It inverts the same cubic [`gravity_to_plato`] uses rather than a second published fit, so
+/// SG → °P → SG returns the gravity within 1 × 10⁻⁶ SG (SPEC-0001 R-7, AC-9; PLAN-0003
+/// § Conversions). The cubic strictly increases over the accepted SG range, so the root is unique.
+///
+/// # Source
+/// The inverse of Buhl (2023), eq. 41 [SPEC-0001 S2].
+///
+/// # Validity
+/// The same as [`gravity_to_plato`]: within 0.05 °P of NBS C440 Table 114 for SG 1.00000–1.12913
+/// (0–30 °P); outside it the result carries [`CalcWarning::OutsideValidatedRange`], stated in SG.
+///
+/// # Errors
+/// [`CalcError::Units`] with [`bt_units::UnitsError::OutOfRange`] if `plato` is outside
+/// [`Gravity::MIN_PLATO`] to [`Gravity::MAX_PLATO`], the accepted SG range through this model.
+pub fn plato_to_gravity(plato: Plato) -> Result<Calculated<Gravity>, CalcError> {
+    let degrees = plato.degrees();
+    if !(Gravity::MIN_PLATO..=Gravity::MAX_PLATO).contains(&degrees) {
+        return Err(UnitsError::OutOfRange {
+            unit: Unit::Plato,
+            min: Some(Gravity::MIN_PLATO),
+            max: Some(Gravity::MAX_PLATO),
+            actual: degrees,
+        }
+        .into());
+    }
+    let sg = solve_buhl(degrees);
+    let gravity = Gravity::from_sg(sg)?;
+    Ok(Calculated::new(gravity).with_warning(validated_range_warning(sg)))
+}
+
+/// Buhl's cubic at `sg`, in °P.
+fn buhl(sg: f64) -> f64 {
     let [c0, c1, c2, c3] = BUHL_SG_TO_PLATO;
-    let plato = Plato::from_degrees(c0 + sg * (c1 + sg * (c2 + sg * c3)))?;
-    let warning = CalcWarning::from_range_check(plato_validated_range().check(sg));
-    Ok(Calculated::new(plato).with_warning(warning))
+    c0 + sg * (c1 + sg * (c2 + sg * c3))
+}
+
+/// The slope of Buhl's cubic at `sg`, in °P per SG. Positive over the accepted SG range.
+fn buhl_slope(sg: f64) -> f64 {
+    let [_, c1, c2, c3] = BUHL_SG_TO_PLATO;
+    c1 + sg * (2.0 * c2 + 3.0 * c3 * sg)
+}
+
+/// The SG at which Buhl's cubic equals `degrees`, which the caller keeps within the cubic's values
+/// at the SG limits. Always returns an SG within the limits.
+fn solve_buhl(degrees: f64) -> f64 {
+    let (mut low, mut high) = (Gravity::MIN_SG, Gravity::MAX_SG);
+    // `MIN_PLATO` and `MAX_PLATO` are the cubic at the limits, rounded to 10 digits, so a limit
+    // value may fall a rounding error outside the bracket: it is the limit itself.
+    if buhl(low) >= degrees {
+        return low;
+    }
+    if buhl(high) <= degrees {
+        return high;
+    }
+    let mut sg = 0.5 * (low + high);
+    for _ in 0..PLATO_INVERSE_MAX_STEPS {
+        let excess = buhl(sg) - degrees;
+        if excess < 0.0 {
+            low = sg;
+        } else {
+            high = sg;
+        }
+        let newton = sg - excess / buhl_slope(sg);
+        let next = if low < newton && newton < high {
+            newton
+        } else {
+            0.5 * (low + high)
+        };
+        if (next - sg).abs() <= PLATO_INVERSE_TOLERANCE_SG {
+            return next;
+        }
+        sg = next;
+    }
+    sg
+}
+
+/// The warning for an SG outside the range Buhl's cubic is validated over, if it is.
+fn validated_range_warning(sg: f64) -> Option<CalcWarning> {
+    CalcWarning::from_range_check(plato_validated_range().check(sg))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use approx::assert_abs_diff_eq;
-    use bt_units::UnitsError;
     use proptest::prelude::*;
 
     /// SPEC-0001 PC-3 and AC-8: the result agrees with the golden table within ±0.05 °P.
@@ -185,7 +283,72 @@ mod tests {
         }
     }
 
+    fn gravity(degrees: f64) -> Calculated<Gravity> {
+        plato_to_gravity(Plato::from_degrees(degrees).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn the_inverse_returns_each_table_gravity_from_its_plato() {
+        for (_, sg) in NBS_C440_TABLE_114 {
+            let result = gravity(plato(sg).value.degrees());
+            assert_abs_diff_eq!(result.value.sg(), sg, epsilon = 1e-9);
+            // At the table's ends the round trip may land a few ulp outside the validated range.
+            let interior = PLATO_VALIDATED_MIN_SG < sg && sg < PLATO_VALIDATED_MAX_SG;
+            assert!(!interior || result.warnings.is_empty(), "{sg} SG warned");
+        }
+    }
+
+    #[test]
+    fn the_plato_limits_invert_to_the_sg_limits() {
+        assert_abs_diff_eq!(
+            gravity(Gravity::MIN_PLATO).value.sg(),
+            Gravity::MIN_SG,
+            epsilon = 1e-9
+        );
+        assert_abs_diff_eq!(
+            gravity(Gravity::MAX_PLATO).value.sg(),
+            Gravity::MAX_SG,
+            epsilon = 1e-9
+        );
+    }
+
+    #[test]
+    fn the_inverse_warns_outside_the_validated_range_in_sg() {
+        // SPEC-0001 AC-16, in the °P → SG direction: 32.2 °P is above 30 °P.
+        let high = gravity(32.2);
+        assert_abs_diff_eq!(high.value.sg(), 1.14, epsilon = 1e-3);
+        assert!(matches!(
+            high.warnings.as_slice(),
+            [CalcWarning::OutsideValidatedRange { range, .. }] if *range == plato_validated_range()
+        ));
+        assert_eq!(gravity(-1.0).warnings.len(), 1);
+    }
+
+    #[test]
+    fn plato_outside_the_limits_is_rejected_with_the_limits_in_plato() {
+        for degrees in [Gravity::MIN_PLATO - 0.01, Gravity::MAX_PLATO + 0.01] {
+            let error = plato_to_gravity(Plato::from_degrees(degrees).unwrap()).unwrap_err();
+            assert_eq!(
+                error,
+                CalcError::Units(UnitsError::OutOfRange {
+                    unit: Unit::Plato,
+                    min: Some(Gravity::MIN_PLATO),
+                    max: Some(Gravity::MAX_PLATO),
+                    actual: degrees,
+                })
+            );
+        }
+    }
+
     proptest! {
+        /// SPEC-0001 AC-9: SG → °P → SG returns the gravity within 1 × 10⁻⁶ SG over the whole
+        /// accepted range.
+        #[test]
+        fn sg_to_plato_and_back_round_trips(sg in Gravity::MIN_SG..=Gravity::MAX_SG) {
+            let back = gravity(plato(sg).value.degrees()).value.sg();
+            prop_assert!((back - sg).abs() <= 1e-6, "{sg} SG came back as {back}");
+        }
+
         /// More extract means a higher gravity: °P strictly increases with SG over the whole
         /// accepted range (ADR-0003 Decision 4, monotonicity).
         #[test]
