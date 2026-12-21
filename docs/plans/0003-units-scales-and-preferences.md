@@ -206,7 +206,7 @@ T2. T5 needs T1. T6 and T7 come last, in order.
 - **Verification:** golden tests for AC-1 to AC-6, AC-11, and AC-13 with their stated tolerances; a property test over
   every linear unit pair in the table, across its physical range (AC-7). `just check` green, including
   `check-citations` for the new constants.
-- [ ] done (PR: #…)
+- [x] done (PR: #42)
 
 ### T3: Empirical conversions, the `convert` entry point, and metadata
 - **ACs:** SPEC-0001/AC-8 (kept), AC-9, AC-10, AC-12, AC-16, AC-17
