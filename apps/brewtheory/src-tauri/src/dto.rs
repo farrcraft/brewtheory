@@ -121,6 +121,13 @@ impl From<&UnitsError> for ErrorDto {
             UnitsError::UnknownUnit(unit) => {
                 Self::new(code, params([("unit", unit.as_str().into())]))
             }
+            UnitsError::UnknownKind(kind) => {
+                Self::new(code, params([("kind", kind.as_str().into())]))
+            }
+            UnitsError::UnitNotAllowed { kind, unit } => Self::new(
+                code,
+                params([("kind", kind.code().into()), ("unit", unit.code().into())]),
+            ),
             _ => Self::internal(error),
         }
     }
@@ -203,6 +210,25 @@ mod tests {
         assert_eq!(
             ErrorDto::from(&UnitsError::NotFinite { unit: Unit::Plato }),
             ErrorDto::new("units.not_finite", params([("unit", "plato".into())]))
+        );
+    }
+
+    #[test]
+    fn kind_errors_name_the_kind() {
+        use bt_units::QuantityKind;
+        assert_eq!(
+            ErrorDto::from(&UnitsError::UnknownKind("volume".into())),
+            ErrorDto::new("units.unknown_kind", params([("kind", "volume".into())]))
+        );
+        assert_eq!(
+            ErrorDto::from(&UnitsError::UnitNotAllowed {
+                kind: QuantityKind::MassSmall,
+                unit: Unit::UsFluidOunce,
+            }),
+            ErrorDto::new(
+                "units.unit_not_allowed",
+                params([("kind", "mass_small".into()), ("unit", "floz".into())])
+            )
         );
     }
 

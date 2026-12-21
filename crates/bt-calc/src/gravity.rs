@@ -149,6 +149,22 @@ mod tests {
     }
 
     #[test]
+    fn the_plato_input_limits_are_the_sg_limits_through_this_model() {
+        // bt-units can't call this crate, so it keeps the °P limits as constants (PLAN-0003 T1).
+        // They must stay equal to the model at the SG limits, so a value valid in °P is valid in SG.
+        assert_abs_diff_eq!(
+            plato(Gravity::MIN_SG).value.degrees(),
+            Gravity::MIN_PLATO,
+            epsilon = 1e-9
+        );
+        assert_abs_diff_eq!(
+            plato(Gravity::MAX_SG).value.degrees(),
+            Gravity::MAX_PLATO,
+            epsilon = 1e-9
+        );
+    }
+
+    #[test]
     fn the_validated_range_states_the_table_bounds_in_sg() {
         let range = plato_validated_range();
         assert_eq!(range.unit, Unit::Sg);
