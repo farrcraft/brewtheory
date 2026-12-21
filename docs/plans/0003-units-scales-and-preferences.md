@@ -329,12 +329,13 @@ All answered by the owner on 2026-12-20, when they approved the plan: each takes
 4. [x] **The store.** **Recommended:** a hand-written versioned JSON file, rather than `tauri-plugin-store`
    ([Approach](#persistence-app-crate)).
    **Answer (owner, 2026-12-20):** the hand-written file.
-5. [ ] **A converted °L can be below the °L input limit.** SRM 0 converts to 0.561 °L, and inputs below 0.6 °L are
+5. [x] **A converted °L can be below the °L input limit.** SRM 0 converts to 0.561 °L, and inputs below 0.6 °L are
    rejected (SPEC-0001 § Color, Validity). `convert` returns it, because it validates inputs, not results. It shows as
    "0.6 °L", which parses back. **Recommended:** keep it. A field keeps its full-precision value and converts it rather
    than parsing its display (R-8), so it never re-validates a converted value. SPEC-0002's plan should keep it that way.
    The alternative is to clamp results to the input limits, which would break the round trip for colors near 0.
    Found in T3, for the owner.
+   **Answer (owner, 2026-12-20):** keep the °L result as it is. Don't clamp converted values.
 
 ## Changelog
 - 2026-12-20: drafted
@@ -378,6 +379,7 @@ All answered by the owner on 2026-12-20, when they approved the plan: each takes
     The UI renders them as text, as it does for error and warning codes, so prose stays out of the core. Citations
     are text, as planned. SPEC-0002's plan writes the note texts. This is for owner review.
   - [Open question 5](#open-questions): a converted °L can be below the °L input limit.
+- 2026-12-20: the owner answered open question 5: a converted °L is kept as it is, even below the °L input limit
 
 ## Retro (on completion)
 To be written when the plan closes.
