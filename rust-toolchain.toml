@@ -1,7 +1,7 @@
 # Pinned per ADR-0005 Decision 3; bumped deliberately (Renovate).
 # Mobile targets: Android (PLAN-0002 T4) and iOS on Apple silicon (PLAN-0002 T5).
 [toolchain]
-channel = "1.99.1"
+channel = "1.100.1"
 components = ["rustfmt", "clippy"]
 targets = [
   "aarch64-apple-ios",
