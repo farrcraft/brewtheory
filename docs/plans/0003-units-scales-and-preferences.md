@@ -229,7 +229,7 @@ T2. T5 needs T1. T6 and T7 come last, in order.
   "1,000.00 L" (AC-29); −0.04 °C → "0.0 °C" (AC-18); "1.050" and "1,050" both parse to 1.050 SG in either locale (AC-30);
   "", "abc", "NaN", and "Infinity" are rejected (AC-14); −460 °F is rejected with `min_display` "-459.7 °F" (AC-15).
   `just check` green.
-- [ ] done (PR: #…)
+- [x] done (PR: #48)
 
 ### T5: The preferences model
 - **ACs:** SPEC-0001/AC-21, AC-22, AC-25; the core half of AC-23 and AC-24
