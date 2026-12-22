@@ -124,6 +124,9 @@ impl From<&UnitsError> for ErrorDto {
             UnitsError::UnknownKind(kind) => {
                 Self::new(code, params([("kind", kind.as_str().into())]))
             }
+            UnitsError::UnknownSystem(system) => {
+                Self::new(code, params([("system", system.as_str().into())]))
+            }
             UnitsError::UnitNotAllowed { kind, unit } => Self::new(
                 code,
                 params([("kind", kind.code().into()), ("unit", unit.code().into())]),
@@ -232,6 +235,17 @@ mod tests {
             ErrorDto::new(
                 "units.unit_not_allowed",
                 params([("kind", "mass_small".into()), ("unit", "floz".into())])
+            )
+        );
+    }
+
+    #[test]
+    fn an_unknown_system_names_the_system() {
+        assert_eq!(
+            ErrorDto::from(&UnitsError::UnknownSystem("imperial".into())),
+            ErrorDto::new(
+                "units.unknown_system",
+                params([("system", "imperial".into())])
             )
         );
     }

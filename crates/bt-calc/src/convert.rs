@@ -228,10 +228,45 @@ mod tests {
     use crate::{CalcWarning, plato_validated_range};
     use QuantityKind as K;
     use approx::{assert_abs_diff_eq, assert_relative_eq};
+    use bt_units::{UnitPreferences, UnitSystem};
     use proptest::prelude::*;
 
     fn value_of(kind: K, value: f64, from: Unit, to: Unit) -> f64 {
         convert(kind, value, from, to).unwrap().value
+    }
+
+    #[test]
+    fn a_preference_change_redisplays_the_same_quantities() {
+        // The core half of SPEC-0001 AC-24: a US calculator's values, after the brewer switches to
+        // Metric with gravity in °P, as (kind, US value, new unit, new value, tolerance).
+        let us = UnitPreferences::new(UnitSystem::Us);
+        let mut changed = us.clone();
+        changed.set_system(UnitSystem::Metric);
+        changed.set_override(K::Gravity, Unit::Plato).unwrap();
+        let cases = [
+            (K::VolumeLarge, 5.0, Unit::Liter, 18.927_058_92, 1e-7),
+            (K::VolumeSmall, 12.0, Unit::Milliliter, 354.88, 0.01),
+            (K::MassLarge, 1.0, Unit::Kilogram, 0.453_592_37, 1e-9),
+            (K::MassSmall, 1.0, Unit::Gram, 28.349_523_125, 1e-7),
+            (K::Temperature, 152.0, Unit::Celsius, 200.0 / 3.0, 1e-9),
+            (K::TemperatureDifference, 9.0, Unit::Celsius, 5.0, 1e-9),
+            (K::Time, 60.0, Unit::Minute, 60.0, 1e-9),
+            (K::VolumeRate, 1.0, Unit::LiterPerHour, 3.785_411_784, 1e-9),
+            (K::Pressure, 30.0, Unit::Bar, 2.0684, 1e-3),
+            (K::Gravity, 1.050, Unit::Plato, 12.39, 0.05),
+            (K::Color, 10.0, Unit::Ebc, 250.0 / 12.7, 1e-9),
+            (K::Carbonation, 2.5, Unit::Volumes, 2.5, 1e-9),
+            (K::Percentage, 5.0, Unit::Percent, 5.0, 1e-9),
+        ];
+        assert_eq!(cases.len(), K::ALL.len());
+        for (kind, value, unit, expected, tolerance) in cases {
+            assert_eq!(changed.unit_for(kind), unit, "{kind:?}");
+            let shown = value_of(kind, value, us.unit_for(kind), unit);
+            assert_abs_diff_eq!(shown, expected, epsilon = tolerance);
+            // Changing the preference back shows the original values.
+            let back = value_of(kind, shown, unit, us.unit_for(kind));
+            assert_abs_diff_eq!(back, value, epsilon = 1e-6);
+        }
     }
 
     /// A value inside `kind`'s physical limits in `unit`.

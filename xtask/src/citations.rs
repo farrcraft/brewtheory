@@ -53,6 +53,11 @@ const NOT_CONVERSIONS: &[(&str, &str, &str)] = &[
         "parse_quantity",
         "reads field text in the field's own unit (SPEC-0001 R-23); converts nothing",
     ),
+    (
+        "src/preferences.rs",
+        "default_system_for_region",
+        "picks the first-launch unit system (SPEC-0001 R-20); converts nothing",
+    ),
 ];
 
 /// The two doc sections every checked item needs.
