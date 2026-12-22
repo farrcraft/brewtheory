@@ -250,7 +250,7 @@ T2. T5 needs T1. T6 and T7 come last, in order.
   case). Port the spike screen to `convert_quantity` and delete `convert_gravity`.
 - **Verification:** app-crate command tests, and the `mock_fixtures` test over the new fixtures. Vitest for the client and
   mock. `just check` and `just e2e` (Chromium and WebKit) green. `just dev-app` shows a real conversion.
-- [ ] done (PR: #…)
+- [x] done (PR: #50)
 
 ### T7: Preferences commands, the store, and close-out
 - **ACs:** SPEC-0001/AC-21, AC-22, AC-25, AC-26, AC-27 at the boundary; AC-31's command
