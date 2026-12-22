@@ -3,14 +3,19 @@
 
 mod commands;
 mod dto;
+mod session;
 
 use std::path::Path;
 
 use specta_typescript::Typescript;
 use tauri_specta::{Builder, collect_commands};
 
-pub use commands::{AppInfo, GravityResultDto, GravityUnitDto, convert_gravity};
-pub use dto::{ErrorDto, ParamDto, QuantityDto, WarningDto};
+pub use commands::AppInfo;
+pub use dto::{
+    ConversionInfoDto, ConvertedQuantityDto, ErrorDto, ParamDto, ParsedQuantityDto, QuantityDto,
+    ValidityDto, WarningDto,
+};
+pub use session::Session;
 
 /// Where the generated bindings live, relative to this crate's manifest directory.
 pub const BINDINGS_PATH: &str = "../src/bindings/commands.ts";
@@ -26,7 +31,9 @@ const BINDINGS_HEADER: &str = "\
 fn specta_builder() -> Builder<tauri::Wry> {
     Builder::new().commands(collect_commands![
         commands::app_info,
-        commands::convert_gravity
+        commands::parse_quantity,
+        commands::convert_quantity,
+        commands::conversion_info
     ])
 }
 
@@ -42,6 +49,7 @@ pub fn export_bindings(path: &Path) -> Result<(), specta_typescript::Error> {
 pub fn run() {
     let builder = specta_builder();
     tauri::Builder::default()
+        .manage(Session::default())
         .invoke_handler(builder.invoke_handler())
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

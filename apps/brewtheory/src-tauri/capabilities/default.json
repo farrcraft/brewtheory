@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "The main window may call only the app's own commands. Add a permission here only when a feature needs it.",
   "windows": ["main"],
-  "permissions": ["allow-app-info", "allow-convert-gravity"]
+  "permissions": ["allow-app-info", "allow-parse-quantity", "allow-convert-quantity", "allow-conversion-info"]
 }

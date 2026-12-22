@@ -22,7 +22,7 @@ test("converts SG to °Plato from mock fixtures, offline after the first load", 
 
   await convert(page, "1.05");
   await expect(result).toContainText("12.4 °P");
-  await expect(result).toContainText("buhl-2023-eq41");
+  await expect(result).toContainText("gravity.buhl_2023_eq41");
   await expect(result).not.toContainText("Warnings");
 
   await convert(page, "1.14");

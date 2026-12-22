@@ -13,14 +13,29 @@ export const commands = {
 	/** Returns the app's name and version. */
 	appInfo: (options?: InvokeOptions) => __TAURI_INVOKE<AppInfo>("app_info", undefined, options),
 	/**
-	 * Converts a gravity reading to `to`. The input must be in SG for now (PLAN-0002's hello calculator).
+	 * Reads the text of an input field as a `kind` in `unit`. Both "." and "," are decimal separators (SPEC-0001 R-23).
 	 * 
 	 * # Errors
-	 * An [`ErrorDto`] with a stable code: `units.unknown_unit` for an unknown unit code, `app.unsupported_unit`
-	 * for a known unit that isn't SG, `units.out_of_range` or `units.not_finite` for an SG outside the
-	 * physical limits, and `app.internal` for anything else.
+	 * An [`ErrorDto`] with a stable code: `units.not_a_number`, `units.not_finite`, or `units.out_of_range` for the
+	 * text, and `units.unknown_kind`, `units.unknown_unit`, or `units.unit_not_allowed` for the other arguments.
 	 */
-	convertGravity: (input: QuantityDto, to: GravityUnitDto, options?: InvokeOptions) => __TAURI_INVOKE<GravityResultDto_Serialize>("convert_gravity", { input, to }, options),
+	parseQuantity: (text: string, kind: string, unit: string, options?: InvokeOptions) => __TAURI_INVOKE<ParsedQuantityDto>("parse_quantity", { text, kind, unit }, options),
+	/**
+	 * Converts `value`, a `kind`, to the unit `to`, and formats it for display.
+	 * 
+	 * # Errors
+	 * An [`ErrorDto`] with a stable code: `units.not_finite` or `units.out_of_range` for the value, and
+	 * `units.unknown_kind`, `units.unknown_unit`, or `units.unit_not_allowed` for the other arguments.
+	 */
+	convertQuantity: (value: QuantityDto, kind: string, to: string, options?: InvokeOptions) => __TAURI_INVOKE<ConvertedQuantityDto_Serialize>("convert_quantity", { value, kind, to }, options),
+	/**
+	 * What the conversion of a `kind` between two units rests on: its model, source, and validated range (SPEC-0001
+	 * R-9). `null` for a unit to itself and for exact SI conversions.
+	 * 
+	 * # Errors
+	 * An [`ErrorDto`] with a stable code: `units.unknown_kind`, `units.unknown_unit`, or `units.unit_not_allowed`.
+	 */
+	conversionInfo: (kind: string, from: string, to: string, options?: InvokeOptions) => __TAURI_INVOKE<ConversionInfoDto_Serialize | null>("conversion_info", { kind, from, to }, options),
 };
 
 /** Built-in Tauri events */
@@ -68,6 +83,60 @@ export type AppInfo = {
 	version: string,
 };
 
+/**  What a conversion rests on, for the formula detail (SPEC-0001 R-9). */
+export type ConversionInfoDto = ConversionInfoDto_Serialize | ConversionInfoDto_Deserialize;
+
+/**  What a conversion rests on, for the formula detail (SPEC-0001 R-9). */
+export type ConversionInfoDto_Deserialize = {
+	/**  The model's stable id, such as `gravity.buhl_2023_eq41`. */
+	model: string,
+	/**  The source citation. Bibliographic text isn't localized. */
+	source: string,
+	/**  Codes of the notes to show, in order. The UI renders their text. */
+	notes: string[],
+	/**  The range the conversion is validated over. */
+	validity: ValidityDto_Deserialize,
+};
+
+/**  What a conversion rests on, for the formula detail (SPEC-0001 R-9). */
+export type ConversionInfoDto_Serialize = {
+	/**  The model's stable id, such as `gravity.buhl_2023_eq41`. */
+	model: string,
+	/**  The source citation. Bibliographic text isn't localized. */
+	source: string,
+	/**  Codes of the notes to show, in order. The UI renders their text. */
+	notes: string[],
+	/**  The range the conversion is validated over. */
+	validity: ValidityDto_Serialize,
+};
+
+/**  A converted value. */
+export type ConvertedQuantityDto = ConvertedQuantityDto_Serialize | ConvertedQuantityDto_Deserialize;
+
+/**  A converted value. */
+export type ConvertedQuantityDto_Deserialize = {
+	/**  The converted value, unrounded. */
+	value: QuantityDto,
+	/**  The value as the core formats it for display (SPEC-0001 R-13, R-14), e.g. `"12.4 °P"`. */
+	display: string,
+	/**  Why the value needs care, if it does. Empty otherwise. */
+	warnings: WarningDto[],
+	/**  The id of the model the conversion used, as in [`ConversionInfoDto::model`], or `null` for an exact one. */
+	model?: string | null,
+};
+
+/**  A converted value. */
+export type ConvertedQuantityDto_Serialize = {
+	/**  The converted value, unrounded. */
+	value: QuantityDto,
+	/**  The value as the core formats it for display (SPEC-0001 R-13, R-14), e.g. `"12.4 °P"`. */
+	display: string,
+	/**  Why the value needs care, if it does. Empty otherwise. */
+	warnings: WarningDto[],
+	/**  The id of the model the conversion used, as in [`ConversionInfoDto::model`], or `null` for an exact one. */
+	model: string | null,
+};
+
 /**
  *  An error: the command couldn't produce a value (ADR-0003 Decision 3). The UI renders the text from the
  *  code and its parameters. Internal failures carry only [`ErrorDto::INTERNAL`]; the details are logged.
@@ -79,46 +148,20 @@ export type ErrorDto = {
 	params: { [key in string]: ParamDto },
 };
 
-/**  A converted gravity. */
-export type GravityResultDto = GravityResultDto_Serialize | GravityResultDto_Deserialize;
-
-/**  A converted gravity. */
-export type GravityResultDto_Deserialize = {
-	/**  The converted value, unrounded. */
-	value: QuantityDto,
-	/**  The value as the core formats it for display (SPEC-0001 R-13, R-14), e.g. `"12.4 °P"`. */
-	display: string,
-	/**  Why the value needs care, if it does. Empty otherwise. */
-	warnings: WarningDto[],
-	/**  The id of the cited model the conversion used, or `null` when no model was needed (SPEC-0001 R-9). */
-	source?: string | null,
-};
-
-/**  A converted gravity. */
-export type GravityResultDto_Serialize = {
-	/**  The converted value, unrounded. */
-	value: QuantityDto,
-	/**  The value as the core formats it for display (SPEC-0001 R-13, R-14), e.g. `"12.4 °P"`. */
-	display: string,
-	/**  Why the value needs care, if it does. Empty otherwise. */
-	warnings: WarningDto[],
-	/**  The id of the cited model the conversion used, or `null` when no model was needed (SPEC-0001 R-9). */
-	source: string | null,
-};
-
-/**  The scale `convert_gravity` converts to. Serialized as the unit's code. */
-export type GravityUnitDto = 
-/**  Specific gravity (`"sg"`). */
-"sg" | 
-/**  Degrees Plato (`"plato"`). */
-"plato";
-
 /**  One parameter of a warning or error: a number or a string (such as a unit code). */
 export type ParamDto = 
 /**  A number, in the unit that a sibling `unit` parameter names. */
 number | null | 
 /**  A string, such as a unit code. */
 string;
+
+/**  The value read from an input field's text. */
+export type ParsedQuantityDto = {
+	/**  The value, unrounded, in the field's unit. */
+	value: QuantityDto,
+	/**  The value as the core formats it for display (SPEC-0001 R-13, R-14), e.g. `"18.93 L"`. */
+	display: string,
+};
 
 /**
  *  A value and its unit code, the boundary shape of every quantity (SPEC-0001 § Data & interoperability).
@@ -130,6 +173,37 @@ export type QuantityDto = {
 	value: number | null,
 	/**  The unit code. */
 	unit: string,
+};
+
+/**  A validated range. A `null` bound means no limit on that side. */
+export type ValidityDto = ValidityDto_Serialize | ValidityDto_Deserialize;
+
+/**  A validated range. A `null` bound means no limit on that side. */
+export type ValidityDto_Deserialize = {
+	/**  The unit code of the bounds. */
+	unit: string,
+	/**  The lowest validated value. */
+	min?: number | null,
+	/**  The highest validated value. */
+	max?: number | null,
+	/**  `min`, formatted for display. */
+	minDisplay?: string | null,
+	/**  `max`, formatted for display. */
+	maxDisplay?: string | null,
+};
+
+/**  A validated range. A `null` bound means no limit on that side. */
+export type ValidityDto_Serialize = {
+	/**  The unit code of the bounds. */
+	unit: string,
+	/**  The lowest validated value. */
+	min: number | null,
+	/**  The highest validated value. */
+	max: number | null,
+	/**  `min`, formatted for display. */
+	minDisplay: string | null,
+	/**  `max`, formatted for display. */
+	maxDisplay: string | null,
 };
 
 /**

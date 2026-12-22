@@ -3,7 +3,7 @@ id: PLAN-0003
 title: Units, scales, and unit preferences in the core and at the boundary
 status: approved
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-22
 spec: SPEC-0001
 milestone: M1
 adrs: [ADR-0002, ADR-0003, ADR-0005, ADR-0006]
@@ -250,7 +250,7 @@ T2. T5 needs T1. T6 and T7 come last, in order.
   case). Port the spike screen to `convert_quantity` and delete `convert_gravity`.
 - **Verification:** app-crate command tests, and the `mock_fixtures` test over the new fixtures. Vitest for the client and
   mock. `just check` and `just e2e` (Chromium and WebKit) green. `just dev-app` shows a real conversion.
-- [ ] done (PR: #…)
+- [x] done (PR: #50)
 
 ### T7: Preferences commands, the store, and close-out
 - **ACs:** SPEC-0001/AC-21, AC-22, AC-25, AC-26, AC-27 at the boundary; AC-31's command
@@ -404,6 +404,17 @@ All answered by the owner on 2026-12-20, when they approved the plan: each takes
     Metric, so T7 must take the region out of `navigator.language` before calling it.
   - AC-23's core test is in `bt-units`. AC-24's is in `bt-calc`, because it covers every kind, gravity included.
   - `default_system_for_region` joins `check-citations`' exemption list: it converts nothing.
+- 2026-12-22: T6 implemented. Details the task text left open:
+  - **The logic is in `Session`** (`session.rs`), and the Tauri commands only forward to it. So the command tests and
+    `mock_fixtures` run any locale without an app. It's managed state without a `Mutex`, because nothing changes it
+    yet; T7 adds the `Mutex` with the first command that does.
+  - **Every range the UI shows comes formatted.** Besides `units.out_of_range`, the `calc.outside_validated_range` warning
+    also has `min_display` and `max_display`, and `conversion_info`'s `validity` has `minDisplay` and `maxDisplay`. The plan
+    named only the error, but the UI may not round these either (R-15).
+  - **`model` is the core's id** (`gravity.buhl_2023_eq41`). It replaces the spike's `source` and its `buhl-2023-eq41`, and
+    `app.unsupported_unit` is gone, because every gravity scale now converts.
+  - **Kinds and units cross as strings,** like `QuantityDto.unit`, so an unknown code is a coded error from the core.
+  - **The mock's locale** is a `createMockClient` parameter, "." by default, until T7's `load_preferences` sets it.
 
 ## Retro (on completion)
 To be written when the plan closes.

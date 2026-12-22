@@ -37,5 +37,7 @@ export async function toCommandResult<T>(call: () => Promise<T>): Promise<Comman
 export const tauriClient: CommandClient = {
   kind: "tauri",
   appInfo: () => commands.appInfo(),
-  convertGravity: (input, to) => toCommandResult(() => commands.convertGravity(input, to)),
+  parseQuantity: (text, kind, unit) => toCommandResult(() => commands.parseQuantity(text, kind, unit)),
+  convertQuantity: (value, kind, to) => toCommandResult(() => commands.convertQuantity(value, kind, to)),
+  conversionInfo: (kind, from, to) => toCommandResult(() => commands.conversionInfo(kind, from, to)),
 };

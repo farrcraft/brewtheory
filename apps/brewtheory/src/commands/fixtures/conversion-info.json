@@ -1,0 +1,91 @@
+[
+  {
+    "name": "gravity",
+    "args": {
+      "from": "sg",
+      "kind": "gravity",
+      "to": "plato"
+    },
+    "decimalSeparator": ".",
+    "ok": {
+      "model": "gravity.buhl_2023_eq41",
+      "notes": ["conversion.apparent_extract_below_1000"],
+      "source": "Buhl, J. \"Physical Equations Relating Extract and Relative Density.\" Journal of the American Society of Brewing Chemists (2023), eq. 41, doi:10.1080/03610470.2023.2267947. Checked against Bates et al., NBS Circular C440 (1942), Table 114.",
+      "validity": {
+        "max": 1.12913,
+        "maxDisplay": "1.129",
+        "min": 1.0,
+        "minDisplay": "1.000",
+        "unit": "sg"
+      }
+    }
+  },
+  {
+    "name": "German locale",
+    "args": {
+      "from": "sg",
+      "kind": "gravity",
+      "to": "plato"
+    },
+    "decimalSeparator": ",",
+    "ok": {
+      "model": "gravity.buhl_2023_eq41",
+      "notes": ["conversion.apparent_extract_below_1000"],
+      "source": "Buhl, J. \"Physical Equations Relating Extract and Relative Density.\" Journal of the American Society of Brewing Chemists (2023), eq. 41, doi:10.1080/03610470.2023.2267947. Checked against Bates et al., NBS Circular C440 (1942), Table 114.",
+      "validity": {
+        "max": 1.12913,
+        "maxDisplay": "1,129",
+        "min": 1.0,
+        "minDisplay": "1,000",
+        "unit": "sg"
+      }
+    }
+  },
+  {
+    "name": "no upper bound",
+    "args": {
+      "from": "SRM",
+      "kind": "color",
+      "to": "EBC"
+    },
+    "decimalSeparator": ".",
+    "ok": {
+      "model": "color.ebc_srm_definition",
+      "notes": ["conversion.ebc_factor_often_1_97"],
+      "source": "ASBC Methods of Analysis, Beer-10 \"Color\", Part A, doi:10.1094/ASBCMethod-Beer10; Analytica-EBC method 9.6 \"Colour of Beer: Spectrophotometric Method\"; MEBAK B-400.03.110.",
+      "validity": {
+        "max": null,
+        "maxDisplay": null,
+        "min": 0.0,
+        "minDisplay": "0.0 SRM",
+        "unit": "SRM"
+      }
+    }
+  },
+  {
+    "name": "exact",
+    "args": {
+      "from": "l",
+      "kind": "volume_large",
+      "to": "gal"
+    },
+    "decimalSeparator": ".",
+    "ok": null
+  },
+  {
+    "name": "unit of another kind",
+    "args": {
+      "from": "sg",
+      "kind": "gravity",
+      "to": "l"
+    },
+    "decimalSeparator": ".",
+    "error": {
+      "code": "units.unit_not_allowed",
+      "params": {
+        "kind": "gravity",
+        "unit": "l"
+      }
+    }
+  }
+]

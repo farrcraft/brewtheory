@@ -7,14 +7,15 @@ export type {
   AppInfo,
   CommandClient,
   CommandResult,
+  ConversionInfo,
+  ConvertedQuantity,
   ErrorDto,
-  GravityResult,
-  GravityUnitDto,
+  ParsedQuantity,
   QuantityDto,
   WarningDto,
 } from "./client";
 export { CommandsProvider, useCommands } from "./context";
-export { createMockClient, mockFixtures, NO_FIXTURE_CODE, type ConvertGravityFixture } from "./mock";
+export { createMockClient, mockFixtures, NO_FIXTURE_CODE, type Fixture } from "./mock";
 export { INTERNAL_ERROR_CODE } from "./tauri";
 
 /**

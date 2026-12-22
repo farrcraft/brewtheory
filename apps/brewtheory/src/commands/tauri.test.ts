@@ -12,7 +12,7 @@ describe("toCommandResult", () => {
   });
 
   it("turns anything else into the generic internal error", async () => {
-    for (const thrown of [new Error("ipc down"), "invalid args `input` for command `convert_gravity`", null]) {
+    for (const thrown of [new Error("ipc down"), "invalid args `input` for command `convert_quantity`", null]) {
       expect(await toCommandResult(() => Promise.reject(thrown as Error))).toEqual({
         status: "error",
         error: { code: INTERNAL_ERROR_CODE, params: {} },

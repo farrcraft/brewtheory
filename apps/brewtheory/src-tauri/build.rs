@@ -2,7 +2,12 @@
 //! grants its `allow-<command>` permission (see `capabilities/default.json`), so the webview gets least
 //! privilege instead of every registered command.
 
-const APP_COMMANDS: &[&str] = &["app_info", "convert_gravity"];
+const APP_COMMANDS: &[&str] = &[
+    "app_info",
+    "parse_quantity",
+    "convert_quantity",
+    "conversion_info",
+];
 
 fn main() {
     let attributes = tauri_build::Attributes::new()
