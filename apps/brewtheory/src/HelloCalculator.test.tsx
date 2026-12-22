@@ -4,7 +4,7 @@ import { HelloCalculator } from "./HelloCalculator";
 import { CommandsProvider, createMockClient, mockFixtures, NO_FIXTURE_CODE, type CommandClient } from "./commands";
 
 function fixture(name: string) {
-  const found = mockFixtures.convertGravity.find((f) => f.name === name);
+  const found = mockFixtures.convertQuantity.find((f) => f.name === name);
   if (found === undefined) throw new Error(`no fixture named ${name}`);
   return found;
 }
@@ -20,13 +20,13 @@ function convert(sg: string, client: CommandClient = createMockClient()) {
 }
 
 describe("HelloCalculator", () => {
-  it("shows the core's display string and the model's source", async () => {
+  it("shows the core's display string and the model's id", async () => {
     const { ok } = fixture("normal");
     convert("1.05");
 
     const result = await screen.findByLabelText("Result");
     expect(within(result).getByText(ok?.display ?? "")).toBeInTheDocument();
-    expect(within(result).getByText("buhl-2023-eq41")).toBeInTheDocument();
+    expect(within(result).getByText("gravity.buhl_2023_eq41")).toBeInTheDocument();
     expect(within(result).queryByText("Warnings")).not.toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
@@ -58,15 +58,15 @@ describe("HelloCalculator", () => {
     const mock = createMockClient();
     const spy: CommandClient = {
       ...mock,
-      convertGravity: (input, to) => {
-        calls.push({ input, to });
-        return mock.convertGravity(input, to);
+      convertQuantity: (value, kind, to) => {
+        calls.push({ value, kind, to });
+        return mock.convertQuantity(value, kind, to);
       },
     };
     convert("1.05", spy);
 
     await screen.findByLabelText("Result");
-    expect(calls).toEqual([{ input: { value: 1.05, unit: "sg" }, to: "plato" }]);
+    expect(calls).toEqual([{ value: { value: 1.05, unit: "sg" }, kind: "gravity", to: "plato" }]);
   });
 
   it("can't convert an empty field", () => {

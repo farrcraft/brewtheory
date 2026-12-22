@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-convert-quantity"
+description = "Enables the convert_quantity command without any pre-configured scope."
+commands.allow = ["convert_quantity"]
+
+[[permission]]
+identifier = "deny-convert-quantity"
+description = "Denies the convert_quantity command without any pre-configured scope."
+commands.deny = ["convert_quantity"]

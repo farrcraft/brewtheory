@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { createMockClient, mockFixtures, NO_FIXTURE_CODE, type Fixture } from "./mock";
+
+/** What the client must answer for a fixture. */
+const expected = <T>({ ok, error }: Fixture<unknown, T>) =>
+  error === undefined ? { status: "ok", data: ok } : { status: "error", error };
+
+const clientFor = (fixture: { decimalSeparator: string }) => createMockClient(mockFixtures, fixture.decimalSeparator);
+
+describe("createMockClient", () => {
+  it.each(mockFixtures.parseQuantity)("answers parseQuantity from its fixture: $name", async (fixture) => {
+    const { text, kind, unit } = fixture.args;
+    expect(await clientFor(fixture).parseQuantity(text, kind, unit)).toEqual(expected(fixture));
+  });
+
+  it.each(mockFixtures.convertQuantity)("answers convertQuantity from its fixture: $name", async (fixture) => {
+    const { value, kind, to } = fixture.args;
+    expect(await clientFor(fixture).convertQuantity(value, kind, to)).toEqual(expected(fixture));
+  });
+
+  it.each(mockFixtures.conversionInfo)("answers conversionInfo from its fixture: $name", async (fixture) => {
+    const { kind, from, to } = fixture.args;
+    expect(await clientFor(fixture).conversionInfo(kind, from, to)).toEqual(expected(fixture));
+  });
+
+  it("answers null for an exact conversion, not a missing fixture", async () => {
+    expect(await createMockClient().conversionInfo("volume_large", "l", "gal")).toEqual({ status: "ok", data: null });
+  });
+
+  it("formats for a US locale by default, and for a German one when asked", async () => {
+    const convert = (separator?: string) =>
+      createMockClient(mockFixtures, separator).convertQuantity({ value: 5, unit: "gal" }, "volume_large", "l");
+    expect(await convert()).toMatchObject({ data: { display: "18.93 L" } });
+    expect(await convert(",")).toMatchObject({ data: { display: "18,93 L" } });
+  });
+
+  it("reports arguments it has no fixture for, and never computes an answer", async () => {
+    const client = createMockClient();
+    expect(await client.parseQuantity("1.06", "gravity", "sg")).toEqual({
+      status: "error",
+      error: { code: NO_FIXTURE_CODE, params: { text: "1.06", kind: "gravity", unit: "sg" } },
+    });
+    expect(await client.convertQuantity({ value: 1.06, unit: "sg" }, "gravity", "plato")).toEqual({
+      status: "error",
+      error: { code: NO_FIXTURE_CODE, params: { value: 1.06, unit: "sg", kind: "gravity", to: "plato" } },
+    });
+    expect(await client.conversionInfo("time", "min", "hr")).toMatchObject({ error: { code: NO_FIXTURE_CODE } });
+  });
+});

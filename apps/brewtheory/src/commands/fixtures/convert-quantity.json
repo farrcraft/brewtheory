@@ -1,0 +1,194 @@
+[
+  {
+    "name": "normal",
+    "args": {
+      "kind": "gravity",
+      "to": "plato",
+      "value": {
+        "unit": "sg",
+        "value": 1.05
+      }
+    },
+    "decimalSeparator": ".",
+    "ok": {
+      "display": "12.4 °P",
+      "model": "gravity.buhl_2023_eq41",
+      "value": {
+        "unit": "plato",
+        "value": 12.387038649999909
+      },
+      "warnings": []
+    }
+  },
+  {
+    "name": "warning",
+    "args": {
+      "kind": "gravity",
+      "to": "plato",
+      "value": {
+        "unit": "sg",
+        "value": 1.14
+      }
+    },
+    "decimalSeparator": ".",
+    "ok": {
+      "display": "32.2 °P",
+      "model": "gravity.buhl_2023_eq41",
+      "value": {
+        "unit": "plato",
+        "value": 32.21472676480005
+      },
+      "warnings": [
+        {
+          "code": "calc.outside_validated_range",
+          "params": {
+            "actual": 1.14,
+            "max": 1.12913,
+            "max_display": "1.129",
+            "min": 1.0,
+            "min_display": "1.000",
+            "unit": "sg"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "out of range",
+    "args": {
+      "kind": "gravity",
+      "to": "plato",
+      "value": {
+        "unit": "sg",
+        "value": 1.4
+      }
+    },
+    "decimalSeparator": ".",
+    "error": {
+      "code": "units.out_of_range",
+      "params": {
+        "actual": 1.4,
+        "max": 1.3,
+        "max_display": "1.300",
+        "min": 0.95,
+        "min_display": "0.950",
+        "unit": "sg"
+      }
+    }
+  },
+  {
+    "name": "°P to SG",
+    "args": {
+      "kind": "gravity",
+      "to": "sg",
+      "value": {
+        "unit": "plato",
+        "value": 12
+      }
+    },
+    "decimalSeparator": ".",
+    "ok": {
+      "display": "1.048",
+      "model": "gravity.buhl_2023_eq41",
+      "value": {
+        "unit": "sg",
+        "value": 1.0483718173686554
+      },
+      "warnings": []
+    }
+  },
+  {
+    "name": "exact",
+    "args": {
+      "kind": "volume_large",
+      "to": "l",
+      "value": {
+        "unit": "gal",
+        "value": 5
+      }
+    },
+    "decimalSeparator": ".",
+    "ok": {
+      "display": "18.93 L",
+      "model": null,
+      "value": {
+        "unit": "l",
+        "value": 18.92705892
+      },
+      "warnings": []
+    }
+  },
+  {
+    "name": "German locale",
+    "args": {
+      "kind": "volume_large",
+      "to": "l",
+      "value": {
+        "unit": "gal",
+        "value": 5
+      }
+    },
+    "decimalSeparator": ",",
+    "ok": {
+      "display": "18,93 L",
+      "model": null,
+      "value": {
+        "unit": "l",
+        "value": 18.92705892
+      },
+      "warnings": []
+    }
+  },
+  {
+    "name": "German locale, warning",
+    "args": {
+      "kind": "gravity",
+      "to": "plato",
+      "value": {
+        "unit": "sg",
+        "value": 1.14
+      }
+    },
+    "decimalSeparator": ",",
+    "ok": {
+      "display": "32,2 °P",
+      "model": "gravity.buhl_2023_eq41",
+      "value": {
+        "unit": "plato",
+        "value": 32.21472676480005
+      },
+      "warnings": [
+        {
+          "code": "calc.outside_validated_range",
+          "params": {
+            "actual": 1.14,
+            "max": 1.12913,
+            "max_display": "1,129",
+            "min": 1.0,
+            "min_display": "1,000",
+            "unit": "sg"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "unit of another kind",
+    "args": {
+      "kind": "volume_large",
+      "to": "kg",
+      "value": {
+        "unit": "gal",
+        "value": 5
+      }
+    },
+    "decimalSeparator": ".",
+    "error": {
+      "code": "units.unit_not_allowed",
+      "params": {
+        "kind": "volume_large",
+        "unit": "kg"
+      }
+    }
+  }
+]

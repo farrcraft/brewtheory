@@ -1,7 +1,7 @@
 import { useRef, useState, type SyntheticEvent } from "react";
-import { useCommands, type CommandResult, type GravityResult } from "./commands";
+import { useCommands, type CommandResult, type ConvertedQuantity } from "./commands";
 
-type ConversionState = { status: "idle" } | { status: "busy" } | CommandResult<GravityResult>;
+type ConversionState = { status: "idle" } | { status: "busy" } | CommandResult<ConvertedQuantity>;
 
 /**
  * PLAN-0002's throwaway spike screen: one SG field and a convert action. It shows the core's display string and
@@ -18,7 +18,7 @@ export function HelloCalculator() {
     event.preventDefault();
     const request = ++latest.current;
     setState({ status: "busy" });
-    const result = await commands.convertGravity({ value: Number(sg), unit: "sg" }, "plato");
+    const result = await commands.convertQuantity({ value: Number(sg), unit: "sg" }, "gravity", "plato");
     if (request === latest.current) setState(result);
   }
 
@@ -46,8 +46,8 @@ export function HelloCalculator() {
         <dl aria-label="Result">
           <dt>°Plato</dt>
           <dd>{state.data.display}</dd>
-          <dt>Source</dt>
-          <dd>{state.data.source ?? "none"}</dd>
+          <dt>Model</dt>
+          <dd>{state.data.model ?? "none"}</dd>
           {state.data.warnings.length > 0 && <dt>Warnings</dt>}
           {state.data.warnings.map((warning) => (
             <dd key={warning.code}>{warning.code}</dd>
