@@ -11,7 +11,7 @@ Process: [lifecycle.md § ADRs](../process/lifecycle.md#adrs-the-why) · Templat
 | [ADR-0005](0005-repo-layout-and-tooling.md) | Repository layout, toolchains, dependency policy, and CI (Decision 7 superseded by ADR-0007) | accepted | 2026-12-14 |
 | [ADR-0006](0006-quantity-newtypes.md) | Quantity representation with hand-written newtypes (supersedes ADR-0003 Decision 1) | accepted | 2026-12-20 |
 | [ADR-0007](0007-change-scoped-ci.md) | Change-scoped CI checks (supersedes ADR-0005 Decision 7) | accepted | 2026-12-21 |
-| [ADR-0008](0008-code-organization.md) | Code organization by feature, with automated size and import checks | proposed | 2026-12-22 |
+| [ADR-0008](0008-code-organization.md) | Code organization by feature, with automated size and import checks | accepted | 2026-12-22 |
 
 ## Anticipated decisions (not yet written)
 

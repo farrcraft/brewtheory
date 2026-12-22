@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { INTERNAL_ERROR_CODE, toCommandResult } from "./tauri";
+import { INTERNAL_ERROR_CODE, toCommandResult } from "./result";
 
 describe("toCommandResult", () => {
   it("wraps a value", async () => {

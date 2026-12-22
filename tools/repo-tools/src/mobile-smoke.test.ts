@@ -16,8 +16,8 @@ import {
 describe("UI_READY_MARKER", () => {
   test("matches the line the app crate prints", () => {
     const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-    const commands = readFileSync(path.join(root, "apps/brewtheory/src-tauri/src/commands.rs"), "utf8");
-    assert.ok(commands.includes(`const UI_READY_MARKER: &str = "${UI_READY_MARKER}";`));
+    const appInfo = readFileSync(path.join(root, "apps/brewtheory/src-tauri/src/app_info.rs"), "utf8");
+    assert.ok(appInfo.includes(`const UI_READY_MARKER: &str = "${UI_READY_MARKER}";`));
   });
 });
 

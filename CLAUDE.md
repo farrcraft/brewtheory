@@ -38,8 +38,11 @@ Each session plays **one role on one artifact** (draft a spec, draft an ADR, wri
   calculation (a `pub fn` returning `Calculated`), every `f64`/`f32` `const` or `static` in `bt-*`, and every public free
   function in `bt-units` (minus a listed exemption set). The rules live in `xtask/src/citations.rs`.
 - **TS bindings are generated** from Rust (`just bindings`, into `apps/brewtheory/src/bindings/`). Never hand-edit them.
-  The mock client answers only from fixtures in `apps/brewtheory/src/commands/fixtures/`, and the app crate's
+  The mock client answers only from fixtures in `apps/brewtheory/src/commands/<feature>/fixtures/`, and the app crate's
   `mock_fixtures` test checks each one against the real command.
+- **Code is organized by feature** ([ADR-0008](docs/adr/0008-code-organization.md)). A feature's commands, DTOs, and logic
+  live in its own folder, and its command client in `src/commands/<feature>/`. Features never import each other: shared
+  code moves down to `boundary/`, `session.rs`, or a `bt-*` crate. Commands only forward, and the session only holds state.
 - **Docs change with the code.** Update the spec, plan checklist, and indexes in the same PR.
 - **Dependencies:** licenses must be MIT-compatible and permissive (no GPL, LGPL, or AGPL). JS versions are exact
   (`save-exact`); Rust resolves exactly through `Cargo.lock`. Lockfiles are committed. `just deps` checks licenses

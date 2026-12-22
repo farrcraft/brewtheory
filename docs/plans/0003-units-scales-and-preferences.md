@@ -6,7 +6,7 @@ created: 2026-12-20
 updated: 2026-12-22
 spec: SPEC-0001
 milestone: M1
-adrs: [ADR-0002, ADR-0003, ADR-0005, ADR-0006]
+adrs: [ADR-0002, ADR-0003, ADR-0005, ADR-0006, ADR-0008]
 ---
 
 # PLAN-0003: Units, scales, and unit preferences in the core and at the boundary
@@ -415,6 +415,13 @@ All answered by the owner on 2026-12-20, when they approved the plan: each takes
     `app.unsupported_unit` is gone, because every gravity scale now converts.
   - **Kinds and units cross as strings,** like `QuantityDto.unit`, so an unknown code is a coded error from the core.
   - **The mock's locale** is a `createMockClient` parameter, "." by default, until T7's `load_preferences` sets it.
+- 2026-12-22: [ADR-0008](../adr/0008-code-organization.md) accepted; added to `adrs`. The app crate and the command client
+  now have a folder per feature, with no behavior change. T7 builds on that:
+  - T6's logic moved from `Session` to `units/service.rs`, and `Session` only holds state. The preference commands, their
+    DTOs, and their logic go in a feature folder, not in `Session`.
+  - The client methods are grouped by feature (`commands.units.convertQuantity`), and each feature's fixtures are in
+    `src/commands/<feature>/fixtures/`.
+  - The [affected areas](#affected-areas) table and the task texts keep their original paths.
 
 ## Retro (on completion)
 To be written when the plan closes.

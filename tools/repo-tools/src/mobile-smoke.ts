@@ -28,7 +28,7 @@ import { parseArgs } from "node:util";
 import { sdkLocation } from "./android.ts";
 
 export const APP_ID = "com.farrcraft.brewtheory";
-/** Must match `UI_READY_MARKER` in `apps/brewtheory/src-tauri/src/commands.rs`. */
+/** Must match `UI_READY_MARKER` in `apps/brewtheory/src-tauri/src/app_info.rs`. */
 export const UI_READY_MARKER = "brewtheory: ui-ready";
 /** How long the UI may take to appear. A just-booted iOS simulator showed a blank page for about 9 s (T5). */
 const READY_TIMEOUT_MS = 180_000;
