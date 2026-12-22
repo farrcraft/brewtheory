@@ -5,7 +5,7 @@
 //! run `cargo run -p brewtheory --example export_bindings` after changing one.
 
 use bt_calc::gravity_to_plato;
-use bt_units::{Gravity, GravityUnit, Unit, format::format};
+use bt_units::{Gravity, GravityUnit, NumberFormat, Unit, format::format};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use tauri::PackageInfo;
@@ -111,7 +111,7 @@ pub fn convert_gravity(
                 value: gravity.sg(),
                 unit: Unit::Sg.code().to_owned(),
             },
-            display: format(gravity.sg(), Unit::Sg),
+            display: format(gravity.sg(), Unit::Sg, NumberFormat::default()),
             warnings: Vec::new(),
             source: None,
         }),
@@ -123,7 +123,7 @@ pub fn convert_gravity(
                     value: degrees,
                     unit: Unit::Plato.code().to_owned(),
                 },
-                display: format(degrees, Unit::Plato),
+                display: format(degrees, Unit::Plato, NumberFormat::default()),
                 warnings: calculated.warnings.iter().map(WarningDto::from).collect(),
                 source: Some(SOURCE_BUHL_2023.to_owned()),
             })

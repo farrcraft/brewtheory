@@ -700,7 +700,7 @@ mod tests {
     use proptest::prelude::*;
 
     use super::*;
-    use crate::format::format;
+    use crate::format::{NumberFormat, format};
     use QuantityKind as K;
 
     const C: TemperatureUnit = TemperatureUnit::Celsius;
@@ -851,7 +851,10 @@ mod tests {
         // SPEC-0001 AC-1: 5 gal is 18.92705892 L, shown "18.93 L".
         let batch = convert(K::VolumeLarge, 5.0, Unit::UsGallon, Unit::Liter);
         assert_relative_eq!(batch, 18.927_058_92, max_relative = 1e-9);
-        assert_eq!(format(batch, Unit::Liter), "18.93 L");
+        assert_eq!(
+            format(batch, Unit::Liter, NumberFormat::default()),
+            "18.93 L"
+        );
         // AC-2: 1 lb is 453.59237 g, and 1 oz is 28.349523125 g. The pound is a large mass and the
         // gram a small one, so 1 lb converts to kilograms here.
         let grain = convert(K::MassLarge, 1.0, Unit::Pound, Unit::Kilogram);
@@ -861,7 +864,10 @@ mod tests {
         // AC-3: 12 fl oz is 354.88 mL, shown "355 mL".
         let bottle = convert(K::VolumeSmall, 12.0, Unit::UsFluidOunce, Unit::Milliliter);
         assert_relative_eq!(bottle, 354.88, epsilon = 0.01);
-        assert_eq!(format(bottle, Unit::Milliliter), "355 mL");
+        assert_eq!(
+            format(bottle, Unit::Milliliter, NumberFormat::default()),
+            "355 mL"
+        );
         // AC-4: 30 psi is 206.84 kPa and 2.07 bar.
         let keg = |to| convert(K::Pressure, 30.0, Unit::Psi, to);
         assert_relative_eq!(keg(Unit::Kilopascal), 206.84, epsilon = 0.01);
@@ -894,13 +900,16 @@ mod tests {
         let ebc = convert(K::Color, 10.0, Unit::Srm, Unit::Ebc);
         assert_relative_eq!(ebc, 19.685_039_37, max_relative = 1e-9);
         assert_relative_eq!(ebc, 250.0 / 12.7, max_relative = 1e-15);
-        assert_eq!(format(ebc, Unit::Ebc), "20 EBC");
+        assert_eq!(format(ebc, Unit::Ebc, NumberFormat::default()), "20 EBC");
         let srm = convert(K::Color, 250.0 / 12.7, Unit::Ebc, Unit::Srm);
         assert_relative_eq!(srm, 10.0, max_relative = 1e-15);
         // AC-13: 2.5 vol of CO₂ is 4.942 g/L, shown "4.9 g/L".
         let co2 = convert(K::Carbonation, 2.5, Unit::Volumes, Unit::GramsPerLiter);
         assert_relative_eq!(co2, 4.942, max_relative = 1e-9);
-        assert_eq!(format(co2, Unit::GramsPerLiter), "4.9 g/L");
+        assert_eq!(
+            format(co2, Unit::GramsPerLiter, NumberFormat::default()),
+            "4.9 g/L"
+        );
         let back = convert(K::Carbonation, 4.942, Unit::GramsPerLiter, Unit::Volumes);
         assert_relative_eq!(back, 2.5, max_relative = 1e-9);
     }

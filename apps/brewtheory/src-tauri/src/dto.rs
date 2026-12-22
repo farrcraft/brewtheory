@@ -99,7 +99,7 @@ impl From<&UnitsError> for ErrorDto {
     fn from(error: &UnitsError) -> Self {
         let code = error.code();
         match error {
-            UnitsError::NotFinite { unit } => {
+            UnitsError::NotANumber { unit } | UnitsError::NotFinite { unit } => {
                 Self::new(code, params([("unit", unit.code().into())]))
             }
             UnitsError::OutOfRange {
@@ -202,7 +202,11 @@ mod tests {
     }
 
     #[test]
-    fn unknown_units_and_non_finite_values_name_the_unit() {
+    fn unknown_units_and_unreadable_values_name_the_unit() {
+        assert_eq!(
+            ErrorDto::from(&UnitsError::NotANumber { unit: Unit::Sg }),
+            ErrorDto::new("units.not_a_number", params([("unit", "sg".into())]))
+        );
         assert_eq!(
             ErrorDto::from(&UnitsError::UnknownUnit("xyz".into())),
             ErrorDto::new("units.unknown_unit", params([("unit", "xyz".into())]))
