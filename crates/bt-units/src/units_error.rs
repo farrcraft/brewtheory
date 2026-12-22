@@ -40,6 +40,9 @@ pub enum UnitsError {
     /// No quantity kind has this code.
     #[error("unknown quantity kind code `{0}`")]
     UnknownKind(String),
+    /// No unit system has this code.
+    #[error("unknown unit system code `{0}`")]
+    UnknownSystem(String),
     /// The unit exists but doesn't measure this kind (e.g. fl oz for a mass).
     #[error("{unit} is not a unit of {kind}")]
     UnitNotAllowed {
@@ -86,6 +89,7 @@ impl UnitsError {
             Self::OutOfRange { .. } => "units.out_of_range",
             Self::UnknownUnit(_) => "units.unknown_unit",
             Self::UnknownKind(_) => "units.unknown_kind",
+            Self::UnknownSystem(_) => "units.unknown_system",
             Self::UnitNotAllowed { .. } => "units.unit_not_allowed",
         }
     }
@@ -115,6 +119,10 @@ mod tests {
         assert_eq!(
             UnitsError::UnknownKind("x".into()).code(),
             "units.unknown_kind"
+        );
+        assert_eq!(
+            UnitsError::UnknownSystem("x".into()).code(),
+            "units.unknown_system"
         );
         let not_allowed = UnitsError::UnitNotAllowed {
             kind: QuantityKind::MassSmall,

@@ -16,6 +16,8 @@
 //! - [`format`]: display formatting at each unit's precision (SPEC-0001 R-13), with the locale's
 //!   decimal separator from a [`NumberFormat`] (R-23).
 //! - [`parse_quantity`]: reading the text of an input field into a [`Quantity`] (R-10, R-23).
+//! - [`UnitPreferences`]: the unit each kind is shown in: a [`UnitSystem`] plus overrides (R-16,
+//!   R-17), and the first-launch default for a region (R-20).
 //!
 //! PLAN-0003 completes it for SPEC-0001.
 
@@ -24,6 +26,7 @@ mod gravity;
 mod kind;
 mod parse;
 mod plato;
+mod preferences;
 pub mod quantity;
 mod range;
 mod unit;
@@ -34,6 +37,7 @@ pub use gravity::Gravity;
 pub use kind::{Limits, MAX_PERCENT, MIN_LOVIBOND, Quantity, QuantityKind};
 pub use parse::parse_quantity;
 pub use plato::Plato;
+pub use preferences::{UnitPreferences, UnitSystem, default_system_for_region};
 pub use range::{RangeCheck, ValidatedRange};
 pub use unit::{GravityUnit, TemperatureUnit, Unit};
 pub use units_error::{LimitsDisplay, UnitsError};

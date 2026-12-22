@@ -239,7 +239,7 @@ T2. T5 needs T1. T6 and T7 come last, in order.
   reset (AC-22); `US`, `PR`, `DE`, and no region (AC-25); 18.93 L ↔ 5.00 gal shown without drift through repeated
   switches, using T2's conversion (the core half of AC-23); after a preference change, a set of values resolved to the new
   units equals their converted values (the core half of AC-24). `just check` green.
-- [ ] done (PR: #…)
+- [x] done (PR: #49)
 
 ### T6: The stateless commands, bindings, and mock
 - **ACs:** SPEC-0001/AC-17 and AC-29 at the boundary; keeps PLAN-0002's E2E green
@@ -395,6 +395,15 @@ All answered by the owner on 2026-12-20, when they approved the plan: each takes
     example), but typing −459.7 is rejected, because the limit is −459.67. Of the current limits, only this one rounds
     outward.
   - `parse_quantity` joins `check-citations`' exemption list, as `format` did: it converts nothing.
+- 2026-12-21: T5 implemented. Details the task text left open:
+  - **`UnitSystem` has stable codes,** `metric` and `us`, with `from_code`, ready for T7's stored document. An unknown
+    code is the new error `units.unknown_system`, which the app crate already maps.
+  - **An override equal to the system's default is kept as an override.** A US brewer who picks gal keeps gal after
+    switching to Metric (R-17). The Units screen therefore marks it as overridden.
+  - **`default_system_for_region` takes a bare region code** ("US", in either case), not a language tag. "en-US" gives
+    Metric, so T7 must take the region out of `navigator.language` before calling it.
+  - AC-23's core test is in `bt-units`. AC-24's is in `bt-calc`, because it covers every kind, gravity included.
+  - `default_system_for_region` joins `check-citations`' exemption list: it converts nothing.
 
 ## Retro (on completion)
 To be written when the plan closes.
