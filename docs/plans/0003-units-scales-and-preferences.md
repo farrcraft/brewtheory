@@ -239,7 +239,7 @@ T2. T5 needs T1. T6 and T7 come last, in order.
   reset (AC-22); `US`, `PR`, `DE`, and no region (AC-25); 18.93 L ↔ 5.00 gal shown without drift through repeated
   switches, using T2's conversion (the core half of AC-23); after a preference change, a set of values resolved to the new
   units equals their converted values (the core half of AC-24). `just check` green.
-- [ ] done (PR: #…)
+- [x] done (PR: #49)
 
 ### T6: The stateless commands, bindings, and mock
 - **ACs:** SPEC-0001/AC-17 and AC-29 at the boundary; keeps PLAN-0002's E2E green
