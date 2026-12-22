@@ -1,12 +1,20 @@
 //! The errors of this crate (ADR-0003 Decision 3). Each has a stable code; the app crate sends the
 //! code and its parameters to the UI, which renders the text.
 
+use crate::format::{NumberFormat, format};
 use crate::{QuantityKind, Unit};
 
 /// Why a value can't be turned into a quantity.
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
 #[non_exhaustive]
 pub enum UnitsError {
+    /// The text isn't a plain decimal number: it is empty, has other characters, or has more than
+    /// one decimal separator (SPEC-0001 R-10, R-23).
+    #[error("the text for a value in {unit} is not a number")]
+    NotANumber {
+        /// The unit of the field the text was entered in.
+        unit: Unit,
+    },
     /// The value is NaN or infinite (SPEC-0001 R-10).
     #[error("the value in {unit} is not a finite number")]
     NotFinite {
@@ -42,11 +50,38 @@ pub enum UnitsError {
     },
 }
 
+/// The limits of a [`UnitsError::OutOfRange`], formatted for display in the field's unit
+/// (SPEC-0001 R-11). A missing bound means no limit on that side.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LimitsDisplay {
+    /// The lowest accepted value, if any, e.g. "-459.7 °F".
+    pub min: Option<String>,
+    /// The highest accepted value, if any.
+    pub max: Option<String>,
+}
+
 impl UnitsError {
+    /// The limits to show with an out-of-range error, or `None` for any other error. The UI never
+    /// rounds (SPEC-0001 R-15), so it shows these instead of the raw bounds.
+    #[must_use]
+    pub fn limits_display(&self, number_format: NumberFormat) -> Option<LimitsDisplay> {
+        match self {
+            Self::OutOfRange { unit, min, max, .. } => {
+                let show = |limit: f64| format(limit, *unit, number_format);
+                Some(LimitsDisplay {
+                    min: min.map(show),
+                    max: max.map(show),
+                })
+            }
+            _ => None,
+        }
+    }
+
     /// The stable code for this error (ADR-0003 Decision 3).
     #[must_use]
     pub const fn code(&self) -> &'static str {
         match self {
+            Self::NotANumber { .. } => "units.not_a_number",
             Self::NotFinite { .. } => "units.not_finite",
             Self::OutOfRange { .. } => "units.out_of_range",
             Self::UnknownUnit(_) => "units.unknown_unit",
@@ -70,6 +105,10 @@ mod tests {
             actual: 2.0,
         };
         let unknown = UnitsError::UnknownUnit("x".into());
+        assert_eq!(
+            UnitsError::NotANumber { unit: Unit::Sg }.code(),
+            "units.not_a_number"
+        );
         assert_eq!(not_finite.code(), "units.not_finite");
         assert_eq!(out_of_range.code(), "units.out_of_range");
         assert_eq!(unknown.code(), "units.unknown_unit");

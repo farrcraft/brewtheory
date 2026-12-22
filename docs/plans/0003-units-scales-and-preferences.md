@@ -380,6 +380,21 @@ All answered by the owner on 2026-12-20, when they approved the plan: each takes
     are text, as planned. SPEC-0002's plan writes the note texts. This is for owner review.
   - [Open question 5](#open-questions): a converted °L can be below the °L input limit.
 - 2026-12-20: the owner answered open question 5: a converted °L is kept as it is, even below the °L input limit
+- 2026-12-21: T4 implemented. Details the task text left open:
+  - **`NumberFormat::from_decimal_separator(&str)`** takes the platform's symbol as it is and falls back to "." for
+    anything but ",". `format(value, unit, number_format)` takes it as a parameter. The spike command passes the default
+    until T6 adds the session.
+  - **Errors stay locale-free.** `UnitsError::OutOfRange` keeps its raw limits, and
+    `UnitsError::limits_display(number_format)` formats them. So `Quantity::new` and `convert` need no locale, and
+    their out-of-range errors get the same strings. T6 adds `min_display` and `max_display` to the error DTO from it,
+    because that's where the session's locale is.
+  - **`parse_quantity` takes only plain decimals:** an optional sign, digits, and at most one "." or ",". Exponents
+    ("1e3") and grouped numbers ("1,000.5") are rejected. The new error is `units.not_a_number`, which the app crate
+    already maps. It covers empty text too.
+  - **A displayed limit is rounded, so it can be just outside the limit.** Absolute zero shows as "-459.7 °F" (AC-15's own
+    example), but typing −459.7 is rejected, because the limit is −459.67. Of the current limits, only this one rounds
+    outward.
+  - `parse_quantity` joins `check-citations`' exemption list, as `format` did: it converts nothing.
 
 ## Retro (on completion)
 To be written when the plan closes.

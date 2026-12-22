@@ -48,6 +48,11 @@ const NOT_CONVERSIONS: &[(&str, &str, &str)] = &[
         "format",
         "rounds for display at the unit's precision (SPEC-0001 R-13); converts nothing",
     ),
+    (
+        "src/parse.rs",
+        "parse_quantity",
+        "reads field text in the field's own unit (SPEC-0001 R-23); converts nothing",
+    ),
 ];
 
 /// The two doc sections every checked item needs.

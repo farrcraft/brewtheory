@@ -1,10 +1,41 @@
 //! Display formatting (ADR-0006, SPEC-0001 R-13 to R-15). The core owns formatting so that every
 //! screen shows a value the same way; the UI only places the string.
 //!
-//! Each unit's precision and label, and no "-0". Locale-aware decimal separators (SPEC-0001 R-23)
-//! come in PLAN-0003 T4.
+//! Each unit's precision and label, the locale's decimal separator (R-23), no thousands grouping, and
+//! no "-0". The core never reads the locale itself: the caller passes a [`NumberFormat`].
 
 use crate::Unit;
+
+/// How numbers are written for the device's locale (SPEC-0001 R-23). The default uses ".".
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct NumberFormat {
+    decimal_separator: char,
+}
+
+impl NumberFormat {
+    /// The format for a locale's decimal separator, as the platform reports it. Only "." and ","
+    /// are supported; anything else falls back to "." (PLAN-0003 § Display and input).
+    #[must_use]
+    pub fn from_decimal_separator(separator: &str) -> Self {
+        Self {
+            decimal_separator: if separator == "," { ',' } else { '.' },
+        }
+    }
+
+    /// The decimal separator: '.' or ','.
+    #[must_use]
+    pub const fn decimal_separator(self) -> char {
+        self.decimal_separator
+    }
+}
+
+impl Default for NumberFormat {
+    fn default() -> Self {
+        Self {
+            decimal_separator: '.',
+        }
+    }
+}
 
 /// The number of decimal places a unit is displayed with (SPEC-0001 § Supported units).
 #[must_use]
@@ -37,12 +68,20 @@ pub const fn precision(unit: Unit) -> usize {
     }
 }
 
-/// Formats `value` (in `unit`) for display: rounded to the unit's precision and followed by its
-/// label. SG is shown bare ("1.050", SPEC-0001 AC-18). A value that rounds to zero never shows a
-/// minus sign.
+/// Formats `value` (in `unit`) for display: rounded to the unit's precision, written with the
+/// locale's decimal separator and no grouping, and followed by its label. SG is shown bare
+/// ("1.050", SPEC-0001 AC-18). A value that rounds to zero never shows a minus sign.
 #[must_use]
-pub fn format(value: f64, unit: Unit) -> String {
+pub fn format(value: f64, unit: Unit, number_format: NumberFormat) -> String {
     let number = without_negative_zero(format!("{value:.prec$}", prec = precision(unit)));
+    let number = if number_format.decimal_separator == '.' {
+        number
+    } else {
+        number.replace(
+            '.',
+            number_format.decimal_separator.encode_utf8(&mut [0; 4]),
+        )
+    };
     if unit == Unit::Sg {
         number
     } else {
@@ -61,6 +100,46 @@ fn without_negative_zero(number: String) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// [`super::format`] with the default "." separator.
+    fn format(value: f64, unit: Unit) -> String {
+        super::format(value, unit, NumberFormat::default())
+    }
+
+    #[test]
+    fn uses_the_locale_separator_without_grouping() {
+        // SPEC-0001 AC-29, as (value, unit, "." locale, "," locale).
+        let cases = [
+            (1.05, Unit::Sg, "1.050", "1,050"),
+            (18.927, Unit::Liter, "18.93 L", "18,93 L"),
+            (1000.0, Unit::Liter, "1000.00 L", "1000,00 L"),
+            (1_234_567.891, Unit::Liter, "1234567.89 L", "1234567,89 L"),
+            (-2.56, Unit::Plato, "-2.6 °P", "-2,6 °P"),
+            (-0.04, Unit::Celsius, "0.0 °C", "0,0 °C"),
+            (354.88, Unit::Milliliter, "355 mL", "355 mL"),
+        ];
+        let point = NumberFormat::from_decimal_separator(".");
+        let comma = NumberFormat::from_decimal_separator(",");
+        for (value, unit, with_point, with_comma) in cases {
+            assert_eq!(super::format(value, unit, point), with_point);
+            assert_eq!(super::format(value, unit, comma), with_comma);
+        }
+    }
+
+    #[test]
+    fn unsupported_separators_fall_back_to_a_point() {
+        assert_eq!(
+            NumberFormat::from_decimal_separator(",").decimal_separator(),
+            ','
+        );
+        for separator in [".", "", "٫", " ", ",,", "x"] {
+            assert_eq!(
+                NumberFormat::from_decimal_separator(separator),
+                NumberFormat::default(),
+                "{separator:?}"
+            );
+        }
+    }
 
     #[test]
     fn each_unit_has_its_spec_precision() {
