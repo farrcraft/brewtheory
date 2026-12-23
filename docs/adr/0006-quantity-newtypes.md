@@ -101,7 +101,7 @@ crates (e.g. `dimensioned`) share A's error-readability problem, so they weren't
   is always within its physical limits. **Physical newtypes may hold any finite value**, because calculations need
   intermediate values outside input limits (a negative volume difference, a temperature drop). User and boundary input
   is validated against each quantity kind's physical limits before it becomes a quantity (SPEC-0001 R-10, R-11;
-  [PLAN-0003](../plans/0003-units-scales-and-preferences.md) T1). This restates ADR-0003's "construction validates" for
+  [PLAN-0003](../plans/completed/0003-units-scales-and-preferences.md) T1). This restates ADR-0003's "construction validates" for
   the types it can apply to.
 - **Unchanged from ADR-0003 Decision 1:**
   - all unit conversion happens in Rust, and the UI never converts;

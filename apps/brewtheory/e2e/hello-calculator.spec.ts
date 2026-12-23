@@ -38,3 +38,15 @@ test("converts SG to °Plato from mock fixtures, offline after the first load", 
 
   expect(failedRequests).toEqual([]);
 });
+
+test.describe("on a German device", () => {
+  test.use({ locale: "de-DE" });
+
+  test("shows numbers with a decimal comma", async ({ page }) => {
+    // SPEC-0001 AC-29: the locale comes from the browser and reaches the core through load_preferences.
+    await page.goto("/");
+    await convert(page, "1.14");
+    await expect(calculatorOf(page).getByLabel("Result")).toContainText("32,2 °P");
+    await expect(page.getByRole("alert")).toHaveCount(0);
+  });
+});

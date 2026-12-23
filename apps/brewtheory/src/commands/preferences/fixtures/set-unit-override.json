@@ -1,0 +1,133 @@
+[
+  {
+    "name": "gravity in °P",
+    "before": { "overrides": {}, "system": "us", "version": 1 },
+    "args": { "kind": "gravity", "unit": "plato" },
+    "after": { "overrides": { "gravity": "plato" }, "system": "us", "version": 1 },
+    "ok": {
+      "system": "us",
+      "kinds": [
+        {
+          "kind": "volume_large",
+          "unit": "gal",
+          "overridden": false,
+          "units": [
+            { "unit": "l", "label": "L" },
+            { "unit": "gal", "label": "gal" }
+          ]
+        },
+        {
+          "kind": "volume_small",
+          "unit": "floz",
+          "overridden": false,
+          "units": [
+            { "unit": "ml", "label": "mL" },
+            { "unit": "l", "label": "L" },
+            { "unit": "floz", "label": "fl oz" }
+          ]
+        },
+        {
+          "kind": "mass_large",
+          "unit": "lb",
+          "overridden": false,
+          "units": [
+            { "unit": "kg", "label": "kg" },
+            { "unit": "lb", "label": "lb" }
+          ]
+        },
+        {
+          "kind": "mass_small",
+          "unit": "oz",
+          "overridden": false,
+          "units": [
+            { "unit": "g", "label": "g" },
+            { "unit": "oz", "label": "oz" }
+          ]
+        },
+        {
+          "kind": "temperature",
+          "unit": "F",
+          "overridden": false,
+          "units": [
+            { "unit": "C", "label": "°C" },
+            { "unit": "F", "label": "°F" }
+          ]
+        },
+        {
+          "kind": "temperature_difference",
+          "unit": "F",
+          "overridden": false,
+          "units": [
+            { "unit": "C", "label": "°C" },
+            { "unit": "F", "label": "°F" }
+          ]
+        },
+        {
+          "kind": "time",
+          "unit": "min",
+          "overridden": false,
+          "units": [
+            { "unit": "min", "label": "min" },
+            { "unit": "hr", "label": "h" },
+            { "unit": "day", "label": "days" }
+          ]
+        },
+        {
+          "kind": "volume_rate",
+          "unit": "gal/hr",
+          "overridden": false,
+          "units": [
+            { "unit": "l/hr", "label": "L/h" },
+            { "unit": "gal/hr", "label": "gal/h" }
+          ]
+        },
+        {
+          "kind": "pressure",
+          "unit": "psi",
+          "overridden": false,
+          "units": [
+            { "unit": "kPa", "label": "kPa" },
+            { "unit": "bar", "label": "bar" },
+            { "unit": "psi", "label": "psi" }
+          ]
+        },
+        {
+          "kind": "gravity",
+          "unit": "plato",
+          "overridden": true,
+          "units": [
+            { "unit": "sg", "label": "SG" },
+            { "unit": "plato", "label": "°P" },
+            { "unit": "brix", "label": "°Bx" }
+          ]
+        },
+        {
+          "kind": "color",
+          "unit": "SRM",
+          "overridden": false,
+          "units": [
+            { "unit": "SRM", "label": "SRM" },
+            { "unit": "EBC", "label": "EBC" },
+            { "unit": "Lovi", "label": "°L" }
+          ]
+        },
+        {
+          "kind": "carbonation",
+          "unit": "vols",
+          "overridden": false,
+          "units": [
+            { "unit": "vols", "label": "vol" },
+            { "unit": "g/l", "label": "g/L" }
+          ]
+        },
+        { "kind": "percentage", "unit": "%", "overridden": false, "units": [{ "unit": "%", "label": "%" }] }
+      ]
+    }
+  },
+  {
+    "name": "a unit of another kind",
+    "before": { "overrides": {}, "system": "us", "version": 1 },
+    "args": { "kind": "gravity", "unit": "SRM" },
+    "error": { "code": "units.unit_not_allowed", "params": { "kind": "gravity", "unit": "SRM" } }
+  }
+]

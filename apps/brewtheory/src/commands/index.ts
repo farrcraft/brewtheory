@@ -7,6 +7,7 @@ export type { AppInfo, CommandClient, ErrorDto, QuantityDto, WarningDto } from "
 export { CommandsProvider, useCommands } from "./context";
 export { NO_FIXTURE_CODE, type Fixture } from "./fixture";
 export { createMockClient, mockFixtures } from "./mock";
+export type { KindPreference, Locale, Preferences, UnitOption } from "./preferences/client";
 export { INTERNAL_ERROR_CODE, type CommandResult } from "./result";
 export type { ConversionInfo, ConvertedQuantity, ParsedQuantity } from "./units/client";
 

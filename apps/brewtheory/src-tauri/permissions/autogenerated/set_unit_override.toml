@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-unit-override"
+description = "Enables the set_unit_override command without any pre-configured scope."
+commands.allow = ["set_unit_override"]
+
+[[permission]]
+identifier = "deny-set-unit-override"
+description = "Denies the set_unit_override command without any pre-configured scope."
+commands.deny = ["set_unit_override"]

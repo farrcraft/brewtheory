@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-clear-unit-override"
+description = "Enables the clear_unit_override command without any pre-configured scope."
+commands.allow = ["clear_unit_override"]
+
+[[permission]]
+identifier = "deny-clear-unit-override"
+description = "Denies the clear_unit_override command without any pre-configured scope."
+commands.deny = ["clear_unit_override"]

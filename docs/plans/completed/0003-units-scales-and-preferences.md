@@ -1,7 +1,7 @@
 ---
 id: PLAN-0003
 title: Units, scales, and unit preferences in the core and at the boundary
-status: approved
+status: done
 created: 2026-12-20
 updated: 2026-12-22
 spec: SPEC-0001
@@ -12,16 +12,16 @@ adrs: [ADR-0002, ADR-0003, ADR-0005, ADR-0006, ADR-0008]
 # PLAN-0003: Units, scales, and unit preferences in the core and at the boundary
 
 ## Scope
-This plan delivers [SPEC-0001](../specs/0001-units-scales-and-preferences.md) **below the UI**: the full unit table in
+This plan delivers [SPEC-0001](../../specs/0001-units-scales-and-preferences.md) **below the UI**: the full unit table in
 `bt-units` and `bt-calc`, every conversion, validation, locale-aware formatting and input parsing, the preferences model,
 on-device persistence, and the Tauri commands and mock fixtures that expose them. It builds on the slice that
-[PLAN-0002](completed/0002-hello-calculator-spike.md) left: quantity newtypes, `Gravity`, `Plato`, SG → °P, and the
+[PLAN-0002](0002-hello-calculator-spike.md) left: quantity newtypes, `Gravity`, `Plato`, SG → °P, and the
 minimal formatter.
 
 **Why there's no UI in this plan.** SPEC-0001's screens (the **Units** settings screen and the per-field unit switch) are
 built from SPEC-0002's shell: its field component, its touch targets, and where Units settings live (SPEC-0002 R-4).
 SPEC-0002's plan can't start until the **UI components and styling ADR** is accepted
-([M1 § Key ADRs](../roadmap/M1-calculators.md#key-adrs-needed)). Building these screens here would mean building them twice.
+([M1 § Key ADRs](../../roadmap/M1-calculators.md#key-adrs-needed)). Building these screens here would mean building them twice.
 So this plan ends at the command layer, where every SPEC-0001 rule is already enforced and tested, and **SPEC-0002's plan
 finishes the UI-level ACs** listed below. This split was approved by the owner ([open question 1](#open-questions)).
 
@@ -40,6 +40,10 @@ finishes the UI-level ACs** listed below. This split was approved by the owner (
 | AC-28 (no network) | | E2E with the network blocked, on the Units screen |
 | AC-31 ("use by default" action) | the command that sets the override | the action and its E2E |
 
+**Results (2026-12-22):** the "Here" column is done, and each AC has the tests that [§ Test strategy](#test-strategy) names.
+AC-26 was also checked by restarting the real app on Windows and on the Android emulator (T7b, in the
+[Changelog](#changelog)). The right-hand column, with all of AC-28, is still open.
+
 **SPEC-0001 becomes `implemented` when SPEC-0002's plan finishes the right-hand column**, not at the end of this plan.
 
 **Out of scope:** the PLAN-0002 spike screen stays throwaway. T6 ports it to the new conversion command so the E2E and
@@ -47,7 +51,7 @@ finishes the UI-level ACs** listed below. This split was approved by the owner (
 R-33) isn't stored here, but T7's store is laid out so that it can be added beside the preferences without a migration.
 
 **No new ADR is needed.** The hand-written quantity types follow ADR-0003's own fallback clause (Decision 1, option 1B),
-which the owner took on 2026-12-16. [ADR-0006](../adr/0006-quantity-newtypes.md) (accepted 2026-12-20) records it and supersedes ADR-0003 Decision 1;
+which the owner took on 2026-12-16. [ADR-0006](../../adr/0006-quantity-newtypes.md) (accepted 2026-12-20) records it and supersedes ADR-0003 Decision 1;
 tasks cite ADR-0006 for quantity representation.
 
 ## Approach
@@ -268,7 +272,7 @@ T2. T5 needs T1. T6 and T7 come last, in order.
     emulator, the same check through the WebView inspector, recorded in the PR. iOS is covered by SPEC-0002's native
     smoke (AC-34).
 - [x] T7a, the store: done (PR: #56)
-- [ ] T7b, the commands, mock, startup call, and close-out: done (PR: #…)
+- [x] T7b, the commands, mock, startup call, and close-out: done (PR: #TBD)
 
 ## Test strategy
 
@@ -416,7 +420,7 @@ All answered by the owner on 2026-12-20, when they approved the plan: each takes
     `app.unsupported_unit` is gone, because every gravity scale now converts.
   - **Kinds and units cross as strings,** like `QuantityDto.unit`, so an unknown code is a coded error from the core.
   - **The mock's locale** is a `createMockClient` parameter, "." by default, until T7's `load_preferences` sets it.
-- 2026-12-22: [ADR-0008](../adr/0008-code-organization.md) accepted; added to `adrs`. The app crate and the command client
+- 2026-12-22: [ADR-0008](../../adr/0008-code-organization.md) accepted; added to `adrs`. The app crate and the command client
   now have a folder per feature, with no behavior change. T7 builds on that:
   - T6's logic moved from `Session` to `units/service.rs`, and `Session` only holds state. The preference commands, their
     DTOs, and their logic go in a feature folder, not in `Session`.
@@ -436,6 +440,59 @@ All answered by the owner on 2026-12-20, when they approved the plan: each takes
   - **One bad entry rejects the whole document,** including a known unit under the wrong kind.
   - **Saves don't lock.** They share one temporary file, so T7b must hold the session's lock while it saves.
   - `serde_json` is now a normal dependency of the app crate, not only a test one.
+- 2026-12-22: T7b implemented. Details the task text left open:
+  - **The store isn't managed state.** Each preferences command makes a `PreferencesStore` from the app's config directory.
+    Tauri opens the window before the app's `setup` hook could register one, and the UI loads the preferences as soon as it
+    mounts.
+  - **A change is stored first, then put in effect.** If it can't be stored, the command returns the new code
+    `preferences.save_failed` and the old preferences stay in effect. So the app never shows a choice that a restart would
+    lose.
+  - **A change before `load_preferences` is refused** with `app.internal`. Applying it to the defaults would overwrite
+    stored preferences that were never read.
+  - **`load_preferences` takes `{ decimalSeparator, language }`** as the platform reports them. The app crate takes the
+    region out of the language tag (`preferences/locale.rs`). A tag without a region ("en") gives Metric.
+  - **The UI shows calculators only once loading has finished,** because the session's locale formats their numbers. If
+    loading fails, it says so and shows them with the defaults.
+  - **A mock fixture has the document `before` and `after` the call.** The mock keeps the stored document in `localStorage`,
+    and `mock_fixtures` replays each fixture on a real store. The mock has fixtures for the `en-US` and `de-DE` locales
+    only, so a browser with another one shows the loading error in `just dev`.
+  - **T7a's test of a unit under the wrong kind** used `srm`, which is an unknown code. It now uses `SRM`.
+  - **Restart check (AC-26):** Metric and a gal override for large volumes were set through the WebView's debugging port,
+    and were in effect after a restart, on Windows and on the Android emulator (API 35). The first launch wrote no file.
+    Windows ran a debug build of the app instead of `just dev-app`.
+  - **What the platforms report** (§ Risks):
+
+    | Platform | `navigator.language` | Decimal symbol |
+    |---|---|---|
+    | Windows 11, WebView2, English (US) | `en-US` | `.` |
+    | Android emulator, English (US) | `en-US` | `.` |
+    | Android emulator, the app's language set to German | `de-DE` | `,` |
+    | iOS simulator | not measured: it needs the Mac | |
+
+    Every one has a region. A device whose region differs from its language wasn't tried.
+- 2026-12-22: done; moved to `completed/`
 
 ## Retro (on completion)
-To be written when the plan closes.
+**What differed from the plan:**
+- **T7 was split** into the store (T7a) and the commands (T7b), at the seam that § Risks named.
+- **ADR-0008 arrived between T6 and T7,** so the code is in feature folders and not at the paths in
+  [§ Affected areas](#affected-areas). The session holds only state, and the store is beside it.
+- **Every range the UI shows comes formatted from the core,** not only the limits in errors (T6).
+
+**What SPEC-0002's plan inherits:**
+- **The right-hand column of the AC table** in [§ Scope](#scope), after which SPEC-0001 can become `implemented`.
+- **`commands.preferences`** answers every call with all the preferences in effect. `App.tsx` only waits for the first
+  answer, so the plan decides where the UI keeps it. A field's switch and AC-24's redisplay use `convertQuantity`.
+- **Texts for the codes:** errors (now with `preferences.save_failed`), warnings, and the conversion notes (T3).
+- **More mock fixtures,** one for each pair of document and call that its screens use. A `PreferencesDto` takes about
+  120 lines, so decide early whether to generate them.
+- **The calculator state's store** is a second file beside `preferences.json`. `PreferencesStore` has the atomic write to
+  share, and its saves need a lock around them.
+- **Converted values aren't validated again** ([open question 5](#open-questions)).
+- **Removing the spike screen** and its E2E tests. One of them covers the German locale and needs a replacement.
+
+**Follow-ups:**
+- **Read the iOS simulator's locale values** in the next session on the Mac.
+- **A device whose region differs from its language** (English on a German device) gets the language's region. If that
+  proves wrong for real users, read the region natively in the app crate, behind the same command (§ Risks).
+- **The default time unit, minutes,** still awaits the owner's review (T1; also in the SPEC-0001 changelog).

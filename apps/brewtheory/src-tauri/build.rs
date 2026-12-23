@@ -7,6 +7,11 @@ const APP_COMMANDS: &[&str] = &[
     "parse_quantity",
     "convert_quantity",
     "conversion_info",
+    "load_preferences",
+    "set_unit_system",
+    "set_unit_override",
+    "clear_unit_override",
+    "reset_unit_overrides",
 ];
 
 fn main() {

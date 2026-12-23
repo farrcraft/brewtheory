@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-set-unit-system"
+description = "Enables the set_unit_system command without any pre-configured scope."
+commands.allow = ["set_unit_system"]
+
+[[permission]]
+identifier = "deny-set-unit-system"
+description = "Denies the set_unit_system command without any pre-configured scope."
+commands.deny = ["set_unit_system"]

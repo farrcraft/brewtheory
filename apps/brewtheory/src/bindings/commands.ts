@@ -36,6 +36,46 @@ export const commands = {
 	 * An [`ErrorDto`] with a stable code: `units.unknown_kind`, `units.unknown_unit`, or `units.unit_not_allowed`.
 	 */
 	conversionInfo: (kind: string, from: string, to: string, options?: InvokeOptions) => __TAURI_INVOKE<ConversionInfoDto_Serialize | null>("conversion_info", { kind, from, to }, options),
+	/**
+	 * Starts the session with the device's locale and the stored unit preferences. With nothing usable stored, the
+	 * preferences are the defaults of the locale's region (SPEC-0001 R-20, R-21). The UI calls this once, before any
+	 * other command that formats a number or reads a preference.
+	 * 
+	 * # Errors
+	 * `app.internal` if the platform gives the app no config directory.
+	 */
+	loadPreferences: (locale: LocaleDto, options?: InvokeOptions) => __TAURI_INVOKE<PreferencesDto>("load_preferences", { locale }, options),
+	/**
+	 * Changes the unit system. The overrides stay (SPEC-0001 R-17).
+	 * 
+	 * # Errors
+	 * An [`ErrorDto`] with a stable code: `units.unknown_system`, or `preferences.save_failed` if the change couldn't be
+	 * stored. The preferences are then unchanged.
+	 */
+	setUnitSystem: (system: string, options?: InvokeOptions) => __TAURI_INVOKE<PreferencesDto>("set_unit_system", { system }, options),
+	/**
+	 * Shows every quantity of a `kind` in `unit`, whatever the system (SPEC-0001 R-17).
+	 * 
+	 * # Errors
+	 * An [`ErrorDto`] with a stable code: `units.unknown_kind`, `units.unknown_unit`, or `units.unit_not_allowed`, or
+	 * `preferences.save_failed` if the change couldn't be stored. The preferences are then unchanged.
+	 */
+	setUnitOverride: (kind: string, unit: string, options?: InvokeOptions) => __TAURI_INVOKE<PreferencesDto>("set_unit_override", { kind, unit }, options),
+	/**
+	 * Returns a `kind` to the system's default unit.
+	 * 
+	 * # Errors
+	 * An [`ErrorDto`] with a stable code: `units.unknown_kind`, or `preferences.save_failed` if the change couldn't be
+	 * stored. The preferences are then unchanged.
+	 */
+	clearUnitOverride: (kind: string, options?: InvokeOptions) => __TAURI_INVOKE<PreferencesDto>("clear_unit_override", { kind }, options),
+	/**
+	 * Returns every kind to the system's default unit.
+	 * 
+	 * # Errors
+	 * `preferences.save_failed` if the change couldn't be stored. The preferences are then unchanged.
+	 */
+	resetUnitOverrides: (options?: InvokeOptions) => __TAURI_INVOKE<PreferencesDto>("reset_unit_overrides", undefined, options),
 };
 
 /** Built-in Tauri events */
@@ -148,6 +188,26 @@ export type ErrorDto = {
 	params: { [key in string]: ParamDto },
 };
 
+/**  The unit one quantity kind is shown in. */
+export type KindPreferenceDto = {
+	/**  The kind's code, such as `"volume_large"`. */
+	kind: string,
+	/**  The code of the unit in effect: the override, or else the system's default. */
+	unit: string,
+	/**  Whether the brewer chose the unit, so a change of system keeps it. */
+	overridden: boolean,
+	/**  The units the kind can be shown in. */
+	units: UnitOptionDto[],
+};
+
+/**  The device's locale. The UI passes what the platform reports, unprocessed. */
+export type LocaleDto = {
+	/**  The symbol before the decimals, from `Intl.NumberFormat`. Anything but "," counts as ".". */
+	decimalSeparator: string,
+	/**  The language tag (BCP 47), from `navigator.language`, such as `"en-US"`. */
+	language: string,
+};
+
 /**  One parameter of a warning or error: a number or a string (such as a unit code). */
 export type ParamDto = 
 /**  A number, in the unit that a sibling `unit` parameter names. */
@@ -163,6 +223,14 @@ export type ParsedQuantityDto = {
 	display: string,
 };
 
+/**  The unit preferences in effect. */
+export type PreferencesDto = {
+	/**  The unit system's code, `"metric"` or `"us"`. */
+	system: string,
+	/**  Every quantity kind, in the core's order. */
+	kinds: KindPreferenceDto[],
+};
+
 /**
  *  A value and its unit code, the boundary shape of every quantity (SPEC-0001 § Data & interoperability).
  *  `unit` is a BeerJSON unit code such as `"sg"` or `"plato"`. It is a string, not an enum, because the core
@@ -173,6 +241,14 @@ export type QuantityDto = {
 	value: number | null,
 	/**  The unit code. */
 	unit: string,
+};
+
+/**  A unit to choose. */
+export type UnitOptionDto = {
+	/**  The unit code. */
+	unit: string,
+	/**  The unit's label, such as `"°P"`. */
+	label: string,
 };
 
 /**  A validated range. A `null` bound means no limit on that side. */
