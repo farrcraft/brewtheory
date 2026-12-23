@@ -79,6 +79,8 @@ PR (only Markdown, none under `.github/`) runs just its docs lint in CI, and `ma
 
 Before opening a PR, run `just check`, plus `just e2e` if the UI changed. Fill in
 [the PR template](.github/pull_request_template.md). The required CI checks are `ci` and `build`.
+The macOS desktop build isn't required, because GitHub often has no runner for it. If it ran and failed, treat that as real
+([ADR-0009](docs/adr/0009-macos-build-not-required.md)).
 
 ## Repository layout
 `crates/bt-*` (pure Rust core) · `apps/brewtheory/` (React UI; `src-tauri/` is the app crate) · `xtask/` (Rust checks) ·
