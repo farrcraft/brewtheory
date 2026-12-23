@@ -18,7 +18,7 @@ export function HelloCalculator() {
     event.preventDefault();
     const request = ++latest.current;
     setState({ status: "busy" });
-    const result = await commands.convertQuantity({ value: Number(sg), unit: "sg" }, "gravity", "plato");
+    const result = await commands.units.convertQuantity({ value: Number(sg), unit: "sg" }, "gravity", "plato");
     if (request === latest.current) setState(result);
   }
 

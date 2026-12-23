@@ -1,21 +1,20 @@
 //! The BrewTheory app crate: Tauri commands, DTOs, and (later) adapters. Domain logic and units live in the
 //! `bt-*` core crates (ADR-0003); this crate only maps between them and the UI.
+//!
+//! It is organized by feature (ADR-0008). A feature such as [`units`] holds its commands, DTOs, and logic, and never
+//! imports another feature. What features share is in [`boundary`] and [`session`], and this file composes them.
 
-mod commands;
-mod dto;
+mod app_info;
+pub mod boundary;
 mod session;
+pub mod units;
 
 use std::path::Path;
 
 use specta_typescript::Typescript;
 use tauri_specta::{Builder, collect_commands};
 
-pub use commands::AppInfo;
-pub use dto::{
-    ConversionInfoDto, ConvertedQuantityDto, ErrorDto, ParamDto, ParsedQuantityDto, QuantityDto,
-    ValidityDto, WarningDto,
-};
-pub use session::Session;
+use session::Session;
 
 /// Where the generated bindings live, relative to this crate's manifest directory.
 pub const BINDINGS_PATH: &str = "../src/bindings/commands.ts";
@@ -30,10 +29,10 @@ const BINDINGS_HEADER: &str = "\
 /// so the generated TypeScript can't describe a different set of commands than the app handles.
 fn specta_builder() -> Builder<tauri::Wry> {
     Builder::new().commands(collect_commands![
-        commands::app_info,
-        commands::parse_quantity,
-        commands::convert_quantity,
-        commands::conversion_info
+        app_info::app_info,
+        units::commands::parse_quantity,
+        units::commands::convert_quantity,
+        units::commands::conversion_info
     ])
 }
 

@@ -3,20 +3,12 @@ import type { CommandClient } from "./client";
 import { createMockClient } from "./mock";
 import { tauriClient } from "./tauri";
 
-export type {
-  AppInfo,
-  CommandClient,
-  CommandResult,
-  ConversionInfo,
-  ConvertedQuantity,
-  ErrorDto,
-  ParsedQuantity,
-  QuantityDto,
-  WarningDto,
-} from "./client";
+export type { AppInfo, CommandClient, ErrorDto, QuantityDto, WarningDto } from "./client";
 export { CommandsProvider, useCommands } from "./context";
-export { createMockClient, mockFixtures, NO_FIXTURE_CODE, type Fixture } from "./mock";
-export { INTERNAL_ERROR_CODE } from "./tauri";
+export { NO_FIXTURE_CODE, type Fixture } from "./fixture";
+export { createMockClient, mockFixtures } from "./mock";
+export { INTERNAL_ERROR_CODE, type CommandResult } from "./result";
+export type { ConversionInfo, ConvertedQuantity, ParsedQuantity } from "./units/client";
 
 /**
  * Picks the command client: the mock in Vite's `mock` mode (`pnpm dev:mock`) or when the page isn't

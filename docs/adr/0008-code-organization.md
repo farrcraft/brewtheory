@@ -1,7 +1,7 @@
 ---
 id: ADR-0008
 title: Code organization by feature, with automated size and import checks
-status: proposed
+status: accepted
 date: 2026-12-22
 deciders: [Joshua Farr]
 supersedes: null
@@ -152,3 +152,4 @@ All of it runs in `just lint`, so it is part of `just check`.
 
 ## Status history
 - 2026-12-22: proposed
+- 2026-12-22: accepted by the owner

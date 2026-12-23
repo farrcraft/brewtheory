@@ -1,17 +1,18 @@
-//! The mock command client answers from fixtures (`src/commands/fixtures/`), so the browser dev loop and the E2E tests
-//! never compute anything in TypeScript (PLAN-0002 PC-4). These tests run every fixture through the real session and
+//! The mock command client answers from fixtures (`src/commands/<feature>/fixtures/`), so the browser dev loop and the E2E tests
+//! never compute anything in TypeScript (PLAN-0002 PC-4). These tests run every fixture through the real service and
 //! require the same answer, so a mock can't drift from Rust.
 
 use std::fs;
 use std::path::Path;
 
-use brewtheory_lib::{ErrorDto, QuantityDto, Session};
+use brewtheory_lib::boundary::{ErrorDto, QuantityDto};
+use brewtheory_lib::units;
 use bt_units::NumberFormat;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
-const FIXTURES: &str = "../src/commands/fixtures";
+const COMMANDS: &str = "../src/commands";
 
 /// One fixture: the locale, the arguments, and either the `ok` result or the `error` the command returns.
 #[derive(Deserialize)]
@@ -33,20 +34,18 @@ fn present<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<Value>, 
 
 fn check<Args: DeserializeOwned, T: Serialize>(
     file: &str,
-    command: impl Fn(&Session, Args) -> Result<T, ErrorDto>,
+    command: impl Fn(NumberFormat, Args) -> Result<T, ErrorDto>,
 ) {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join(FIXTURES)
+        .join(COMMANDS)
         .join(file);
     let text = fs::read_to_string(&path).expect("read the fixtures");
     let fixtures: Vec<Fixture<Args>> = serde_json::from_str(&text).expect("parse the fixtures");
     assert!(!fixtures.is_empty(), "{} has no fixtures", path.display());
 
     for fixture in fixtures {
-        let session = Session::new(NumberFormat::from_decimal_separator(
-            &fixture.decimal_separator,
-        ));
-        let actual = match command(&session, fixture.args) {
+        let number_format = NumberFormat::from_decimal_separator(&fixture.decimal_separator);
+        let actual = match command(number_format, fixture.args) {
             Ok(result) => ("ok", serde_json::to_value(result).expect("serialize")),
             Err(error) => ("error", serde_json::to_value(error).expect("serialize")),
         };
@@ -80,9 +79,12 @@ fn parse_quantity_fixtures_match_the_command() {
         kind: String,
         unit: String,
     }
-    check("parse-quantity.json", |session, args: Args| {
-        session.parse_quantity(&args.text, &args.kind, &args.unit)
-    });
+    check(
+        "units/fixtures/parse-quantity.json",
+        |number_format, args: Args| {
+            units::parse_quantity(number_format, &args.text, &args.kind, &args.unit)
+        },
+    );
 }
 
 #[test]
@@ -94,9 +96,12 @@ fn convert_quantity_fixtures_match_the_command() {
         kind: String,
         to: String,
     }
-    check("convert-quantity.json", |session, args: Args| {
-        session.convert_quantity(&args.value, &args.kind, &args.to)
-    });
+    check(
+        "units/fixtures/convert-quantity.json",
+        |number_format, args: Args| {
+            units::convert_quantity(number_format, &args.value, &args.kind, &args.to)
+        },
+    );
 }
 
 #[test]
@@ -108,7 +113,10 @@ fn conversion_info_fixtures_match_the_command() {
         from: String,
         to: String,
     }
-    check("conversion-info.json", |session, args: Args| {
-        session.conversion_info(&args.kind, &args.from, &args.to)
-    });
+    check(
+        "units/fixtures/conversion-info.json",
+        |number_format, args: Args| {
+            units::conversion_info(number_format, &args.kind, &args.from, &args.to)
+        },
+    );
 }

@@ -4,7 +4,7 @@ import { HelloCalculator } from "./HelloCalculator";
 import { CommandsProvider, createMockClient, mockFixtures, NO_FIXTURE_CODE, type CommandClient } from "./commands";
 
 function fixture(name: string) {
-  const found = mockFixtures.convertQuantity.find((f) => f.name === name);
+  const found = mockFixtures.units.convertQuantity.find((f) => f.name === name);
   if (found === undefined) throw new Error(`no fixture named ${name}`);
   return found;
 }
@@ -58,9 +58,12 @@ describe("HelloCalculator", () => {
     const mock = createMockClient();
     const spy: CommandClient = {
       ...mock,
-      convertQuantity: (value, kind, to) => {
-        calls.push({ value, kind, to });
-        return mock.convertQuantity(value, kind, to);
+      units: {
+        ...mock.units,
+        convertQuantity: (value, kind, to) => {
+          calls.push({ value, kind, to });
+          return mock.units.convertQuantity(value, kind, to);
+        },
       },
     };
     convert("1.05", spy);
