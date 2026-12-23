@@ -272,7 +272,7 @@ T2. T5 needs T1. T6 and T7 come last, in order.
     emulator, the same check through the WebView inspector, recorded in the PR. iOS is covered by SPEC-0002's native
     smoke (AC-34).
 - [x] T7a, the store: done (PR: #56)
-- [x] T7b, the commands, mock, startup call, and close-out: done (PR: #TBD)
+- [x] T7b, the commands, mock, startup call, and close-out: done (PR: #57)
 
 ## Test strategy
 
