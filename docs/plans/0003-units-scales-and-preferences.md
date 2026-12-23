@@ -267,7 +267,8 @@ T2. T5 needs T1. T6 and T7 come last, in order.
   - `just dev-app` on Windows: change a preference through the devtools console, restart, and it's kept. On the Android
     emulator, the same check through the WebView inspector, recorded in the PR. iOS is covered by SPEC-0002's native
     smoke (AC-34).
-- [ ] done (PR: #…)
+- [x] T7a, the store: done (PR: #56)
+- [ ] T7b, the commands, mock, startup call, and close-out: done (PR: #…)
 
 ## Test strategy
 
@@ -425,6 +426,16 @@ All answered by the owner on 2026-12-20, when they approved the plan: each takes
     be added to `SHARED` in `xtask/src/structure/imports.rs`. `quantity.rs` is now the folder `quantity/`, with the same
     public paths.
   - The [affected areas](#affected-areas) table and the task texts keep their original paths.
+- 2026-12-22: T7 split into T7a (the store) and T7b (everything else), at the seam that § Risks names. T7a implemented.
+  Details the task text left open:
+  - **The store is in the `preferences` feature folder** (ADR-0008): `document.rs` has the JSON format, and `store.rs` the
+    file. `Session` is a shared module and can't refer to a feature, so T7b can't put the store inside it as § Persistence
+    describes. The session holds the core's `UnitPreferences`, and the store is managed beside it.
+  - **`load` returns `None` when there is nothing usable,** and the caller applies the region's defaults, so the store
+    doesn't need the region. A missing file isn't logged, because every first launch has one.
+  - **One bad entry rejects the whole document,** including a known unit under the wrong kind.
+  - **Saves don't lock.** They share one temporary file, so T7b must hold the session's lock while it saves.
+  - `serde_json` is now a normal dependency of the app crate, not only a test one.
 
 ## Retro (on completion)
 To be written when the plan closes.
