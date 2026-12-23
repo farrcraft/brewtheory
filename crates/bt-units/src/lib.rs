@@ -21,6 +21,8 @@
 //!
 //! PLAN-0003 completes it for SPEC-0001.
 
+#![cfg_attr(test, allow(clippy::too_many_lines))] // ADR-0008 exempts tests from the limit.
+
 pub mod format;
 mod gravity;
 mod kind;

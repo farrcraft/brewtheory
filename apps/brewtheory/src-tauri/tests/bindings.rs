@@ -1,6 +1,8 @@
 //! Drift check for the generated TypeScript bindings (PLAN-0001 PC-7d): exporting the bindings now must
 //! reproduce the committed file byte for byte.
 
+#![allow(clippy::too_many_lines)] // ADR-0008 exempts tests from the limit.
+
 use std::fs;
 use std::path::Path;
 

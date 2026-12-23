@@ -2,8 +2,12 @@
 //!
 //! Run with `cargo xtask <command>`; see `cargo xtask help`.
 
+#![cfg_attr(test, allow(clippy::too_many_lines))] // ADR-0008 exempts tests from the limit.
+
 mod arch;
 mod citations;
+mod source;
+mod structure;
 
 use std::process::ExitCode;
 
@@ -13,6 +17,7 @@ Usage: cargo xtask <command>
 Commands:
   check-arch        Check workspace layering, core-crate dependency allowlists, and manifest licenses
   check-citations   Check that core formulas, conversions, and numeric constants cite a source and validity
+  check-structure   Check file lengths, and that the app crate's features don't import each other
   deny-core         Run cargo-deny's core-purity bans (deny.core.toml) against each core crate
   help              Show this message";
 
@@ -22,6 +27,7 @@ fn main() -> ExitCode {
         Some("check-arch") => arch::check_arch(),
         Some("deny-core") => arch::deny_core(),
         Some("check-citations") => citations::check_citations(),
+        Some("check-structure") => structure::check_structure(),
         Some("help" | "--help" | "-h") | None => {
             println!("{HELP}");
             return ExitCode::SUCCESS;
