@@ -267,7 +267,7 @@ T2. T5 needs T1. T6 and T7 come last, in order.
   - `just dev-app` on Windows: change a preference through the devtools console, restart, and it's kept. On the Android
     emulator, the same check through the WebView inspector, recorded in the PR. iOS is covered by SPEC-0002's native
     smoke (AC-34).
-- [ ] T7a, the store: done (PR: #…)
+- [x] T7a, the store: done (PR: #56)
 - [ ] T7b, the commands, mock, startup call, and close-out: done (PR: #…)
 
 ## Test strategy
