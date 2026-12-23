@@ -22,12 +22,13 @@
 ## Deviations and decisions
 
 <!-- Anything that differs from the plan task, recorded in the plan's Changelog. New architectural decisions are
-     `proposed` ADRs, not PR text. Write "none" if none. -->
+     ADRs in the PR, not PR text. Write "none" if none. -->
 
 ## Docs updated (Definition of Done)
 
 - [ ] The plan task is checked off and the plan Changelog records any deviations
-- [ ] Specs and ADRs are updated if behavior or decisions changed (agents never set `accepted` or `approved`)
+- [ ] Specs and ADRs are updated if behavior or decisions changed (agents never set a spec to `accepted` or a plan to
+      `approved`)
 - [ ] Indexes (`docs/**/README.md`) match any status changes
 - [ ] New dependencies have allowed licenses, exact versions, and committed lockfiles (a new core-crate dependency is
       named here)

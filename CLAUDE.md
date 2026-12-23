@@ -23,8 +23,9 @@ task, read:
 Each session plays **one role on one artifact** (draft a spec, draft an ADR, write a plan, implement one plan task, or review).
 
 ## Hard rules
-- **Only the owner accepts.** Never set a spec or ADR to `accepted`, or a plan to `approved`, on your own.
-- **Decisions go in ADRs.** A new architectural decision becomes a `proposed` ADR. It is never buried in code or PR text.
+- **Only the owner accepts.** Never set a spec to `accepted`, or a plan to `approved`, on your own. An ADR's PR is its
+  proposal and the owner's merge is its acceptance, so write a new ADR as `accepted` from the start.
+- **Decisions go in ADRs.** A new architectural decision becomes an ADR in a PR. It is never buried in code or PR text.
   If an implementation must deviate from an accepted spec or ADR, stop and surface the conflict.
 - **Legacy technology carries no weight.** `docs/legacy/` and `reference/` inform features and domain understanding only.
   Never edit them. The 2022 Go/Electron code lives only under the `legacy-2022` tag (GPL-3.0). Don't restore or build on it.

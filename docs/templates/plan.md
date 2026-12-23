@@ -17,7 +17,7 @@ Which spec (or which slice of it) this plan delivers. List the targeted ACs:
 ## Approach
 The design in brief: components or modules touched, data model changes, key algorithms,
 interfaces between parts. Link ADRs for any constraint. **If you hit a new architectural decision,
-stop and write a proposed ADR.**
+stop and write an ADR.**
 
 ## Affected areas
 | Path / module | Change |

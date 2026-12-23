@@ -1,7 +1,7 @@
 ---
 id: ADR-0009
 title: The macOS desktop build is not a required check (amends ADR-0007)
-status: proposed
+status: accepted
 date: 2026-12-22
 deciders: [Joshua Farr]
 supersedes: null
@@ -73,4 +73,4 @@ We will take **Option B**.
 - `build` runs that failed for lack of a runner: 50982309049, 51133034897, 51144355688, 51218888569 (both attempts)
 
 ## Status history
-- 2026-12-22: proposed, at the owner's request
+- 2026-12-22: accepted
