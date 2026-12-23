@@ -8,6 +8,7 @@
 
 mod app_info;
 pub mod boundary;
+pub mod preferences;
 mod session;
 pub mod units;
 
