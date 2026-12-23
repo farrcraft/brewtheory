@@ -63,9 +63,10 @@ Use the lightweight Nygard/MADR style. Write an ADR when a decision:
 - constrains future work (conventions, boundaries, dependency policy), or
 - was contentious or non-obvious enough that someone will later ask "why?"
 
-1. **Proposed:** context, decision drivers, options considered (at least two),
+1. **Proposed, as a PR:** the PR is the proposal. The ADR has context, decision drivers, options considered (at least two),
    decision, and consequences. Agents may draft these, including research on the options.
-2. **Accepted:** a human accepts it. After that, ADRs are **immutable**: to change
+2. **Accepted, by merging the PR:** the document says `accepted` from the start, so accepting it needs no second edit.
+   A declined ADR's PR is closed. Once merged, ADRs are **immutable**: to change
    course, write a new ADR that supersedes the old one, and update the old one's status
    and link only.
 
@@ -80,7 +81,7 @@ own numbered **plan criteria** (`PC-n`), which play the role of acceptance crite
    **phased task list**, a test strategy mapped to acceptance criteria, risks, and
    rollback.
 2. **Approved:** a human approves the approach before coding starts. New
-   architectural decisions found while drafting become ADRs (proposed) first.
+   architectural decisions found while drafting become ADRs first.
 3. **In progress:** tasks are checked off in the plan as PRs merge. Deviations are
    recorded in the plan's *Changelog* section, not silently absorbed.
 4. **Done / abandoned:** close it with a short retro note: what differed from the plan,
@@ -95,7 +96,7 @@ will be verified.
 ## Definition of Ready (before an agent starts a task)
 
 - [ ] The parent spec is `accepted` and the parent plan is `approved`
-- [ ] Relevant ADRs are `accepted` (no open `proposed` ADR blocks the task)
+- [ ] Relevant ADRs are merged, or are part of the task's own PR (no open ADR PR blocks the task)
 - [ ] The task names its target ACs and its verification method
 - [ ] Dependencies (earlier tasks) are merged
 

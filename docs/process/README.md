@@ -16,7 +16,7 @@ agent session the same context to work from.
 3. **Traceability over ceremony.** Use stable IDs and links (spec → plan → task →
    PR → test) rather than heavyweight review rituals.
 4. **Humans own the "why" and the "whether"; agents own the "how" drafts.** Agents
-   may propose specs and ADRs, but only a human sets `status: accepted`.
+   may propose specs and ADRs, but only a human accepts them: a spec by setting its status, an ADR by merging its PR.
 5. **Acceptance criteria are executable intent.** Every criterion should map to an
    automated test or an explicit manual check.
 6. **Docs evolve with the code.** A PR that changes behavior updates the spec. A PR
@@ -64,7 +64,7 @@ rules are in [ai-workflow.md](ai-workflow.md).
   machine-readable for agents and tooling.
 - **Statuses** (shared vocabulary):
   - Specs: `draft` → `review` → `accepted` → `implemented` (or `superseded` / `rejected`)
-  - ADRs: `proposed` → `accepted` (or `rejected` / `deprecated` / `superseded`)
+  - ADRs: `accepted` from the start, in effect once the PR merges (later `deprecated` / `superseded`)
   - Plans: `draft` → `approved` → `in-progress` → `done` (or `abandoned`)
   - Milestones: `planned` → `active` → `done`
 - **Cross-references:** link by relative path and mention the ID, e.g.

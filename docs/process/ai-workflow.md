@@ -32,7 +32,7 @@ And ends by:
 1. Running `just check` (and `just e2e` if the UI changed) when it changed code or docs. Green means
    `just check` passes.
 2. Updating the artifact it worked on (status, checklist, changelog)
-3. Recording any **new decision** as a `proposed` ADR. Don't bury decisions in code or PR text.
+3. Recording any **new decision** as an ADR in the PR. Don't bury decisions in code or PR text.
 4. Recording **open questions** in the artifact, not just in chat; and deferred ideas in its **Later** section and the
    [backlog](../roadmap/backlog.md)
 5. Summarizing what was done, what was verified, and what is left
@@ -63,7 +63,8 @@ And ends by:
 
 ## Guardrails
 
-- Agents don't change the `status` of specs or ADRs to `accepted`. Only humans do.
+- Agents don't set a spec to `accepted` or a plan to `approved`. Only humans do. A new ADR is written as `accepted`,
+  because the owner's merge is what accepts it. Agents never merge.
 - Agents don't edit `docs/legacy/` or `reference/`.
 - If an implementation needs to deviate from an accepted spec or ADR, **stop and
   surface it** rather than quietly diverging.

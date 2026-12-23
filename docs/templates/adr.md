@@ -1,7 +1,7 @@
 ---
 id: ADR-NNNN
 title: <Decision in a short noun phrase>
-status: proposed         # proposed | accepted | rejected | deprecated | superseded
+status: accepted         # accepted once the PR merges; later deprecated | superseded
 date: YYYY-MM-DD
 deciders: []
 supersedes: null
