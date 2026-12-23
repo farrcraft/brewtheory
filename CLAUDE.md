@@ -43,6 +43,10 @@ Each session plays **one role on one artifact** (draft a spec, draft an ADR, wri
 - **Code is organized by feature** ([ADR-0008](docs/adr/0008-code-organization.md)). A feature's commands, DTOs, and logic
   live in its own folder, and its command client in `src/commands/<feature>/`. Features never import each other: shared
   code moves down to `boundary/`, `session.rs`, or a `bt-*` crate. Commands only forward, and the session only holds state.
+  `cargo xtask check-structure`, clippy, and ESLint (all in `just lint`) reject imports between features, files over 400
+  lines, functions over 100, and TypeScript complexity over 15; tests are exempt. Split by responsibility rather than
+  at the limit. An exception needs a reason: `LONG_FILES` in `xtask/src/structure/length.rs` for a Rust file,
+  `#[expect(clippy::too_many_lines, reason = "…")]` for a function, `eslint-disable <rule> -- <reason>` in TypeScript.
 - **Docs change with the code.** Update the spec, plan checklist, and indexes in the same PR.
 - **Dependencies:** licenses must be MIT-compatible and permissive (no GPL, LGPL, or AGPL). JS versions are exact
   (`save-exact`); Rust resolves exactly through `Cargo.lock`. Lockfiles are committed. `just deps` checks licenses
@@ -62,7 +66,7 @@ PR (only Markdown, none under `.github/`) runs just its docs lint in CI, and `ma
 | `just dev` | UI in the browser against **mock** commands (no native build) |
 | `just dev-app` | Full Tauri desktop app |
 | `just fmt` / `just fmt-check` | rustfmt + Prettier (Markdown isn't formatted; `docs-lint` covers docs) |
-| `just lint` | clippy `-D warnings`, `cargo xtask check-arch`, `cargo xtask check-citations`, `tsc`, ESLint |
+| `just lint` | clippy `-D warnings`, `cargo xtask check-arch`, `cargo xtask check-citations`, `cargo xtask check-structure`, `tsc`, ESLint |
 | `just test` | `cargo test` (incl. proptest), Vitest, the repo tools' tests |
 | `just e2e` | Playwright on Chromium and WebKit against the browser build with mocks (not part of `check`; CI runs it) |
 | `just bindings` / `just bindings-check` | Regenerate the TS bindings / fail if the committed ones are stale |

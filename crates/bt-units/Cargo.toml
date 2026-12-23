@@ -24,6 +24,8 @@ rust_2018_idioms = { level = "warn", priority = -1 }
 all = { level = "warn", priority = -1 }
 dbg_macro = "warn"
 todo = "warn"
+# ADR-0008 Decision 6: functions have at most 100 lines (clippy's default).
+too_many_lines = "warn"
 unwrap_used = "deny"
 expect_used = "deny"
 panic = "deny"

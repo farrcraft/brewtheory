@@ -11,6 +11,8 @@ use std::process::Command;
 
 use cargo_metadata::{DependencyKind, Metadata, MetadataCommand, Package};
 
+use crate::source::Problems;
+
 /// A core crate's layer and the external crates it may depend on (normal and build dependencies).
 struct CoreCrate {
     name: &'static str,
@@ -42,9 +44,8 @@ const CORE_CRATES: &[CoreCrate] = &[
 const CORE_PREFIX: &str = "bt-";
 const LICENSE: &str = "MIT";
 
-type Problems = Vec<String>;
-
-fn metadata() -> Result<Metadata, Problems> {
+/// The workspace's packages and where they are.
+pub fn metadata() -> Result<Metadata, Problems> {
     MetadataCommand::new()
         .exec()
         .map_err(|e| vec![format!("cargo metadata failed: {e}")])

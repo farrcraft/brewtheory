@@ -1,10 +1,41 @@
 // ESLint flat config (ADR-0005 Decision 5): typescript-eslint's type-checked rules everywhere, plus the React hooks
 // rules for the UI, which guard against the React pitfalls named in ADR-0004.
+import { statSync } from "node:fs";
+import path from "node:path";
 import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 import tseslint from "typescript-eslint";
+import { featureImportProblem } from "./tools/repo-tools/src/feature-imports.ts";
+
+const UI_SRC = path.join(import.meta.dirname, "apps/brewtheory/src");
+
+/** Test code, which ADR-0008's size and complexity limits don't cover. */
+const TEST_FILES = ["**/*.test.{ts,tsx}", "apps/*/e2e/**", "apps/*/src/test/**"];
+
+/** ADR-0008 Decision 4: features don't import each other. The rule itself is in feature-imports.ts, with its tests. */
+const featureImports = {
+  meta: { type: "problem", schema: [] },
+  create(context) {
+    const file = path.relative(UI_SRC, context.filename).replaceAll("\\", "/");
+    const isFolder = (relative) =>
+      statSync(path.join(UI_SRC, relative), { throwIfNoEntry: false })?.isDirectory() ?? false;
+    const check = ({ source }) => {
+      const problem = typeof source?.value === "string" ? featureImportProblem(file, source.value, isFolder) : null;
+      if (problem !== null) {
+        context.report({ node: source, message: `${problem} (ADR-0008)` });
+      }
+    };
+    return {
+      ImportDeclaration: check,
+      ExportNamedDeclaration: check,
+      ExportAllDeclaration: check,
+      ImportExpression: check,
+      TSImportType: check,
+    };
+  },
+};
 
 export default defineConfig(
   globalIgnores([
@@ -33,11 +64,27 @@ export default defineConfig(
     },
   },
 
-  // The UI: browser code with React hooks.
+  // The UI: browser code with React hooks, organized by feature (ADR-0008).
   {
     files: ["apps/brewtheory/src/**/*.{ts,tsx}"],
     extends: [reactHooks.configs.flat["recommended-latest"]],
     languageOptions: { globals: globals.browser },
+    plugins: { structure: { rules: { "feature-imports": featureImports } } },
+    rules: { "structure/feature-imports": "error" },
+  },
+
+  // Size and complexity (ADR-0008 Decision 6). A limit is a prompt to split by responsibility. For code that really has
+  // one job, disable the rule in place and say why: `/* eslint-disable max-lines -- <reason> */`. ESLint reports a
+  // disable comment that is no longer needed, so an exception can't go stale.
+  {
+    files: ["**/*.{ts,tsx}"],
+    ignores: TEST_FILES,
+    rules: {
+      "max-lines": ["error", { max: 400 }],
+      // Blank and comment lines don't count, as in clippy's `too_many_lines`.
+      "max-lines-per-function": ["error", { max: 100, skipBlankLines: true, skipComments: true }],
+      complexity: ["error", { max: 15 }],
+    },
   },
 
   // Node-side code: build config, E2E tests, repository tools.

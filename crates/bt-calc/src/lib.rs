@@ -11,6 +11,8 @@
 //! - [`gravity_to_plato`] and [`plato_to_gravity`]: SG ↔ °P with Buhl's cubic and its inverse.
 //! - SRM ↔ °Lovibond with the maltsters' fit ([`SRM_PER_LOVIBOND`]).
 
+#![cfg_attr(test, allow(clippy::too_many_lines))] // ADR-0008 exempts tests from the limit.
+
 mod calc_error;
 mod calc_warning;
 mod calculated;

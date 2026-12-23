@@ -4,6 +4,8 @@
 //! It is organized by feature (ADR-0008). A feature such as [`units`] holds its commands, DTOs, and logic, and never
 //! imports another feature. What features share is in [`boundary`] and [`session`], and this file composes them.
 
+#![cfg_attr(test, allow(clippy::too_many_lines))] // ADR-0008 exempts tests from the limit.
+
 mod app_info;
 pub mod boundary;
 mod session;

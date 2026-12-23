@@ -2,6 +2,8 @@
 //! never compute anything in TypeScript (PLAN-0002 PC-4). These tests run every fixture through the real service and
 //! require the same answer, so a mock can't drift from Rust.
 
+#![allow(clippy::too_many_lines)] // ADR-0008 exempts tests from the limit.
+
 use std::fs;
 use std::path::Path;
 

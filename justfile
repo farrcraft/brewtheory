@@ -37,11 +37,12 @@ fmt-check:
     cargo fmt --all -- --check
     pnpm exec prettier --check .
 
-# clippy (-D warnings), crate layering and manifest checks, formula citations, tsc, ESLint
+# clippy (-D warnings), crate layering and manifest checks, formula citations, file lengths and feature imports, tsc, ESLint
 lint:
     cargo clippy --workspace --all-targets --locked -- -D warnings
     cargo xtask check-arch
     cargo xtask check-citations
+    cargo xtask check-structure
     pnpm -r typecheck
     pnpm exec eslint --max-warnings 0 .
 

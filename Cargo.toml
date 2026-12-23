@@ -49,6 +49,9 @@ rust_2018_idioms = { level = "warn", priority = -1 }
 all = { level = "warn", priority = -1 }
 dbg_macro = "warn"
 todo = "warn"
+# ADR-0008 Decision 6: functions have at most 100 lines (clippy's default). For a longer function that really has one
+# job, use `#[expect(clippy::too_many_lines, reason = "...")]`, which warns once it is no longer needed.
+too_many_lines = "warn"
 
 # Release builds of the app (Tauri's size guidance: https://tauri.app/concept/size/#cargo-configuration).
 # Profiles only take effect in the workspace root manifest.
