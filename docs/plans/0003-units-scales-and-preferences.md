@@ -421,6 +421,9 @@ All answered by the owner on 2026-12-20, when they approved the plan: each takes
     DTOs, and their logic go in a feature folder, not in `Session`.
   - The client methods are grouped by feature (`commands.units.convertQuantity`), and each feature's fixtures are in
     `src/commands/<feature>/fixtures/`.
+  - `just lint` now checks ADR-0008's size and import rules. A new shared module in the app crate, if T7 needs one, has to
+    be added to `SHARED` in `xtask/src/structure/imports.rs`. `quantity.rs` is now the folder `quantity/`, with the same
+    public paths.
   - The [affected areas](#affected-areas) table and the task texts keep their original paths.
 
 ## Retro (on completion)

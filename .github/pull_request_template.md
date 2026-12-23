@@ -24,6 +24,15 @@
 <!-- Anything that differs from the plan task, recorded in the plan's Changelog. New architectural decisions are
      ADRs in the PR, not PR text. Write "none" if none. -->
 
+## Code organization ([ADR-0008](https://github.com/farrcraft/brewtheory/blob/main/docs/adr/0008-code-organization.md))
+
+<!-- `just lint` checks sizes and imports between features. These need judgment. Write "n/a" if no code changed. -->
+
+- [ ] Each new or grown file has one job, and code sits in the feature it belongs to
+- [ ] Commands only forward, and `Session` only holds state
+- [ ] Shared modules hold only what two features use, and each new abstraction has a second real use (or is a test seam)
+- [ ] Any new exception to a size limit has a reason that holds up
+
 ## Docs updated (Definition of Done)
 
 - [ ] The plan task is checked off and the plan Changelog records any deviations

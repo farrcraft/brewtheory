@@ -25,7 +25,7 @@ use std::path::{Path, PathBuf};
 use syn::visit::{self, Visit};
 use syn::{Attribute, Expr, Lit, ReturnType, Type, Visibility};
 
-type Problems = Vec<String>;
+use crate::source::{Problems, collect_rust_files, is_test, read_dir};
 
 /// The core crates' directory prefix under `crates/`.
 const CORE_PREFIX: &str = "bt-";
@@ -126,26 +126,6 @@ pub fn check_citations() -> Result<(), Problems> {
         Ok(())
     } else {
         Err(problems)
-    }
-}
-
-fn read_dir(dir: &Path, problems: &mut Problems) -> Vec<PathBuf> {
-    match std::fs::read_dir(dir) {
-        Ok(entries) => entries.filter_map(Result::ok).map(|e| e.path()).collect(),
-        Err(e) => {
-            problems.push(format!("can't read {}: {e}", dir.display()));
-            Vec::new()
-        }
-    }
-}
-
-fn collect_rust_files(dir: &Path, out: &mut Vec<PathBuf>, problems: &mut Problems) {
-    for path in read_dir(dir, problems) {
-        if path.is_dir() {
-            collect_rust_files(&path, out, problems);
-        } else if path.extension().is_some_and(|e| e == "rs") {
-            out.push(path);
-        }
     }
 }
 
@@ -294,18 +274,6 @@ impl<'ast> Visit<'ast> for Checker<'_> {
             self.check_const(&item.attrs, &item.ident, &item.ty);
         }
     }
-}
-
-/// Whether the attributes mark test-only code: `#[test]` or `#[cfg(test)]`.
-fn is_test(attrs: &[Attribute]) -> bool {
-    attrs.iter().any(|attr| {
-        attr.path().is_ident("test")
-            || (attr.path().is_ident("cfg")
-                && attr
-                    .meta
-                    .require_list()
-                    .is_ok_and(|list| list.tokens.to_string() == "test"))
-    })
 }
 
 /// The doc comment's lines, from `///` comments and `#[doc = "..."]` attributes.
