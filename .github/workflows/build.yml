@@ -1,4 +1,5 @@
 # Unsigned desktop build on Linux, Windows, and macOS: a compile-and-package smoke test (ADR-0005 Decision 7).
+# The macOS build reports its result but isn't part of the required `build` check (ADR-0009).
 # The workflow runs on every PR so that its required `build` check always reports. The native builds run only when
 # the PR touches something that goes into the app; otherwise they are skipped and `build` passes.
 name: build
@@ -56,10 +57,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, windows-2025-vs2026, macos-26]
+        os: [ubuntu-26.04, windows-2025-vs2026]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
-    steps:
+    steps: &desktop-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -92,7 +93,17 @@ jobs:
 
       - run: just build-desktop
 
-  # The single required status check (PLAN-0001/T10). Skipped native builds count as a pass.
+  # Not required, so `build` must not need it: GitHub often has no macOS runner free, and the job then fails without
+  # starting (ADR-0009). When it does run, a failure is real and needs fixing.
+  desktop-macos:
+    name: desktop (macos-26, not required)
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps: *desktop-steps
+
+  # The single required status check (PLAN-0001/T10). Skipped native builds count as a pass. macOS is left out (ADR-0009).
   build:
     name: build
     if: always()
@@ -100,7 +111,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
-      - name: Require the native builds to pass or be skipped
+      - name: Require the Linux and Windows builds to pass or be skipped
         env:
           CHANGES: ${{ needs.changes.result }}
           DESKTOP: ${{ needs.desktop.result }}

@@ -12,6 +12,7 @@ Process: [lifecycle.md § ADRs](../process/lifecycle.md#adrs-the-why) · Templat
 | [ADR-0006](0006-quantity-newtypes.md) | Quantity representation with hand-written newtypes (supersedes ADR-0003 Decision 1) | accepted | 2026-12-20 |
 | [ADR-0007](0007-change-scoped-ci.md) | Change-scoped CI checks (supersedes ADR-0005 Decision 7) | accepted | 2026-12-21 |
 | [ADR-0008](0008-code-organization.md) | Code organization by feature, with automated size and import checks | accepted | 2026-12-22 |
+| [ADR-0009](0009-macos-build-not-required.md) | The macOS desktop build is not a required check (amends ADR-0007) | proposed | 2026-12-22 |
 
 ## Anticipated decisions (not yet written)
 
