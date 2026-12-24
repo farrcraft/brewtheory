@@ -23,7 +23,6 @@ import { checkIos } from "./ios.ts";
 export const CARGO_DENY_VERSION = "0.22.3";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const windows = process.platform === "win32";
 
 interface Check {
   tool: string;
@@ -67,9 +66,8 @@ function checkPnpm(): Check[] {
   const manifest = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as { packageManager: string };
   const pinned = manifest.packageManager.replace(/^pnpm@/, "").split("+")[0] ?? "";
   const actual = run("pnpm --version");
-  const hint = windows
-    ? 'run `corepack enable pnpm --install-directory "$env:APPDATA\\npm"` (no admin rights needed)'
-    : "run `corepack enable pnpm`";
+  // Node 25 and later don't bundle Corepack. `--force` replaces the launchers an older Node's Corepack left behind.
+  const hint = "run `npm install -g --force corepack`";
   if (actual === null) {
     return [{ tool: "pnpm", ok: false, required: true, detail: `not found: ${hint}` }];
   }

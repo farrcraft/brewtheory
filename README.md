@@ -32,8 +32,8 @@ Every task runs through [`just`](https://just.systems). Install these first:
 - `just`: `winget install Casey.Just` (Windows), `brew install just` (macOS), or `cargo install --locked just`
 - [rustup](https://rustup.rs); the pinned Rust toolchain comes from `rust-toolchain.toml`
 - Node, at the version in `.node-version`
-- pnpm through Corepack: `corepack enable pnpm` (on Windows without admin rights:
-  `corepack enable pnpm --install-directory "$env:APPDATA\npm"`)
+- pnpm through Corepack, which Node no longer bundles: `npm install -g --force corepack`. This also installs the `pnpm`
+  command; `--force` replaces any launchers left by an older Node's Corepack.
 - `cargo install --locked cargo-deny@0.22.3`
 
 Then:
