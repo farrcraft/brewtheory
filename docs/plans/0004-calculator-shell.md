@@ -163,7 +163,7 @@ approved.
   `px` font sizes outside the tokens. Write the design system's usage rules into `docs/design/`.
 - **Verification:** tests of the lint with good and bad CSS; a test of the palette's contrast ratios; an E2E test that
   switches the appearance; the `mobile` workflow, run by hand on the branch
-- [ ] done (PR: #…)
+- [x] done (PR: #63)
 
 ### T3: Native probes
 - **ACs:** de-risks SPEC-0002/AC-3, AC-22, AC-23, AC-34
