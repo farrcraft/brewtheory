@@ -109,4 +109,10 @@ export default defineConfig(
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: globals.node },
   },
+
+  // The baseline check runs in webviews that are too old for the app, so it must stay an ES5 classic script.
+  {
+    files: ["apps/brewtheory/public/baseline.js"],
+    languageOptions: { ecmaVersion: 5, sourceType: "script", globals: globals.browser },
+  },
 );

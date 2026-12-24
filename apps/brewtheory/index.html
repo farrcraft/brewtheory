@@ -8,6 +8,21 @@
 
   <body>
     <div id="root"></div>
+    <!-- Shown by baseline.js when the system's webview is too old for the app. -->
+    <main id="outdated" hidden>
+      <h1>BrewTheory needs a newer web view</h1>
+      <p>
+        BrewTheory draws its screens with a part of your system that is out of date. Update it, then open the app again.
+      </p>
+      <ul>
+        <li><strong>Android:</strong> update Android System WebView and Chrome in the Play Store.</li>
+        <li><strong>Windows:</strong> update the Microsoft Edge WebView2 Runtime.</li>
+        <li><strong>macOS:</strong> install the latest system update.</li>
+        <li><strong>Linux:</strong> update WebKitGTK with your system's updates.</li>
+      </ul>
+      <p>Anything you saved in BrewTheory is still on this device.</p>
+    </main>
+    <script src="/baseline.js"></script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
