@@ -3,7 +3,7 @@ id: SPEC-0001
 title: Units, scales, and unit preferences
 status: accepted
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-24
 milestone: M1
 depends_on: []
 adrs: [ADR-0002, ADR-0003]
@@ -331,7 +331,7 @@ and E2E tests against the mock command layer.
 - **AC-28** Given an E2E run with the network blocked, then changing and reloading preferences makes no network request.
 - **AC-31** Given a volume field switched from L to gal, when the user takes the "use gal by default" action, then the
   volume preference becomes gal and every volume field of that size class shows gal; given a field switched without taking
-  the action, when the calculator is reopened or the app restarts, then the field is back in the preferred unit.
+  the action, when the app restarts, then the field is back in the preferred unit.
 
 ## UX notes
 - **Units settings.** One screen, reachable from anywhere in the app (where it lives is [SPEC-0002](../roadmap/M1-calculators.md#specs)'s
@@ -390,3 +390,5 @@ Q1 to Q5 were answered by the owner on 2026-12-15.
   BeerJSON 1.0 identifier (`measureable_units.json`, beerjson/beerjson commit 55f9f6c18b), except the volume rates:
   BeerJSON has no rate type, so they are `l/hr` and `gal/hr`, composed like BeerJSON's `g/l`. § Default units doesn't name
   the time unit; the core uses **minutes** in both systems, pending the owner's review.
+- 2026-12-24: corrected AC-31, approved by the owner with PLAN-0004 (its open question 1): a one-off unit switch lasts until
+  the app restarts, not until the calculator is reopened. This matches SPEC-0002 R-15 and AC-13.

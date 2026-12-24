@@ -1,7 +1,7 @@
 ---
 id: PLAN-0004
 title: Calculator shell, result scale, and unit screens
-status: draft
+status: approved
 created: 2026-12-24
 updated: 2026-12-24
 spec: SPEC-0002
@@ -382,30 +382,37 @@ so reverting T7 leaves at most an unread file behind and doesn't touch the unit 
 lowered again, because no release has shipped.
 
 ## Open questions
-For the owner. Approving the plan without other instructions takes the recommended answers.
+All answered by the owner on 2026-12-24, when they approved the plan: each takes the recommended option.
 
-1. [ ] **The specs disagree about one-off unit switches.** SPEC-0001 AC-31 says a switched field is back in the preferred unit
+1. [x] **The specs disagree about one-off unit switches.** SPEC-0001 AC-31 says a switched field is back in the preferred unit
    "when the calculator is reopened or the app restarts". SPEC-0002 R-15 and AC-13 keep the switch until the app restarts.
    **Recommended:** follow SPEC-0002, the later decision, and drop "the calculator is reopened or" from SPEC-0001 AC-31.
    This must be settled before T13.
-2. [ ] **Unreadable text after a restart.** SPEC-0002 R-15 says no input on screen is lost, but R-33 stores quantities, and "1.0.5"
+   **Answer (owner, 2026-12-24):** follow SPEC-0002. SPEC-0001 AC-31 is corrected.
+2. [x] **Unreadable text after a restart.** SPEC-0002 R-15 says no input on screen is lost, but R-33 stores quantities, and "1.0.5"
    isn't one. **Recommended:** keep it while the app runs, and restore the field empty after a restart. The alternative
    stores raw text too, which widens R-33.
-3. [ ] **How the browser build handles live typing.** **Recommended:** generated fixtures. They keep today's rule and add no build
+   **Answer (owner, 2026-12-24):** keep it while the app runs, and restore the field empty after a restart.
+3. [x] **How the browser build handles live typing.** **Recommended:** generated fixtures. They keep today's rule and add no build
    target, but free typing in `just dev` mostly has no answer. **Alternative:** the core as WebAssembly, which makes the browser build
    behave like the app. It needs an ADR, a new crate for the evaluation code, and a change to the fixtures rule in
    `CLAUDE.md`. It is worth revisiting when real calculators arrive.
-4. [ ] **Switching the unit of a field without a valid value.** Someone types "12" in an SG field, gets an error, and switches to
+   **Answer (owner, 2026-12-24):** generated fixtures.
+4. [x] **Switching the unit of a field without a valid value.** Someone types "12" in an SG field, gets an error, and switches to
    °P. SPEC-0001 R-18 says a switch converts, but there is no valid value to convert. **Recommended:** keep the text and read it
    in the new unit, which is what they meant.
-5. [ ] **WebViews below the baseline** (ADR-0010, item 7). **Recommended:** show a plain page that asks for a system or WebView update,
+   **Answer (owner, 2026-12-24):** keep the text and read it in the new unit.
+5. [x] **WebViews below the baseline** (ADR-0010, item 7). **Recommended:** show a plain page that asks for a system or WebView update,
    instead of a broken screen, and set the macOS minimum to 13.3, the release that brought Safari 16.4. The alternative is
    to raise the minimum versions only, which can't cover Android or Linux.
-6. [ ] **Appium for AC-34,** as [PLAN-0002 recommended](completed/0002-hello-calculator-spike.md#automating-spec-0002-ac-34).
+   **Answer (owner, 2026-12-24):** show the update page, and set the macOS minimum to 13.3.
+6. [x] **Appium for AC-34,** as [PLAN-0002 recommended](completed/0002-hello-calculator-spike.md#automating-spec-0002-ac-34).
    **Recommended:** yes, as a dev dependency used only by the `mobile` workflow.
+   **Answer (owner, 2026-12-24):** yes.
 
 ## Changelog
 - 2026-12-24: drafted
+- 2026-12-24: approved by the owner, with the recommended answer to each open question
 
 ## Retro (on completion)
 n/a until the plan is done.
