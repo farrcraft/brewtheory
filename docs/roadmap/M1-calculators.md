@@ -56,7 +56,7 @@ In delivery order. IDs are reserved here; each spec is drafted in its own sessio
 | SPEC-0006 | Yeast calculators | Pitch rate, yeast starter sizing | SPEC-0001, SPEC-0002 | not drafted |
 
 **Plans:** [PLAN-0003](../plans/completed/0003-units-scales-and-preferences.md) (done 2026-12-22) delivers SPEC-0001 below the UI: the core,
-persistence, and commands. [PLAN-0004](../plans/0004-calculator-shell.md) (draft) delivers SPEC-0002, builds SPEC-0001's
+persistence, and commands. [PLAN-0004](../plans/0004-calculator-shell.md) (approved) delivers SPEC-0002, builds SPEC-0001's
 screens, and finishes its UI-level ACs.
 
 **Why six specs rather than four groups:** the [lifecycle](../process/lifecycle.md#specs-the-what) gives cross-cutting
