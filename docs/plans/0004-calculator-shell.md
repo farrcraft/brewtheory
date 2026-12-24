@@ -1,0 +1,411 @@
+---
+id: PLAN-0004
+title: Calculator shell, result scale, and unit screens
+status: draft
+created: 2026-12-24
+updated: 2026-12-24
+spec: SPEC-0002
+milestone: M1
+adrs: [ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0010]
+---
+
+# PLAN-0004: Calculator shell, result scale, and unit screens
+
+## Scope
+This plan delivers all of [SPEC-0002](../specs/0002-calculator-shell-and-brew-day-ergonomics.md), **AC-1 to AC-42**. It also
+finishes the UI half of [SPEC-0001](../specs/0001-units-scales-and-preferences.md) that
+[PLAN-0003](completed/0003-units-scales-and-preferences.md#scope) left open: **AC-14, AC-15, AC-17, AC-19, AC-21 to AC-24,
+AC-28, and AC-31**. When it is done, both specs can become `implemented`.
+
+It also does ADR-0010's [work for this plan](../adr/0010-ui-components-and-styling.md#consequences): tokens, fonts, shared
+components, the token check, the browser baseline, and the native checks.
+
+**Out of scope:**
+- **Real calculators.** They come with SPEC-0003 to SPEC-0006. This plan builds two reference calculators, which release
+  builds don't contain. Until SPEC-0003's plan adds the first real one, a release build's home screen has no calculators.
+- **The mobile performance budget ADR.** The first real calculator gives it something to measure.
+- **Release signing and Android's `INTERNET` permission,** which belong to the release ADR.
+
+## Approach
+
+### Decisions that need an ADR first
+[ADR-0004](../adr/0004-ui-framework.md) left its UI architecture follow-up open (routing, async state, forms). T1 writes it as
+**ADR-0011**, and no UI task starts until it is merged. The rest of this plan assumes these answers. If the ADR decides
+otherwise, the plan is corrected before T8.
+
+| Question | Assumed answer | Why |
+|---|---|---|
+| Navigation | A small router of our own on the browser's History API | There are four kinds of screen. Wry's Android back handler already calls the WebView's `goBack` when it has history (`WryActivity.kt`, wry 0.58.2), so history entries should make R-3 work without native code |
+| Open sheets | Opening one adds a history entry, so back closes the sheet before it leaves the screen | ADR-0010 asks for Android back to close the dialog |
+| Shared state | React context and hooks, with no state or query library | All data is local. There is nothing to cache, retry, or refetch |
+| Code splitting | The calculator, Units, and About screens load as separate chunks | ADR-0004 asks for it from the start |
+
+### Where the code lives
+| Part | Place | Notes |
+|---|---|---|
+| Scale geometry and labels | `bt-calc`, `scale.rs` | R-37: a domain rule that needs the formatter |
+| Reading a number without its limits, and formatting one without its unit | `bt-units` | Needed by restored inputs, and by fields and the plate, which show the unit apart |
+| What a calculator *is*, and how one is evaluated | App crate, new shared module `calculator/` | Added to `SHARED` in `xtask/src/structure/imports.rs`. Features don't import each other, so the types they share must sit below them |
+| List, evaluate, and stored-state commands | App crate, feature `calculators/` | Knows only the registry |
+| Reference calculators | App crate, feature `reference/` | Compiled only with `debug_assertions` |
+| The registry | Composed in `lib.rs` | Each later spec adds its feature's definitions here |
+| Screens | `src/features/`: `home`, `calculator`, `units`, `about` | |
+| Controls, navigation, and message texts | `src/components/`, `src/navigation/`, `src/messages/` | Shared, so they import no feature |
+
+**A definition is data plus a pure function.** It holds R-32's items: name, group, description, inputs, results, models,
+formula metadata, and scales. The function takes valid quantities and returns results from `bt-calc`. Definitions carry
+their English names, labels, and help text. Errors, warnings, and notes still cross as codes, and the UI holds their texts.
+
+### One command evaluates a calculator
+`evaluate_calculator` takes the whole form and returns the whole screen's state. A single answer can't mix old and new
+values, which is the simplest way to keep R-11's promise that a stale result is never shown.
+
+**Request:** the calculator's id; for each input, an entry and an optional unit; for each result, an optional unit and model.
+- An entry is **typed** (raw text) or **held** (a `{ value, unit }` quantity). A field is typed while the brewer edits it. A
+  unit switch, a preference change, or a restore makes it held. The core always converts the held original, so repeated
+  switching can't drift (SPEC-0001 R-8).
+- A missing unit means the preferred one, and a missing model means the brewer's default or else the recommended one. The
+  core resolves both, not the UI.
+
+**Answer:**
+- For each input: its text, unit, quantity if the text is a number, and error if there is one.
+- For each result: its state (a value, the missing inputs, or blocked by an invalid input), number, unit label, warnings, model
+  and whether that is recommended or the brewer's default, formula detail, and scale. The scale is there in every state (R-41).
+
+**In the UI,** only the answer to the latest request is used. While one is on its way the last answer stays for at most
+300 ms, then the result shows "calculating". A failed command shows the generic message, never the previous result.
+
+### The scale
+`bt-calc` gets a `ScaleSpec` (ends, numbered steps, and minor graduations for one unit) and a function that returns a
+`Scale`: labels and graduations with positions in percent, the marker, and the untested regions.
+- **The marker** is a position plus `within`, `below`, or `above`. The last two draw an arrowhead at the end (R-39).
+- **Untested regions** come only from a validated range on the result's own quantity (R-40).
+- **The UI does no arithmetic.** It passes the percentages to CSS custom properties through the DOM's style API, which our
+  security policy should allow. T11 confirms this under the real policy.
+
+### Reference calculators
+The spec describes the reference calculator as part of the mock layer. It has to exist in Rust, because the mock answers
+only what a real command answered (`mock_fixtures`), and AC-34 runs it on a phone. It is labelled as a test tool, and its
+formula says it isn't a brewing formula.
+
+| | Reference A | Reference B |
+|---|---|---|
+| Inputs | Volume (large, default 20 L) and gravity | Gravity |
+| Primary result | A temperature from both inputs, with two models, a scale in °C and °F, and a validated range on the result for one model | Gravity in °P, with one model and no scale |
+| Secondary result | Gravity in °P: a real unit conversion that depends only on gravity | none |
+| Warning range | Gravity, 1.000–1.129 SG | the same |
+| Covers | Most ACs, including AC-8 (an independent result) and AC-11 (a conversion's detail) | AC-18 (one model), AC-19 (the same string on two screens), AC-35 (no scale) |
+
+They sit in a "Development" group after the four M1 groups. Empty groups are hidden.
+
+### Stored calculator state
+A second versioned file, `calculators.json`, sits beside `preferences.json`. It holds each calculator's inputs as
+`{ value, unit }` and the default models (R-33). The atomic write moves out of `PreferencesStore` into a shared module.
+- **One bad entry affects one calculator** (R-35), unlike the preferences, where it rejects the document. An unknown
+  version empties the whole state.
+- **Every change is saved without a timer** (R-15). One save runs at a time, and the latest state waits behind it, so fast
+  typing doesn't queue up disk writes.
+- **An out-of-range value is stored and restored with its error** (R-34). If it can't be converted to the preferred unit, it
+  is shown in the unit it was entered in.
+- **Unreadable text such as "1.0.5" isn't stored,** because it isn't a quantity ([open question 2](#open-questions)).
+
+### Mocks and live typing
+PLAN-0002 left this open: results update on every keystroke, and the mock knows only recorded answers.
+- **Fixtures are generated.** The Rust side lists the requests, including each prefix of a typed value ("1", "1.", "1.0"), and
+  a new `just fixtures` recipe runs them through the real functions and writes the answers. `mock_fixtures` fails if the
+  committed files are stale, as `bindings-check` does. The preferences fixtures move to it too.
+- **An unrecorded input** in `just dev` says that the mock has no answer for it.
+- **The mock stores calculator state** in `localStorage` and returns it as saved. It stores and looks up, and computes nothing.
+- **The mock and its fixtures load as a separate chunk,** so the native app doesn't load them at startup.
+
+The alternative, compiling the core to WebAssembly for the browser build, is in [open question 3](#open-questions).
+
+### Accessibility and layout checks
+T9 adds one E2E helper that runs AC-19 to AC-23's checks on a screen: target sizes and spacing, text sizes, contrast, axe, and
+horizontal scrolling, at both test sizes and appearances. Every later UI task adds its screen or state to it, so problems
+show up with the screen that causes them.
+
+## Affected areas
+| Path | Change |
+|---|---|
+| `crates/bt-units/`, `crates/bt-calc/` | Number reading and formatting helpers; `scale.rs` |
+| `apps/brewtheory/src-tauri/src/` | `calculator/`, `calculators/`, `reference/`, a shared atomic write; commands, capability, and `build.rs` |
+| `apps/brewtheory/src/` | Styles, fonts, components, navigation, messages, features, command client; the spike screen is deleted |
+| `apps/brewtheory/e2e/` | New specs and the ergonomics helper; the spike's specs are deleted |
+| `apps/brewtheory/vite.config.ts`, Tauri config, `gen/apple` | Build target; iOS deployment target 16.4 |
+| `eslint.config.js`, `tools/repo-tools/`, `xtask/`, `justfile` | Token and arithmetic checks, license list, shared module, `just fixtures` |
+| `.github/workflows/mobile.yml` | Native smoke test |
+| `docs/` | ADR-0011, design rules, this plan, index and spec updates |
+
+## Tasks
+Each task is one agent session and one PR. T1, T2, and T4 can start as soon as the plan is
+approved.
+
+**SPEC-0003's plan can start once T10 and T11 are merged.** The remaining tasks don't change how a calculator is defined.
+
+### Phase 1: foundations
+
+### T1: ADR-0011, UI architecture
+- **ACs:** none directly; enables SPEC-0002/AC-2 to AC-4
+- **Depends on:** none
+- **Parallel:** true
+- **Work:** compare at least two options each for navigation and shared state, and settle the table
+  [above](#decisions-that-need-an-adr-first). Record the React conventions agents need. Update this plan if an answer differs.
+- **Verification:** `just docs-lint`; the owner's merge accepts it
+- [ ] done (PR: #…)
+
+### T2: Tokens, fonts, and the browser baseline
+- **ACs:** SPEC-0002/AC-27; groundwork for AC-20 and AC-21
+- **Depends on:** none
+- **Parallel:** true
+- **Work:** `tokens.css` with ADR-0010's palette, type, and spacing; the four Barlow files with their license; the Vite build
+  target; iOS 16.4 in the Tauri config and the Xcode project. Replace `index.css`. Add the lint that rejects raw colors and
+  `px` font sizes outside the tokens. Write the design system's usage rules into `docs/design/`.
+- **Verification:** tests of the lint with good and bad CSS; a test of the palette's contrast ratios; an E2E test that
+  switches the appearance; the `mobile` workflow, run by hand on the branch
+- [ ] done (PR: #…)
+
+### T3: Native probes
+- **ACs:** de-risks SPEC-0002/AC-3, AC-22, AC-23, AC-34
+- **Depends on:** T2
+- **Parallel:** true
+- **Work:** throwaway pages on the Android emulator and the iOS simulator that answer four questions. Record the answers here.
+  1. Does Android back follow `history.pushState` entries, and close a `<dialog>`?
+  2. Does `rem` text follow the system's text size? WKWebView may need `font: -apple-system-body` on the root element, which would also
+     change the default root size.
+  3. How much of the 254 px plate stays visible at 360 × 640 with the keyboard open, and does a sticky plate work?
+  4. Which system setting is the largest one up to 200 % on each platform?
+
+  It also adds the message for a WebView below the baseline ([open question 5](#open-questions)).
+- **Verification:** screenshots and measurements in the changelog. iOS needs the owner's Mac or a CI run
+- [ ] done (PR: #…)
+
+### Phase 2: the core and the boundary
+
+### T4: The result scale in the core
+- **ACs:** SPEC-0002/AC-36 to AC-39 (core half)
+- **Depends on:** none
+- **Parallel:** true
+- **Work:** `ScaleSpec`, `Scale`, and the `bt-units` helpers for reading and formatting a bare number.
+- **Verification:** unit tests for the ends, a value beyond each end, untested regions, and locale; property tests that
+  positions stay within 0–100 % and keep the order of values
+- [ ] done (PR: #…)
+
+### T5: Calculator definitions and evaluation
+- **ACs:** SPEC-0002/AC-6 to AC-9, AC-15 to AC-18, AC-39 (logic); SPEC-0001/AC-14, AC-15, AC-23, AC-24 (logic)
+- **Depends on:** T4
+- **Parallel:** true
+- **Work:** the shared `calculator/` module (definition types, evaluation, registry) and the two reference calculators.
+- **Verification:** Rust tests of every result state, typed and held entries, unit and model resolution, and the group order;
+  a test that a release registry has no reference calculators
+- [ ] done (PR: #…)
+
+### T6: Commands and generated fixtures
+- **ACs:** SPEC-0002/AC-1, AC-7, AC-10, AC-11 (boundary)
+- **Depends on:** T5
+- **Parallel:** false
+- **Work:** `list_calculators` and `evaluate_calculator` with their DTOs, bindings, and client. `just fixtures`, the stale check, and
+  the mock as a separate chunk. Move the preferences fixtures to the generator.
+- **Verification:** `mock_fixtures`; mock tests; the native bundle's first chunk contains no fixtures
+- [ ] done (PR: #…)
+
+### T7: Stored calculator state
+- **ACs:** SPEC-0002/AC-13, AC-31 to AC-33 (storage)
+- **Depends on:** T6
+- **Parallel:** true
+- **Work:** the shared atomic write, the `calculators.json` document and store, commands to load state, save inputs, and set or
+  reset a default model, and the mock's storage.
+- **Verification:** Rust tests in a temporary directory: round trip, corrupt file, unknown version, one bad calculator, an
+  unknown model, and an out-of-range input
+- [ ] done (PR: #…)
+
+### Phase 3: the interface
+
+### T8: Shared components
+- **ACs:** SPEC-0002/AC-14, AC-15, AC-26; SPEC-0001/AC-14, AC-15 (component half)
+- **Depends on:** T1, T2
+- **Parallel:** true
+- **Work:** button, number field, unit button, radio rows, sheet, message, and icons. The texts for every error, warning, and
+  conversion-note code, with the generic fallback.
+- **Verification:** component tests, including `inputmode` with and without negatives (iOS's decimal keyboard has no minus sign, so
+  negative fields need another mode); a Rust-backed test that every known code has a text; Playwright for the sheet's
+  focus, Escape, and focus return
+- [ ] done (PR: #…)
+
+### T9: Navigation, the home screen, and the ergonomics checks
+- **ACs:** SPEC-0002/AC-1, AC-2, AC-3; AC-19 to AC-23 for home
+- **Depends on:** T1, T3, T6, T8
+- **Parallel:** false
+- **Work:** the router, the home screen, a calculator route, and startup. Delete the spike screen and its tests. Add
+  `@axe-core/playwright` and the ergonomics helper.
+- **Verification:** component test with calculators in all groups; E2E for opening, home, and browser back; the helper, with
+  its own tests on pages that break each rule; `mobile` still finds the UI
+- [ ] done (PR: #…)
+
+### T10: The calculator screen
+- **ACs:** SPEC-0002/AC-6 to AC-9, AC-14 to AC-16, AC-22, AC-25; SPEC-0001/AC-14, AC-15, AC-19
+- **Depends on:** T9
+- **Parallel:** false
+- **Work:** fields, the plate with its value, unit, and model, secondary results, empty, error, and warning states, live updates,
+  the live region, and phone and desktop layouts.
+- **Verification:** component tests with delayed and reordered answers, and with a failed command; E2E typing on both
+  reference calculators; the ergonomics helper
+- [ ] done (PR: #…)
+
+### T11: The scale on the plate
+- **ACs:** SPEC-0002/AC-35 to AC-42
+- **Depends on:** T10
+- **Parallel:** true
+- **Work:** the track, liquid, graduations, numbers, marker, arrowhead, and untested pattern. Fewer numbers when space is short,
+  always keeping both ends.
+- **Verification:** component tests from fixtures; E2E for overlap, equal height with and without a value, focus, and the
+  accessibility tree; a run under the app's security policy. AC-36's model change and AC-37's unit switch are tested here
+  by command arguments, and end to end in T12 and T13
+- [ ] done (PR: #…)
+
+### T12: Formula detail and models
+- **ACs:** SPEC-0002/AC-10, AC-11, AC-16 to AC-18, AC-33, AC-36; SPEC-0001/AC-17
+- **Depends on:** T7, T10
+- **Parallel:** true
+- **Work:** the detail sheet, the model choice, "use this model by default", and "Reset to recommended model".
+- **Verification:** component tests for one and two models and for a conversion; E2E for switching, reloading, and closing with back
+- [ ] done (PR: #…)
+
+### T13: Units
+- **ACs:** SPEC-0002/AC-4, AC-37; SPEC-0001/AC-21 to AC-24, AC-28, AC-31
+- **Depends on:** T10
+- **Parallel:** true
+- **Work:** the Units screen, the per-field unit sheet on inputs and results, and "use this unit by default". Every open
+  calculator redisplays after a preference change.
+- **Verification:** component tests; E2E for the switch there and back, overrides, the way back to the same inputs, and a German
+  locale, with the network blocked; the ergonomics helper
+- [ ] done (PR: #…)
+
+### T14: Restore and Clear
+- **ACs:** SPEC-0002/AC-12, AC-13, AC-31, AC-32
+- **Depends on:** T7, T13
+- **Parallel:** false
+- **Work:** load and save inputs, keep one-off switches in memory, and Clear with Undo for at least 10 seconds or until the next edit.
+- **Verification:** component tests with fake timers; E2E that reloads without warning, right after a keystroke; E2E with corrupt
+  stored state; a restart of the real app on Windows and the Android emulator
+- [ ] done (PR: #…)
+
+### T15: About and third-party licenses
+- **ACs:** SPEC-0002/AC-5
+- **Depends on:** T9
+- **Parallel:** true
+- **Work:** the About screen, and a repo tool that collects the names, versions, and license texts of the crates, npm packages, and
+  fonts that ship. It runs as part of the UI build, so dependency updates don't leave a committed list stale.
+- **Verification:** tool tests, including a failure when a shipped package has no license text; component test; E2E; the
+  ergonomics helper
+- [ ] done (PR: #…)
+
+### Phase 4: finish
+
+### T16: Whole-app checks
+- **ACs:** SPEC-0002/AC-19 to AC-24, AC-28 to AC-30; SPEC-0001/AC-28
+- **Depends on:** T11 to T15
+- **Parallel:** false
+- **Work:** the complete screen matrix, with sheets open and with warnings and errors showing; 200 % text; landscape; a keyboard-only
+  run; every screen with the network blocked. A lint for AC-30 that rejects rounding and number parsing (`toFixed`, `Math`,
+  `parseFloat`, `Number()`) and arithmetic in the calculator and units features.
+- **Verification:** `just e2e` on both engines; lint tests with good and bad code
+- [ ] done (PR: #…)
+
+### T17: Native smoke test, and close
+- **ACs:** SPEC-0002/AC-3 (Android back), AC-31 (ended by the system), AC-34
+- **Depends on:** T14, T16
+- **Parallel:** false
+- **Work:** an Appium test in the `mobile` workflow on both platforms, on Reference A, plus Android back and a restore after the
+  app is killed. Then fill in the retro, set both specs to `implemented`, and close the plan.
+- **Verification:** a green `mobile` run on the branch, and a red one with a deliberate layout fault
+- [ ] done (PR: #…)
+
+## Test strategy
+E2E runs on Chromium and WebKit against the browser build with mocks. Expected values come from generated fixtures, so none are
+written by hand in TypeScript.
+
+**SPEC-0002**
+
+| AC | Verification |
+|---|---|
+| AC-1 to AC-3 | Component and E2E (T9); Android back natively (T17) |
+| AC-4 | E2E (T13) |
+| AC-5 | Component and E2E (T15) |
+| AC-6 to AC-9 | Rust (T5), component and E2E (T10) |
+| AC-10, AC-11 | Rust (T6), component and E2E (T12) |
+| AC-12, AC-13 | Component and E2E (T14) |
+| AC-14, AC-15 | Component (T8), E2E (T10) |
+| AC-16 to AC-18 | Rust (T5), component and E2E (T12) |
+| AC-19 to AC-23 | Ergonomics helper on each screen (from T9), full matrix (T16) |
+| AC-24 | Keyboard-only E2E (T16) |
+| AC-25 | Component and E2E: the live region's text, and focus (T10). A manual screen-reader pass is noted in T16's PR |
+| AC-26 | Component: input attributes (T8) |
+| AC-27 | E2E with an emulated appearance change (T2) |
+| AC-28, AC-29 | E2E (T16) |
+| AC-30 | Lint (T16) |
+| AC-31, AC-32 | Rust (T7), E2E (T14); AC-31 natively (T17) |
+| AC-33 | Rust (T7), E2E (T12) |
+| AC-34 | Appium in `mobile` (T17) |
+| AC-35 to AC-42 | Rust (T4, T5), component and E2E (T11); AC-36 and AC-37 end to end (T12, T13) |
+
+**SPEC-0001, the UI half**
+
+| AC | Verification |
+|---|---|
+| AC-14, AC-15 | Component (T8), E2E (T10) |
+| AC-17 | Component and E2E: the conversion's formula detail (T12) |
+| AC-19 | E2E: the same gravity on both reference calculators (T10) |
+| AC-21 to AC-24, AC-31 | Component and E2E (T13) |
+| AC-28 | E2E with the network blocked (T13, T16) |
+
+## Risks & mitigations
+- **The shell becomes the next infrastructure rabbit hole.** Seventeen PRs is a lot. Mitigation: SPEC-0003's plan can start after
+  T11, and the reference calculators stay at two.
+- **The evaluation model doesn't fit a real calculator.** Two invented calculators prove little. Mitigation: T5 checks the
+  definition types on paper against SPEC-0004's refractometer and SPEC-0005's bottle estimator, whose results may not be
+  one quantity each, and notes the gaps in this plan.
+- **System text size doesn't reach the WebView on iOS.** Mitigation: T3 finds out before any screen is built.
+- **The plate and the keyboard don't fit on a small phone.** R-26's "stay visible" is a SHOULD. Mitigation: T3 measures it, and
+  the plate can shrink while a field has focus.
+- **Generated fixtures grow large.** Mitigation: compact JSON, only the typing sequences that tests use, and the size
+  reported in T6's PR.
+- **Appium is slow or flaky.** `mobile` isn't a required check. Mitigation: time-box it to one session. The fallback is to extend
+  `mobile-smoke.ts`, which can't check the iOS keyboard, so the owner would have to accept that gap in AC-34.
+- **Task size.** T5, T6, T8, and T10 are the most likely to pass 400 changed lines. Each splits at a natural seam, recorded in
+  the changelog: T5 into engine and reference calculators, T6 into commands and generator, T8 into controls and texts, and T10
+  into fields and results.
+
+## Rollback
+Each task is one PR and reverts cleanly, later ones first. Nothing leaves the device. `calculators.json` is a new, versioned file,
+so reverting T7 leaves at most an unread file behind and doesn't touch the unit preferences. The iOS deployment target can be
+lowered again, because no release has shipped.
+
+## Open questions
+For the owner. Approving the plan without other instructions takes the recommended answers.
+
+1. [ ] **The specs disagree about one-off unit switches.** SPEC-0001 AC-31 says a switched field is back in the preferred unit
+   "when the calculator is reopened or the app restarts". SPEC-0002 R-15 and AC-13 keep the switch until the app restarts.
+   **Recommended:** follow SPEC-0002, the later decision, and drop "the calculator is reopened or" from SPEC-0001 AC-31.
+   This must be settled before T13.
+2. [ ] **Unreadable text after a restart.** SPEC-0002 R-15 says no input on screen is lost, but R-33 stores quantities, and "1.0.5"
+   isn't one. **Recommended:** keep it while the app runs, and restore the field empty after a restart. The alternative
+   stores raw text too, which widens R-33.
+3. [ ] **How the browser build handles live typing.** **Recommended:** generated fixtures. They keep today's rule and add no build
+   target, but free typing in `just dev` mostly has no answer. **Alternative:** the core as WebAssembly, which makes the browser build
+   behave like the app. It needs an ADR, a new crate for the evaluation code, and a change to the fixtures rule in
+   `CLAUDE.md`. It is worth revisiting when real calculators arrive.
+4. [ ] **Switching the unit of a field without a valid value.** Someone types "12" in an SG field, gets an error, and switches to
+   °P. SPEC-0001 R-18 says a switch converts, but there is no valid value to convert. **Recommended:** keep the text and read it
+   in the new unit, which is what they meant.
+5. [ ] **WebViews below the baseline** (ADR-0010, item 7). **Recommended:** show a plain page that asks for a system or WebView update,
+   instead of a broken screen, and set the macOS minimum to 13.3, the release that brought Safari 16.4. The alternative is
+   to raise the minimum versions only, which can't cover Android or Linux.
+6. [ ] **Appium for AC-34,** as [PLAN-0002 recommended](completed/0002-hello-calculator-spike.md#automating-spec-0002-ac-34).
+   **Recommended:** yes, as a dev dependency used only by the `mobile` workflow.
+
+## Changelog
+- 2026-12-24: drafted
+
+## Retro (on completion)
+n/a until the plan is done.
