@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { NO_FIXTURE_CODE, type Fixture } from "../fixture";
+import { NO_FIXTURE_CODE, type Fixture, type MockSession } from "../fixture";
 import { createMockUnits, unitsFixtures } from "./mock";
 
 /** What the client must answer for a fixture. */
 const expected = <T>({ ok, error }: Fixture<unknown, T>) =>
   error === undefined ? { status: "ok", data: ok } : { status: "error", error };
 
-const clientFor = (fixture: { decimalSeparator: string }) => createMockUnits(unitsFixtures, fixture.decimalSeparator);
+const clientFor = (session: MockSession) => createMockUnits(unitsFixtures, session);
 
 describe("createMockUnits", () => {
   it.each(unitsFixtures.parseQuantity)("answers parseQuantity from its fixture: $name", async (fixture) => {
@@ -25,21 +25,21 @@ describe("createMockUnits", () => {
   });
 
   it("answers null for an exact conversion, not a missing fixture", async () => {
-    expect(await createMockUnits(unitsFixtures, ".").conversionInfo("volume_large", "l", "gal")).toEqual({
+    expect(await clientFor({ decimalSeparator: "." }).conversionInfo("volume_large", "l", "gal")).toEqual({
       status: "ok",
       data: null,
     });
   });
 
   it("answers for the locale it is given", async () => {
-    const convert = (separator: string) =>
-      createMockUnits(unitsFixtures, separator).convertQuantity({ value: 5, unit: "gal" }, "volume_large", "l");
+    const convert = (decimalSeparator: string) =>
+      clientFor({ decimalSeparator }).convertQuantity({ value: 5, unit: "gal" }, "volume_large", "l");
     expect(await convert(".")).toMatchObject({ data: { display: "18.93 L" } });
     expect(await convert(",")).toMatchObject({ data: { display: "18,93 L" } });
   });
 
   it("reports arguments it has no fixture for, and never computes an answer", async () => {
-    const client = createMockUnits(unitsFixtures, ".");
+    const client = clientFor({ decimalSeparator: "." });
     expect(await client.parseQuantity("1.06", "gravity", "sg")).toEqual({
       status: "error",
       error: { code: NO_FIXTURE_CODE, params: { text: "1.06", kind: "gravity", unit: "sg" } },

@@ -122,7 +122,7 @@ mod tests {
             br#"{ "version": 1, "system": "imperial", "overrides": {} }"#,
             br#"{ "version": 1, "system": "us", "overrides": { "volume": "l" } }"#,
             br#"{ "version": 1, "system": "us", "overrides": { "gravity": "xyz" } }"#,
-            br#"{ "version": 1, "system": "us", "overrides": { "gravity": "srm" } }"#,
+            br#"{ "version": 1, "system": "us", "overrides": { "gravity": "SRM" } }"#,
         ];
         for content in files {
             let shown = String::from_utf8_lossy(content);

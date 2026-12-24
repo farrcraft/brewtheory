@@ -1,4 +1,5 @@
 import type { AppInfo, ErrorDto, ParamDto, QuantityDto, WarningDto } from "../bindings/commands";
+import type { PreferencesClient } from "./preferences/client";
 import type { UnitsClient } from "./units/client";
 
 export type { AppInfo, ErrorDto, ParamDto, QuantityDto, WarningDto };
@@ -13,5 +14,6 @@ export interface CommandClient {
   /** Which implementation this is. The UI flags mock data so it is never mistaken for real data. */
   readonly kind: "tauri" | "mock";
   appInfo(): Promise<AppInfo>;
+  readonly preferences: PreferencesClient;
   readonly units: UnitsClient;
 }

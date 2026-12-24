@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { useCommands, type AppInfo } from "./commands";
 import { HelloCalculator } from "./HelloCalculator";
+import { deviceLocale } from "./locale";
 
 type AppInfoState = { status: "loading" } | { status: "ready"; info: AppInfo } | { status: "error" };
 
+type PreferencesState = "loading" | "ready" | "error";
+
 export function App() {
   const commands = useCommands();
+  const [preferences, setPreferences] = useState<PreferencesState>("loading");
   const [state, setState] = useState<AppInfoState>({ status: "loading" });
 
   useEffect(() => {
@@ -18,6 +22,9 @@ export function App() {
         if (current) setState({ status: "error" });
       },
     );
+    void commands.preferences.loadPreferences(deviceLocale()).then((result) => {
+      if (current) setPreferences(result.status === "ok" ? "ready" : "error");
+    });
     return () => {
       current = false;
     };
@@ -38,7 +45,9 @@ export function App() {
           <p>Version {state.info.version}</p>
         </>
       )}
-      <HelloCalculator />
+      {preferences === "error" && <p role="alert">Couldn't load your unit preferences.</p>}
+      {/* Numbers are formatted for the locale that loading sets. A failure leaves the defaults, which still work. */}
+      {preferences !== "loading" && <HelloCalculator />}
     </main>
   );
 }

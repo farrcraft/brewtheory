@@ -1,5 +1,5 @@
 import type { QuantityDto } from "../../bindings/commands";
-import { answer, type Fixture } from "../fixture";
+import { answer, type Fixture, type MockSession } from "../fixture";
 import type { ConversionInfo, ConvertedQuantity, ParsedQuantity, UnitsClient } from "./client";
 import conversionInfoJson from "./fixtures/conversion-info.json";
 import convertQuantityJson from "./fixtures/convert-quantity.json";
@@ -16,9 +16,9 @@ export const unitsFixtures = {
   conversionInfo: conversionInfoJson as Fixture<{ kind: string; from: string; to: string }, ConversionInfo | null>[],
 };
 
-/** Serves the units fixtures recorded for a locale that uses `decimalSeparator`. */
-export function createMockUnits(fixtures: typeof unitsFixtures, decimalSeparator: string): UnitsClient {
-  const inLocale = (fixture: { decimalSeparator: string }) => fixture.decimalSeparator === decimalSeparator;
+/** Serves the units fixtures recorded for the `session`'s locale. */
+export function createMockUnits(fixtures: typeof unitsFixtures, session: Readonly<MockSession>): UnitsClient {
+  const inLocale = (fixture: { decimalSeparator: string }) => fixture.decimalSeparator === session.decimalSeparator;
   return {
     parseQuantity: (text, kind, unit) =>
       answer(

@@ -4,4 +4,6 @@ import { afterEach } from "vitest";
 
 afterEach(() => {
   cleanup();
+  // The mock client keeps the preferences there.
+  localStorage.clear();
 });

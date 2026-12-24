@@ -146,7 +146,7 @@ All of it runs in `just lint`, so it is part of `just check`.
 
 ## References
 - [ADR-0003](0003-rust-core-conventions.md) Decision 5, [ADR-0004](0004-ui-framework.md) § Decision and Follow-ups
-- [PLAN-0003](../plans/0003-units-scales-and-preferences.md) T6 and T7
+- [PLAN-0003](../plans/completed/0003-units-scales-and-preferences.md) T6 and T7
 - Clippy lint list: `too_many_lines` (pedantic), `cognitive_complexity` (nursery)
 - ESLint rules: `max-lines`, `max-lines-per-function`, `complexity`, `no-restricted-imports`
 

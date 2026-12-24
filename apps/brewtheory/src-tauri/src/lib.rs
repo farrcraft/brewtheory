@@ -9,7 +9,7 @@
 mod app_info;
 pub mod boundary;
 pub mod preferences;
-mod session;
+pub mod session;
 pub mod units;
 
 use std::path::Path;
@@ -35,7 +35,12 @@ fn specta_builder() -> Builder<tauri::Wry> {
         app_info::app_info,
         units::commands::parse_quantity,
         units::commands::convert_quantity,
-        units::commands::conversion_info
+        units::commands::conversion_info,
+        preferences::commands::load_preferences,
+        preferences::commands::set_unit_system,
+        preferences::commands::set_unit_override,
+        preferences::commands::clear_unit_override,
+        preferences::commands::reset_unit_overrides
     ])
 }
 

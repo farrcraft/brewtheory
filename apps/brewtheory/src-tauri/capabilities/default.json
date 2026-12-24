@@ -3,5 +3,15 @@
   "identifier": "default",
   "description": "The main window may call only the app's own commands. Add a permission here only when a feature needs it.",
   "windows": ["main"],
-  "permissions": ["allow-app-info", "allow-parse-quantity", "allow-convert-quantity", "allow-conversion-info"]
+  "permissions": [
+    "allow-app-info",
+    "allow-parse-quantity",
+    "allow-convert-quantity",
+    "allow-conversion-info",
+    "allow-load-preferences",
+    "allow-set-unit-system",
+    "allow-set-unit-override",
+    "allow-clear-unit-override",
+    "allow-reset-unit-overrides"
+  ]
 }
