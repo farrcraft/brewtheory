@@ -17,6 +17,10 @@ test("shows app info from mock commands, and keeps working offline after the fir
   await expect(page.getByRole("heading", { name: "BrewTheory" })).toBeVisible();
   await expect(page.getByText("Version 0.0.0-mock")).toBeVisible();
   await expect(page.getByRole("status")).toHaveText(/Mock commands/);
+  // The first load includes the fonts, which the browser fetches once the text that uses them is on the page.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
 
   // With the network gone the loaded app keeps working: nothing it already did needs a retry or a fetch.
   // (A cold start offline is covered by the native app, whose assets are local; see ADR-0002.)

@@ -11,6 +11,7 @@ The project is being **rebuilt from scratch**. Current milestone: **M0 Discovery
 - **Rust core** in layered crates `bt-units` → `bt-calc` → (`bt-domain`) → app crate ([ADR-0003](docs/adr/0003-rust-core-conventions.md))
 - **React + TypeScript + Vite** UI in the Tauri webview ([ADR-0004](docs/adr/0004-ui-framework.md)): native HTML elements,
   CSS Modules, and design tokens ([ADR-0010](docs/adr/0010-ui-components-and-styling.md)).
+  Tokens and usage rules: [docs/design/](docs/design/README.md).
   Our own router and plain React state; follow its React conventions in any UI work ([ADR-0011](docs/adr/0011-ui-architecture.md))
 - Cargo + pnpm workspaces, `just` task runner, GitHub Actions; **MIT** license; default branch `main` ([ADR-0005](docs/adr/0005-repo-layout-and-tooling.md)); CI scoped to
   the change ([ADR-0007](docs/adr/0007-change-scoped-ci.md))
@@ -69,7 +70,7 @@ PR (only Markdown, none under `.github/`) runs just its docs lint in CI, and `ma
 | `just dev` | UI in the browser against **mock** commands (no native build) |
 | `just dev-app` | Full Tauri desktop app |
 | `just fmt` / `just fmt-check` | rustfmt + Prettier (Markdown isn't formatted; `docs-lint` covers docs) |
-| `just lint` | clippy `-D warnings`, `cargo xtask check-arch`, `cargo xtask check-citations`, `cargo xtask check-structure`, `tsc`, ESLint |
+| `just lint` | clippy `-D warnings`, `cargo xtask check-arch`, `cargo xtask check-citations`, `cargo xtask check-structure`, `tsc`, ESLint, design tokens |
 | `just test` | `cargo test` (incl. proptest), Vitest, the repo tools' tests |
 | `just e2e` | Playwright on Chromium and WebKit against the browser build with mocks (not part of `check`; CI runs it) |
 | `just bindings` / `just bindings-check` | Regenerate the TS bindings / fail if the committed ones are stale |
@@ -87,4 +88,4 @@ The macOS desktop build isn't required, because GitHub often has no runner for i
 
 ## Repository layout
 `crates/bt-*` (pure Rust core) · `apps/brewtheory/` (React UI; `src-tauri/` is the app crate) · `xtask/` (Rust checks) ·
-`tools/repo-tools/` (docs lint, JS licenses, setup doctor) · `docs/` (specs, ADRs, plans, process).
+`tools/repo-tools/` (docs lint, JS licenses, setup doctor) · `docs/` (specs, ADRs, plans, design, process).
