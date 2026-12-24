@@ -6,7 +6,7 @@ created: 2026-12-24
 updated: 2026-12-24
 spec: SPEC-0002
 milestone: M1
-adrs: [ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0010]
+adrs: [ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0010, ADR-0011]
 ---
 
 # PLAN-0004: Calculator shell, result scale, and unit screens
@@ -29,13 +29,13 @@ components, the token check, the browser baseline, and the native checks.
 ## Approach
 
 ### Decisions that need an ADR first
-[ADR-0004](../adr/0004-ui-framework.md) left its UI architecture follow-up open (routing, async state, forms). T1 writes it as
-**ADR-0011**, and no UI task starts until it is merged. The rest of this plan assumes these answers. If the ADR decides
-otherwise, the plan is corrected before T8.
+[ADR-0004](../adr/0004-ui-framework.md) left its UI architecture follow-up open (routing, async state, forms).
+[ADR-0011](../adr/0011-ui-architecture.md) (T1) settles it, and no UI task starts until it is merged. It confirmed all four
+answers this plan assumed. It also has the React conventions that every UI task follows.
 
-| Question | Assumed answer | Why |
+| Question | Answer | Why |
 |---|---|---|
-| Navigation | A small router of our own on the browser's History API | There are four kinds of screen. Wry's Android back handler already calls the WebView's `goBack` when it has history (`WryActivity.kt`, wry 0.58.2), so history entries should make R-3 work without native code |
+| Navigation | A small router of our own on the browser's History API | There are four kinds of screen. Tauri's Android back handler already calls the WebView's `goBack` when it has history (`AppPlugin.kt`, tauri 2.13.1), so history entries should make R-3 work without native code |
 | Open sheets | Opening one adds a history entry, so back closes the sheet before it leaves the screen | ADR-0010 asks for Android back to close the dialog |
 | Shared state | React context and hooks, with no state or query library | All data is local. There is nothing to cache, retry, or refetch |
 | Code splitting | The calculator, Units, and About screens load as separate chunks | ADR-0004 asks for it from the start |
@@ -50,7 +50,7 @@ otherwise, the plan is corrected before T8.
 | Reference calculators | App crate, feature `reference/` | Compiled only with `debug_assertions` |
 | The registry | Composed in `lib.rs` | Each later spec adds its feature's definitions here |
 | Screens | `src/features/`: `home`, `calculator`, `units`, `about` | |
-| Controls, navigation, and message texts | `src/components/`, `src/navigation/`, `src/messages/` | Shared, so they import no feature |
+| Controls, navigation, message texts, and state that outlives a screen | `src/components/`, `src/navigation/`, `src/messages/`, `src/session/` | Shared, so they import no feature |
 
 **A definition is data plus a pure function.** It holds R-32's items: name, group, description, inputs, results, models,
 formula metadata, and scales. The function takes valid quantities and returns results from `bt-calc`. Definitions carry
@@ -130,7 +130,7 @@ show up with the screen that causes them.
 |---|---|
 | `crates/bt-units/`, `crates/bt-calc/` | Number reading and formatting helpers; `scale.rs` |
 | `apps/brewtheory/src-tauri/src/` | `calculator/`, `calculators/`, `reference/`, a shared atomic write; commands, capability, and `build.rs` |
-| `apps/brewtheory/src/` | Styles, fonts, components, navigation, messages, features, command client; the spike screen is deleted |
+| `apps/brewtheory/src/` | Styles, fonts, components, navigation, messages, session, features, command client; the spike screen is deleted |
 | `apps/brewtheory/e2e/` | New specs and the ergonomics helper; the spike's specs are deleted |
 | `apps/brewtheory/vite.config.ts`, Tauri config, `gen/apple` | Build target; iOS deployment target 16.4 |
 | `eslint.config.js`, `tools/repo-tools/`, `xtask/`, `justfile` | Token and arithmetic checks, license list, shared module, `just fixtures` |
@@ -169,12 +169,14 @@ approved.
 - **ACs:** de-risks SPEC-0002/AC-3, AC-22, AC-23, AC-34
 - **Depends on:** T2
 - **Parallel:** true
-- **Work:** throwaway pages on the Android emulator and the iOS simulator that answer four questions. Record the answers here.
+- **Work:** throwaway pages on the Android emulator and the iOS simulator that answer five questions. Record the answers here.
   1. Does Android back follow `history.pushState` entries, and close a `<dialog>`?
   2. Does `rem` text follow the system's text size? WKWebView may need `font: -apple-system-body` on the root element, which would also
      change the default root size.
   3. How much of the 254 px plate stays visible at 360 × 640 with the keyboard open, and does a sticky plate work?
   4. Which system setting is the largest one up to 200 % on each platform?
+  5. Can the iOS edge swipe (SPEC-0002 R-3) be turned on, and does it follow `history.pushState` entries? Tauri has no setting for
+     it, so it needs a native call. If that isn't worth it, the owner decides what happens to R-3.
 
   It also adds the message for a WebView below the baseline ([open question 5](#open-questions)).
 - **Verification:** screenshots and measurements in the changelog. iOS needs the owner's Mac or a CI run
@@ -226,7 +228,8 @@ approved.
 - **Depends on:** T1, T2
 - **Parallel:** true
 - **Work:** button, number field, unit button, radio rows, sheet, message, and icons. The texts for every error, warning, and
-  conversion-note code, with the generic fallback.
+  conversion-note code, with the generic fallback. The sheet takes its open state and close request from outside and returns
+  focus to the control that opened it (ADR-0011).
 - **Verification:** component tests, including `inputmode` with and without negatives (iOS's decimal keyboard has no minus sign, so
   negative fields need another mode); a Rust-backed test that every known code has a text; Playwright for the sheet's
   focus, Escape, and focus return
@@ -237,7 +240,8 @@ approved.
 - **Depends on:** T1, T3, T6, T8
 - **Parallel:** false
 - **Work:** the router, the home screen, a calculator route, and startup. Delete the spike screen and its tests. Add
-  `@axe-core/playwright` and the ergonomics helper.
+  `@axe-core/playwright` and the ergonomics helper. Connect sheets to history, and add the lint that keeps `history`,
+  `location`, and browser storage in the modules allowed to use them (ADR-0011).
 - **Verification:** component test with calculators in all groups; E2E for opening, home, and browser back; the helper, with
   its own tests on pages that break each rule; `mobile` still finds the UI
 - [ ] done (PR: #…)
@@ -413,6 +417,11 @@ All answered by the owner on 2026-12-24, when they approved the plan: each takes
 ## Changelog
 - 2026-12-24: drafted
 - 2026-12-24: approved by the owner, with the recommended answer to each open question
+- 2026-12-24: T1: [ADR-0011](../adr/0011-ui-architecture.md) confirms the assumed answers. What changed here:
+  - Android back is handled by Tauri's `AppPlugin`, not by wry, whose handler Tauri turns off. The outcome is the same.
+  - T3 also checks the iOS edge swipe, which is off by default and has no Tauri setting.
+  - T8 and T9 split the sheet's work, and T9 gains a lint for `history`, `location`, and browser storage.
+  - State that outlives a screen lives in the new shared module `src/session/`.
 
 ## Retro (on completion)
 n/a until the plan is done.

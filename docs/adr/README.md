@@ -14,6 +14,7 @@ Process: [lifecycle.md § ADRs](../process/lifecycle.md#adrs-the-why) · Templat
 | [ADR-0008](0008-code-organization.md) | Code organization by feature, with automated size and import checks | accepted | 2026-12-22 |
 | [ADR-0009](0009-macos-build-not-required.md) | The macOS desktop build is not a required check (amends ADR-0007) | accepted | 2026-12-22 |
 | [ADR-0010](0010-ui-components-and-styling.md) | UI components and styling: native HTML elements, CSS Modules, and design tokens | accepted | 2026-12-24 |
+| [ADR-0011](0011-ui-architecture.md) | UI architecture: our own small router and plain React state | accepted | 2026-12-24 |
 
 ## Anticipated decisions (not yet written)
 
