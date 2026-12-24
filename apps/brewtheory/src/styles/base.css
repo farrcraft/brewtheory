@@ -1,0 +1,48 @@
+/* Defaults for plain elements. Anything specific to a component belongs in its own CSS Module. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--size-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--line-body);
+  /* Digits keep their width, so a number doesn't jump while the brewer types. */
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-reading);
+  font-size: var(--size-heading);
+  font-weight: var(--weight-strong);
+  line-height: var(--line-heading);
+}
+
+h1 {
+  font-size: var(--size-title);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: var(--enamel);
+}
+
+:focus-visible {
+  outline: 3px solid var(--enamel);
+  outline-offset: 2px;
+}

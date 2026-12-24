@@ -11,6 +11,10 @@ async function convert(page: Page, sg: string) {
 test("converts SG to °Plato from mock fixtures, offline after the first load", async ({ page, context }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "BrewTheory" })).toBeVisible();
+  // The first load includes the fonts, which the browser fetches once the text that uses them is on the page.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
 
   // ADR-0002 D1: every conversion below happens with the network gone.
   const failedRequests: string[] = [];

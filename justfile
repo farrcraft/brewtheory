@@ -37,7 +37,7 @@ fmt-check:
     cargo fmt --all -- --check
     pnpm exec prettier --check .
 
-# clippy (-D warnings), crate layering and manifest checks, formula citations, file lengths and feature imports, tsc, ESLint
+# clippy (-D warnings), crate layering and manifest checks, formula citations, file lengths and feature imports, tsc, ESLint, design tokens
 lint:
     cargo clippy --workspace --all-targets --locked -- -D warnings
     cargo xtask check-arch
@@ -45,6 +45,7 @@ lint:
     cargo xtask check-structure
     pnpm -r typecheck
     pnpm exec eslint --max-warnings 0 .
+    node tools/repo-tools/src/css-tokens.ts
 
 # cargo test (including proptest), Vitest, and the repo tools' tests
 test:

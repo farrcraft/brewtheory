@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import styles from "./App.module.css";
 import { useCommands, type AppInfo } from "./commands";
 import { HelloCalculator } from "./HelloCalculator";
 import { deviceLocale } from "./locale";
@@ -31,9 +32,9 @@ export function App() {
   }, [commands]);
 
   return (
-    <main className="app">
+    <main className={styles.app}>
       {commands.kind === "mock" && (
-        <p className="mock-banner" role="status">
+        <p className={styles.mockBanner} role="status">
           Mock commands: data shown here is not from the app.
         </p>
       )}

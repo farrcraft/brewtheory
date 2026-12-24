@@ -22,6 +22,11 @@ export default defineConfig({
       ignored: ["**/src-tauri/**"],
     },
   },
+  build: {
+    // The browser baseline (ADR-0010 Decision 4), set here so that a Vite update can't move it. The iOS deployment
+    // target (tauri.conf.json, gen/apple) must match.
+    target: ["chrome111", "safari16.4", "ios16.4"],
+  },
   preview: {
     // Playwright serves the production build here (playwright.config.ts).
     port: 4173,
@@ -30,6 +35,8 @@ export default defineConfig({
 
   test: {
     environment: "jsdom",
+    // Vitest empties CSS imports by default; tokens.test.ts reads the real palette.
+    css: { include: [/styles\/tokens\.css/] },
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
     restoreMocks: true,

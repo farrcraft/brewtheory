@@ -422,6 +422,14 @@ All answered by the owner on 2026-12-24, when they approved the plan: each takes
   - T3 also checks the iOS edge swipe, which is off by default and has no Tauri setting.
   - T8 and T9 split the sheet's work, and T9 gains a lint for `history`, `location`, and browser storage.
   - State that outlives a screen lives in the new shared module `src/session/`.
+- 2026-12-24: T2: the tokens, fonts, token check, and browser baseline are in, with the usage rules in
+  [docs/design/](../design/README.md). Notes for later tasks:
+  - Type styles are separate size, weight, and line-height tokens, not `font` shorthands, because the shorthand resets tabular
+    figures.
+  - The motion tokens become 0 ms under `prefers-reduced-motion`, so components need no rule of their own.
+  - The beer (SRM) colors of the design system aren't tokens yet. They need a cited source, and no M1 task uses them.
+  - The token check reads stylesheets only. Colors in SVG or TypeScript are left to review (T8's icons, T9's mark).
+  - T3 also sets the macOS minimum to 13.3, from [open question 5](#open-questions), together with the update page.
 
 ## Retro (on completion)
 n/a until the plan is done.

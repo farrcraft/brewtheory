@@ -7,6 +7,7 @@
   "description": "Repository checks run by the justfile (ADR-0005 Decisions 4-6): docs lint, JS license check, setup doctor",
   "scripts": {
     "docs-lint": "node src/docs-lint.ts",
+    "css-tokens": "node src/css-tokens.ts",
     "js-licenses": "node src/js-licenses.ts",
     "doctor": "node src/doctor.ts",
     "test": "node --test \"src/**/*.test.ts\"",
