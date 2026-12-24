@@ -62,3 +62,4 @@ Source: [SPEC-0002 § Later](../specs/0002-calculator-shell-and-brew-day-ergonom
 | Keep the screen awake while a calculator is open | |
 | Manual light/dark theme switch | M1 follows the operating system; a switch is a stored preference |
 | Brew-day "big number" mode: only the primary result, very large | |
+| Target ranges on a result scale, and a scale colored like the beer | Need style data; belong with the recipe designer |

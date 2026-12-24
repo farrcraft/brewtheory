@@ -3,10 +3,10 @@ id: SPEC-0002
 title: Calculator shell and brew-day ergonomics
 status: accepted
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-24
 milestone: M1
 depends_on: [SPEC-0001]
-adrs: [ADR-0002, ADR-0003, ADR-0004]
+adrs: [ADR-0002, ADR-0003, ADR-0004, ADR-0010]
 superseded_by: null
 ---
 
@@ -42,6 +42,7 @@ behaves the same way.
 - One rule for competing models, which every calculator spec follows.
 - Measurable ergonomics criteria (touch targets, contrast, type size, layout at phone and desktop sizes) that every M1
   screen meets and an automated test can check.
+- The primary result shows at a glance where it falls on a graduated scale, wherever a scale means something.
 - A checklist of what each calculator spec must define, so SPEC-0003 to SPEC-0006 fill in only their own content.
 
 ## Later
@@ -55,6 +56,8 @@ Each item is also in the [backlog](../roadmap/backlog.md#from-spec-0002).
 - **A manual light/dark theme switch.** M1 follows the operating system's setting (R-27); a manual switch is a stored
   preference.
 - **A brew-day "big number" mode** that shows only the primary result, in very large type, for reading across a room.
+- **Target ranges on a scale**, such as a beer style's range, and **a scale colored like the beer**. They need reference
+  data that M1 doesn't have, and they arrive with the recipe designer (Q7).
 
 ## Not doing
 - **A "Calculate" button.** Results update as inputs change (R-9). A button adds a step, and a result that is out of date
@@ -65,6 +68,10 @@ Each item is also in the [backlog](../roadmap/backlog.md#from-spec-0002).
   [ADR-0003](../adr/0003-rust-core-conventions.md) Decision 4.
 - **Showing the formula detail by default.** It would put the tinkerer's detail in the newer brewer's way. It is one tap
   away (R-13).
+- **Setting a value by dragging the scale.** The scale only displays a result. Dragging is imprecise with wet hands and
+  would be a gesture-only action (R-24).
+- **A scale that rescales itself to fit the value.** The marker would then sit in much the same place for every result and
+  say nothing (R-38).
 
 ## Users & scenarios
 - **As an** all-grain hobbyist on brew day, **I want** to open the boil-off calculator from my phone with wet hands and
@@ -99,9 +106,9 @@ Each item is also in the [backlog](../roadmap/backlog.md#from-spec-0002).
 - **R-4** The **Units** settings screen ([SPEC-0001 UX notes](0001-units-scales-and-preferences.md#ux-notes)) MUST be
   reachable in one tap from the home screen and from every calculator, and returning from it MUST bring the brewer back
   to where they were, with their inputs intact.
-- **R-5** An **About** screen MUST show the app version, a one-paragraph statement that the app works offline and keeps
-  no data except unit preferences, and the licenses of the third-party software it includes. It is reachable from the
-  home screen.
+- **R-5** An **About** screen MUST show the app version, a one-paragraph statement that the app works offline, keeps only
+  the brewer's unit preferences, last inputs, and default models (R-33), and sends nothing off the device, and the licenses
+  of the third-party software it includes. It is reachable from the home screen.
 - **R-6** Calculator names, descriptions, and field labels MUST use plain language, explain abbreviations on first use or
   in the field's help, and MUST NOT assume beer where the calculation applies to any fermentation (vision, "what the
   personas imply").
@@ -139,6 +146,33 @@ Each item is also in the [backlog](../roadmap/backlog.md#from-spec-0002).
 - **R-16** Every error, warning, and empty-state message MUST be rendered from the code and parameters the core returns
   ([ADR-0003](../adr/0003-rust-core-conventions.md) Decision 3), in English, with values formatted in the field's current
   unit. An unknown code MUST show a generic message ("This value can't be used") and never crash the screen.
+
+### The result scale
+A bare number doesn't say whether it is high or low. A hydrometer does, because the reading sits against its graduations.
+The result scale does the same for the primary result ([ADR-0010](../adr/0010-ui-components-and-styling.md) Decision 5).
+
+- **R-36** The primary result MUST show a **scale**: a horizontal graduated track with numbers and a marker at the result's
+  value. The exception is a result whose calculator spec says that no range would be meaningful, with the reason (R-32).
+  Secondary results have no scale.
+- **R-37** Every scale MUST come from the core with the result (R-31): its two ends, its graduations, its formatted numbers,
+  and the positions of the marker and of any untested region. The UI only draws them. Numbers are formatted per
+  [SPEC-0001](0001-units-scales-and-preferences.md) R-23 and MAY have fewer decimals than the result.
+- **R-38** A scale's ends MUST be fixed for each result and unit. They MUST NOT change with the inputs or the model, so the
+  brewer can compare results by the marker's position. Only the untested region (R-40) may differ between models. When the
+  result's unit changes, the scale changes to the one for the new unit, with round numbers in that unit.
+- **R-39** When a value is **beyond an end**, the marker MUST sit at that end and MUST look different from a marker for a
+  value exactly at the end, by more than color. The result still shows its true value. Being off the scale is not a
+  warning or an error in itself.
+- **R-40** Where the model's validated range limits **the result's own quantity**, the scale MUST mark the part outside that
+  range as **untested**, by pattern and not by color alone. In a unit conversion this includes the input's range, because
+  input and result are the same quantity. A limit on any other input MUST NOT be drawn, because it has no single position
+  on the result's scale. Its warning (R-12) covers it.
+- **R-41** While the result has no value (R-10, R-11), the scale MUST stay in place with its graduations and **no marker**, so
+  the layout doesn't jump and no earlier value is implied.
+- **R-42** The scale MUST NOT be the only place that anything is said. A value in an untested region always carries its warning
+  in words (R-12), and the validated range is always in the formula detail (R-13). Screen readers therefore skip the scale.
+- **R-43** The scale is not a control: it takes no focus and no input. When space is short (R-26, R-28), it MAY show fewer
+  numbers, but always those at its two ends. The result's value takes priority over the scale.
 
 ### Competing models
 - **R-17** Where the literature offers competing models for a result, the calculator's spec MUST name **one recommended
@@ -201,7 +235,9 @@ Each item is also in the [backlog](../roadmap/backlog.md#from-spec-0002).
   4. its **models**: the recommended model and why, the alternatives, and for each its formula, source, and validated range (R-17);
   5. its **warnings and errors** beyond SPEC-0001's, with the condition and the message;
   6. at least one worked example (inputs → expected result), which becomes a golden test, and a mead, cider, or wine
-     scenario where the math applies ([M1 § Notes / risks](../roadmap/M1-calculators.md#notes--risks)).
+     scenario where the math applies ([M1 § Notes / risks](../roadmap/M1-calculators.md#notes--risks));
+  7. the primary result's **scale** (R-36): for each unit the result can be shown in, its ends and numbered steps, and why
+     those ends suit brewing values, including mead, cider, or wine where the math applies; or that it has no scale, and why.
 
 ## Domain rules & calculations
 This spec adds no formulas. It sets the rules the shell applies to results from the core:
@@ -211,6 +247,9 @@ This spec adds no formulas. It sets the rules the shell applies to results from 
   warnings, never hidden.
 - **Display:** values are formatted by the core per [SPEC-0001](0001-units-scales-and-preferences.md) R-13 to R-15 and
   R-23. Percentages and other dimensionless results follow the same rules.
+- **Scale:** each scale is linear in the unit shown. The core works out positions from the unrounded value, as a share of the
+  distance between the two ends. A scale's ends are a display choice, not a physical limit or a validated range: they never
+  reject an input or cause a warning.
 
 ### Ergonomics criteria
 These make vision principle 6 testable. Sizes are in CSS pixels (the webview's logical pixels, which match Apple points
@@ -223,7 +262,7 @@ and Android dp at default text size).
 | **Body and input text** | At least **16 px**; no text smaller than **14 px** | 16 px also stops iOS from zooming the page when a field gets focus |
 | **Primary result text** | At least **32 px**, and at least twice the body size | Readable at arm's length (about 60–70 cm) on a phone; a judgment, not from a standard, confirmed by the owner (Q3) |
 | **Text contrast** | At least **4.5 : 1** for all text, including large text; at least **7 : 1** for the primary result and its unit | WCAG 2.2 SC 1.4.3 (AA) for all text, and SC 1.4.6 (AAA) for the primary result, for glare and dim light |
-| **Non-text contrast** | At least **3 : 1** for control borders, focus indicators, and icons that carry meaning | WCAG 2.2 SC 1.4.11 |
+| **Non-text contrast** | At least **3 : 1** for control borders, focus indicators, icons that carry meaning, and a scale's marker, graduations, and untested pattern | WCAG 2.2 SC 1.4.11 |
 | **Not color alone** | Errors and warnings are told apart by text and icon, not only by color | WCAG 2.2 SC 1.4.1 |
 | **Phone test size** | **360 × 640 px**, portrait and landscape; content also reflows at **320 px** wide | A common small Android viewport; WCAG 2.2 SC 1.4.10 (320 px reflow) |
 | **Desktop test size** | **1280 × 800 px**; the window can also shrink to the phone test width and still work | A common laptop size |
@@ -234,8 +273,9 @@ result placed per R-26.
 ## Acceptance criteria
 Verified by component tests (Vitest and Testing Library) and E2E tests (Playwright against the browser build with mock
 commands), at both test sizes and both appearances, with an automated accessibility check where noted. A **reference
-calculator** in the mock command layer (two inputs, a primary and a secondary result, two models, a warning range) lets
-the shell be tested before any calculator spec is implemented.
+calculator** in the mock command layer (two inputs, a primary and a secondary result, two models, a warning range on an
+input, and a primary result with a scale in two units and an untested region) lets the shell be tested before any
+calculator spec is implemented.
 
 **Finding a calculator**
 - **AC-1** Given a fresh launch, then the home screen lists every registered calculator under its group, in M1 group
@@ -277,6 +317,26 @@ the shell be tested before any calculator spec is implemented.
 - **AC-14** Given the core returns an error code the UI doesn't know, then the field shows the generic message and the
   screen keeps working.
 - **AC-15** Given an error with a limit (e.g. SPEC-0001 AC-15), then the message shows the limit in the field's current unit.
+
+**The result scale**
+- **AC-35** Given a valid result in the reference calculator, then the primary result shows a scale with a number at each end
+  and a marker at the position the core returned, and the secondary result shows no scale. Given a result defined without a
+  scale, then only its value shows, with no empty space for a scale.
+- **AC-36** Given a result, when the brewer changes an input or the model, then the marker follows the new value and the
+  scale's ends and numbers stay the same.
+- **AC-37** Given a result, when the brewer switches its unit, then the scale shows the ends and numbers defined for the new
+  unit.
+- **AC-38** Given a value beyond either end, then the marker is at that end, looks different from the marker for a value
+  exactly at the end, and the result shows its true value with no warning caused by the scale.
+- **AC-39** Given a model with a validated range on the result's own quantity, then the scale marks the part outside it as
+  untested; given a value there, then the warning also shows in words. Given a warning about any other input, then
+  the scale marks nothing for it.
+- **AC-40** Given a missing or invalid input, then the scale shows its graduations and no marker, and the result area's height
+  is the same as with a value (at the default text size, with no warning showing).
+- **AC-41** Given a screen reader, then the scale isn't in the accessibility tree; using the keyboard, it takes no focus.
+- **AC-42** At both test sizes, at 320 px wide, and at 200 % text size, the scale's numbers don't overlap or get cut off, and
+  both end numbers show. At 360 × 640 portrait at the default text size, the whole scale is in the viewport when a
+  calculator opens.
 
 **Competing models**
 - **AC-16** Given the reference calculator, then its result names the default model on the main screen, and no model
@@ -332,6 +392,9 @@ the shell be tested before any calculator spec is implemented.
   secondary results follow in smaller type, then the inputs, then Clear at the bottom, away from the result. Placing the
   results above the inputs keeps the primary result visible when the keyboard is open (R-26). The plan may choose another
   arrangement that meets R-26.
+- **Result scale.** It sits under the primary result's value, above the model name. The track fills up to the marker, like
+  liquid in a glass. Three to six numbers fit on a phone. The marker for a value beyond the end could be an arrowhead
+  pointing off the scale. The plan chooses its shape.
 - **Calculator, desktop.** Inputs on the left, results on the right, both visible together.
 - **Formula detail.** A bottom sheet on phones and a side panel or dialog on desktop, opened by "How is this calculated?"
   under each result. Plain formula text (Unicode, not a picture), a "where" list of variables with units, then "Model",
@@ -339,9 +402,8 @@ the shell be tested before any calculator spec is implemented.
 - **States.** Empty (names the missing inputs), error (next to the field), warning (next to the result), and result.
   There is no loading state the brewer should notice; the core is local and fast. If a result takes longer than about
   300 ms, the result area may show a quiet "calculating" state, never a spinner over the whole screen.
-- The look (colors, type, components) comes from the UI component and styling ADR that the M1 milestone requires before
-  this spec's plan ([M1 § Key ADRs needed](../roadmap/M1-calculators.md#key-adrs-needed)). This spec sets only the measurable
-  thresholds.
+- The look (colors, type, components) comes from [ADR-0010](../adr/0010-ui-components-and-styling.md). This spec sets only the
+  behavior and the measurable thresholds.
 
 ## Data & interoperability
 - **Stored data (R-33):** each calculator's last inputs, as `{value, unit}` quantities, and the brewer's default model per
@@ -350,12 +412,13 @@ the shell be tested before any calculator spec is implemented.
 - **From the core, for each result:** the value (as a `{value, unit}` quantity, [ADR-0003](../adr/0003-rust-core-conventions.md)
   Decision 1), its formatted display string, its warnings as codes with parameters (Decision 3), the model used, and
   formula metadata (formula text, variables and units, source citation, validated range). Errors come back as codes per
-  input. The calculator list (names, groups, descriptions, inputs, results, models) also comes from the core or a
-  generated registry, so the UI holds no domain rules. The command shapes are the implementation plan's choice.
+  input. A primary result also carries its scale (R-37), even while it has no value. The calculator list (names, groups,
+  descriptions, inputs, results, models) also comes from the core or a generated registry, so the UI holds no domain rules.
+  The command shapes are the implementation plan's choice.
 - No import or export in M1.
 
 ## Open questions
-All answered by the owner on 2026-12-15.
+All answered by the owner: Q1 to Q5 on 2026-12-15, and Q6 to Q8 (from the result scale amendment) on 2026-12-24.
 
 - [x] **Q1: Model choice as a preference.** **Answer:** offer **"use this model by default"**, like SPEC-0001's unit
       action. A switch applies to the current calculation, and the action stores a default model per result (R-19, AC-33).
@@ -369,9 +432,20 @@ All answered by the owner on 2026-12-15.
 - [x] **Q4: Test sizes.** **Answer:** 360 × 640 (phone, plus 320 px reflow and landscape) and 1280 × 800 (desktop), as drafted.
 - [x] **Q5: Native checks.** **Answer:** a **smoke subset in CI** on the Android emulator and iOS simulator (AC-34); the full
       checks run in the browser build.
+- [x] **Q6: Values beyond the scale.** The approved design puts the marker at the end, where it looks the same as a value
+      exactly at the end. **Answer:** give it a different look (R-39, AC-38), a small addition to the design.
+- [x] **Q7: Target ranges.** The design system also has a target band and a beer-colored track. **Answer:** leave both
+      to the recipe designer (Later). M1 has no style data, and a "typical" band would need a cited source per calculator.
+- [x] **Q8: Results without a scale.** Some results may have no honest range: a volume conversion can be a yeast starter or a
+      full batch. **Answer:** a calculator spec may leave the scale out if it says why (R-36).
 
 ## Changelog
 - 2026-12-15: created (draft)
 - 2026-12-15: recorded the owner's answers to Q1–Q5: a "use this model by default" action (R-19, AC-33); inputs restored
   after restarts (R-15, R-33 to R-35, AC-31, AC-32); thresholds and test sizes confirmed; a native smoke test in CI (AC-34)
 - 2026-12-15: accepted by the owner
+- 2026-12-24: amended: the result scale from
+  [ADR-0010](../adr/0010-ui-components-and-styling.md) (R-36 to R-43, R-32 item 7, AC-35 to AC-42), with the reference calculator,
+  non-text contrast, Later, and Not doing extended to match; raised Q6 to Q8
+- 2026-12-24: recorded the owner's answers to Q6 to Q8, as recommended; corrected R-5's privacy statement to match R-33
+- 2026-12-24: amendment accepted by the owner
