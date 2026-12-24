@@ -1,11 +1,13 @@
 // Throwaway probe for PLAN-0004/T3: node probe-ios.mjs <udid> <app> <out> <tag>
-import {execFileSync} from 'node:child_process'; import {writeFileSync,mkdirSync} from 'node:fs';
+import {execFileSync} from 'node:child_process'; import {writeFileSync,mkdirSync} from 'node:fs'; import http from 'node:http';
+// fetch gives up after 5 minutes without headers; starting WebDriverAgent can take longer.
+const req=(method,url,b)=>new Promise((ok,no)=>{const d=b?JSON.stringify(b):undefined;const r=http.request(url,{method,agent:false,headers:{'content-type':'application/json',...(d?{'content-length':Buffer.byteLength(d)}:{})}},(res)=>{let t='';res.on('data',c=>t+=c);res.on('end',()=>ok({status:res.statusCode,text:t}))});r.on('error',no);r.end(d)});
 const [udid,app,out,tag]=process.argv.slice(2); mkdirSync(out,{recursive:true});
 const B='http://127.0.0.1:4723'; const R={}; const save=()=>writeFileSync(out+'/'+tag+'.json',JSON.stringify(R,null,1));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let S; const w=async(m,p,b)=>{const r=await fetch(B+p,{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});const j=await r.json();if(!r.ok)throw new Error(p+': '+JSON.stringify(j.value).slice(0,600));return j.value};
+let S; const w=async(m,p,b)=>{const r=await req(m,B+p,b);const j=JSON.parse(r.text);if(r.status>=400)throw new Error(p+': '+JSON.stringify(j.value).slice(0,600));return j.value};
 const s=(m,p,b)=>w(m,'/session/'+S+p,b);
-const start=async()=>{const v=await w('POST','/session',{capabilities:{alwaysMatch:{platformName:'iOS','appium:automationName':'XCUITest','appium:udid':udid,'appium:app':app,'appium:noReset':true,'appium:connectHardwareKeyboard':false,'appium:forceSimulatorSoftwareKeyboardPresence':true,'appium:webviewConnectTimeout':90000,'appium:wdaLaunchTimeout':600000,'appium:wdaStartupRetries':3,'appium:newCommandTimeout':600}}});S=v.sessionId};
+const start=async()=>{const v=await w('POST','/session',{capabilities:{alwaysMatch:{platformName:'iOS','appium:automationName':'XCUITest','appium:udid':udid,'appium:app':app,'appium:noReset':true,'appium:connectHardwareKeyboard':false,'appium:forceSimulatorSoftwareKeyboardPresence':true,'appium:webviewConnectTimeout':90000,'appium:wdaLaunchTimeout':600000,'appium:wdaStartupRetries':3,'appium:wdaLocalPort':tag==='main'?8100:8101,'appium:mjpegServerPort':tag==='main'?9100:9101,'appium:newCommandTimeout':600}}});S=v.sessionId};
 const ctx=async(name)=>{for(let i=0;i<30;i++){const c=await s('GET','/contexts');const f=c.find(x=>x.startsWith(name));if(f){await s('POST','/context',{name:f});return f}await sleep(2000)}throw new Error('no context '+name)};
 const web=async(js)=>{await ctx('WEBVIEW');return s('POST','/execute/sync',{script:'return ('+js+')',args:[]})};
 const nat=()=>ctx('NATIVE_APP');
