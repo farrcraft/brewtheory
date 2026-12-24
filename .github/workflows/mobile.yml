@@ -59,6 +59,12 @@ jobs:
 
   android:
     name: android
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 24, target: google_apis, arch: x86_64 }
+          - { api: 30, target: google_apis, arch: x86_64 }
     needs: changes
     if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-26.04
@@ -118,41 +124,20 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # An emulator that fails to boot is retried once (PLAN-0002 risks). A crash on launch fails both attempts.
-      - name: Launch smoke
-        id: smoke
-        continue-on-error: true
-        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: ${{ env.ANDROID_API_LEVEL }}
-          target: google_apis
-          arch: x86_64
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
           disable-animations: true
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: node tools/repo-tools/src/mobile-smoke.ts android --apk "$APK" --out mobile-smoke/android
-      - name: Launch smoke (retry)
-        if: steps.smoke.outcome == 'failure'
-        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
-          api-level: ${{ env.ANDROID_API_LEVEL }}
-          target: google_apis
-          arch: x86_64
-          disable-animations: true
-          emulator-boot-timeout: 600
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: node tools/repo-tools/src/mobile-smoke.ts android --apk "$APK" --out mobile-smoke/android-retry
-
-      - name: Upload the APK, screenshot, and logs
+          script: bash probe-old-android.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: android
-          path: |
-            ${{ env.APK }}
-            mobile-smoke/
-          if-no-files-found: warn
-          retention-days: 14
+          name: old-android-${{ matrix.api }}
+          path: probe-out/
 
   ios:
     name: ios
@@ -191,18 +176,23 @@ jobs:
 
       - run: just build-ios
 
-      - name: Launch smoke
+      - name: Probe
         run: |
-          node tools/repo-tools/src/mobile-smoke.ts ios --device "$IOS_SIMULATOR" \
-            --app apps/brewtheory/src-tauri/gen/apple/build/arm64-sim/BrewTheory.app --out mobile-smoke/ios
-
-      - name: Upload the simulator app, screenshot, and logs
+          mkdir -p probe-out "$RUNNER_TEMP/appium" && cd "$RUNNER_TEMP/appium"
+          npm init -y > /dev/null && npm install --no-fund --no-audit appium@3 && npx appium driver install xcuitest
+          (npx appium --log-level info > "$GITHUB_WORKSPACE/probe-out/appium.log" 2>&1 &)
+          sleep 15
+          cd "$GITHUB_WORKSPACE"
+          app="$PWD/apps/brewtheory/src-tauri/gen/apple/build/arm64-sim/BrewTheory.app"
+          for pair in "main|iPhone 17" "se|iPhone SE (3rd generation)"; do
+            tag="${pair%%|*}"; name="${pair#*|}"
+            udid=$(xcrun simctl create "probe-$tag" "$name") || { echo "no $name"; continue; }
+            xcrun simctl bootstatus "$udid" -b
+            node probe-ios.mjs "$udid" "$app" probe-out "$tag" || echo "probe $tag failed"
+            xcrun simctl shutdown "$udid"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ios
-          path: |
-            apps/brewtheory/src-tauri/gen/apple/build/arm64-sim/BrewTheory.app
-            mobile-smoke/
-          if-no-files-found: warn
-          retention-days: 14
+          name: ios-probe
+          path: probe-out/

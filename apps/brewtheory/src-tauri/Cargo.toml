@@ -28,6 +28,9 @@ specta = { workspace = true }
 specta-typescript = { workspace = true }
 tauri-specta = { workspace = true }
 
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2 = "0.6"
+
 [dev-dependencies]
 tempfile = { workspace = true }
 

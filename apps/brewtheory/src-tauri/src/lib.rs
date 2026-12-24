@@ -52,11 +52,33 @@ pub fn export_bindings(path: &Path) -> Result<(), specta_typescript::Error> {
     specta_builder().export(Typescript::default().header(BINDINGS_HEADER), path)
 }
 
+#[cfg(target_os = "ios")]
+#[allow(unsafe_code)]
+fn enable_swipe(app: &tauri::App) -> tauri::Result<()> {
+    use tauri::Manager as _;
+    if let Some(window) = app.get_webview_window("main") {
+        window.with_webview(|webview| {
+            let view: *mut objc2::runtime::AnyObject = webview.inner().cast();
+            // SAFETY: probe only; the pointer is the live WKWebView, on the main thread.
+            unsafe {
+                let () = objc2::msg_send![view, setAllowsBackForwardNavigationGestures: true];
+            }
+        })?;
+    }
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = specta_builder();
     tauri::Builder::default()
         .manage(Session::default())
+        .setup(|app| {
+            #[cfg(target_os = "ios")]
+            enable_swipe(app)?;
+            let _ = app;
+            Ok(())
+        })
         .invoke_handler(builder.invoke_handler())
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -182,6 +182,7 @@ version = "0.0.0"
 dependencies = [
  "bt-calc",
  "bt-units",
+ "objc2",
  "serde",
  "serde_json",
  "specta",
