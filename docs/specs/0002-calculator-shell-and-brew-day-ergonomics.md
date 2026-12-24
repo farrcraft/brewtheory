@@ -1,7 +1,7 @@
 ---
 id: SPEC-0002
 title: Calculator shell and brew-day ergonomics
-status: review
+status: accepted
 created: 2026-12-15
 updated: 2026-12-24
 milestone: M1
@@ -11,10 +11,6 @@ superseded_by: null
 ---
 
 # SPEC-0002: Calculator shell and brew-day ergonomics
-
-> **Amended 2026-12-24, waiting for the owner to accept it again.** The amendment adds the [result scale](#the-result-scale):
-> R-36 to R-43, R-32 item 7, AC-35 to AC-42, and [Q6 to Q8](#open-questions). It also extends the non-text contrast criterion
-> and the reference calculator to cover the scale. Everything else is as accepted on 2026-12-15.
 
 ## Summary
 This spec defines everything every M1 calculator has in common: how the brewer finds and opens a calculator, how a
@@ -110,9 +106,9 @@ Each item is also in the [backlog](../roadmap/backlog.md#from-spec-0002).
 - **R-4** The **Units** settings screen ([SPEC-0001 UX notes](0001-units-scales-and-preferences.md#ux-notes)) MUST be
   reachable in one tap from the home screen and from every calculator, and returning from it MUST bring the brewer back
   to where they were, with their inputs intact.
-- **R-5** An **About** screen MUST show the app version, a one-paragraph statement that the app works offline and keeps
-  no data except unit preferences, and the licenses of the third-party software it includes. It is reachable from the
-  home screen.
+- **R-5** An **About** screen MUST show the app version, a one-paragraph statement that the app works offline, keeps only
+  the brewer's unit preferences, last inputs, and default models (R-33), and sends nothing off the device, and the licenses
+  of the third-party software it includes. It is reachable from the home screen.
 - **R-6** Calculator names, descriptions, and field labels MUST use plain language, explain abbreviations on first use or
   in the field's help, and MUST NOT assume beer where the calculation applies to any fermentation (vision, "what the
   personas imply").
@@ -422,8 +418,7 @@ calculator spec is implemented.
 - No import or export in M1.
 
 ## Open questions
-Q1 to Q5 were answered by the owner on 2026-12-15. Q6 to Q8 come from the 2026-12-24 amendment, which is written to match
-each recommendation.
+All answered by the owner: Q1 to Q5 on 2026-12-15, and Q6 to Q8 (from the result scale amendment) on 2026-12-24.
 
 - [x] **Q1: Model choice as a preference.** **Answer:** offer **"use this model by default"**, like SPEC-0001's unit
       action. A switch applies to the current calculation, and the action stores a default model per result (R-19, AC-33).
@@ -437,18 +432,20 @@ each recommendation.
 - [x] **Q4: Test sizes.** **Answer:** 360 × 640 (phone, plus 320 px reflow and landscape) and 1280 × 800 (desktop), as drafted.
 - [x] **Q5: Native checks.** **Answer:** a **smoke subset in CI** on the Android emulator and iOS simulator (AC-34); the full
       checks run in the browser build.
-- [ ] **Q6: Values beyond the scale.** The approved design puts the marker at the end, where it looks the same as a value
-      exactly at the end. **Recommendation:** give it a different look (R-39, AC-38), a small addition to the design.
-- [ ] **Q7: Target ranges.** The design system also has a target band and a beer-colored track. **Recommendation:** leave both
+- [x] **Q6: Values beyond the scale.** The approved design puts the marker at the end, where it looks the same as a value
+      exactly at the end. **Answer:** give it a different look (R-39, AC-38), a small addition to the design.
+- [x] **Q7: Target ranges.** The design system also has a target band and a beer-colored track. **Answer:** leave both
       to the recipe designer (Later). M1 has no style data, and a "typical" band would need a cited source per calculator.
-- [ ] **Q8: Results without a scale.** Some results may have no honest range: a volume conversion can be a yeast starter or a
-      full batch. **Recommendation:** a calculator spec may leave the scale out if it says why (R-36).
+- [x] **Q8: Results without a scale.** Some results may have no honest range: a volume conversion can be a yeast starter or a
+      full batch. **Answer:** a calculator spec may leave the scale out if it says why (R-36).
 
 ## Changelog
 - 2026-12-15: created (draft)
 - 2026-12-15: recorded the owner's answers to Q1–Q5: a "use this model by default" action (R-19, AC-33); inputs restored
   after restarts (R-15, R-33 to R-35, AC-31, AC-32); thresholds and test sizes confirmed; a native smoke test in CI (AC-34)
 - 2026-12-15: accepted by the owner
-- 2026-12-24: amended, status back to `review` until the owner accepts it again: the result scale from
+- 2026-12-24: amended: the result scale from
   [ADR-0010](../adr/0010-ui-components-and-styling.md) (R-36 to R-43, R-32 item 7, AC-35 to AC-42), with the reference calculator,
   non-text contrast, Later, and Not doing extended to match; raised Q6 to Q8
+- 2026-12-24: recorded the owner's answers to Q6 to Q8, as recommended; corrected R-5's privacy statement to match R-33
+- 2026-12-24: amendment accepted by the owner
