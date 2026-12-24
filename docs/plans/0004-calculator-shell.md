@@ -152,7 +152,7 @@ approved.
 - **Work:** compare at least two options each for navigation and shared state, and settle the table
   [above](#decisions-that-need-an-adr-first). Record the React conventions agents need. Update this plan if an answer differs.
 - **Verification:** `just docs-lint`; the owner's merge accepts it
-- [ ] done (PR: #…)
+- [x] done (PR: #62)
 
 ### T2: Tokens, fonts, and the browser baseline
 - **ACs:** SPEC-0002/AC-27; groundwork for AC-20 and AC-21
