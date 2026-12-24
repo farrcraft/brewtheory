@@ -9,7 +9,8 @@ The project is being **rebuilt from scratch**. Current milestone: **M0 Discovery
 ## Stack (accepted ADRs, in [docs/adr/](docs/adr/README.md))
 - **Tauri 2** native apps for desktop and mobile; local-first, fully offline ([ADR-0002](docs/adr/0002-platform-and-local-first-architecture.md))
 - **Rust core** in layered crates `bt-units` → `bt-calc` → (`bt-domain`) → app crate ([ADR-0003](docs/adr/0003-rust-core-conventions.md))
-- **React + TypeScript + Vite** UI in the Tauri webview ([ADR-0004](docs/adr/0004-ui-framework.md))
+- **React + TypeScript + Vite** UI in the Tauri webview ([ADR-0004](docs/adr/0004-ui-framework.md)): native HTML elements,
+  CSS Modules, and design tokens ([ADR-0010](docs/adr/0010-ui-components-and-styling.md))
 - Cargo + pnpm workspaces, `just` task runner, GitHub Actions; **MIT** license; default branch `main` ([ADR-0005](docs/adr/0005-repo-layout-and-tooling.md)); CI scoped to
   the change ([ADR-0007](docs/adr/0007-change-scoped-ci.md))
 

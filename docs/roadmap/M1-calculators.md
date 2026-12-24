@@ -71,8 +71,8 @@ bundle-size and startup measurements on iOS and Android. It took the
 inherit.
 
 ## Key ADRs needed
-- **UI components and styling** (an [ADR-0004](../adr/0004-ui-framework.md) follow-up): headless accessible primitives
-  plus a styling system and design-system direction. Needed before SPEC-0002's implementation plan.
+- ~~**UI components and styling**~~ → [ADR-0010](../adr/0010-ui-components-and-styling.md): native HTML elements, CSS
+  Modules, and design tokens.
 - **Release, signing, and distribution** (an [ADR-0005](../adr/0005-repo-layout-and-tooling.md) follow-up): code signing,
   notarization, the Android keystore, app stores vs. direct download, and the update channel. The release workflow is
   needed for the GitHub-release exit criterion, but signing doesn't block M1 ([open question 3](#open-questions)).
