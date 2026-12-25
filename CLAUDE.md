@@ -42,8 +42,9 @@ Each session plays **one role on one artifact** (draft a spec, draft an ADR, wri
   calculation (a `pub fn` returning `Calculated`), every `f64`/`f32` `const` or `static` in `bt-*`, and every public free
   function in `bt-units` (minus a listed exemption set). The rules live in `xtask/src/citations.rs`.
 - **TS bindings are generated** from Rust (`just bindings`, into `apps/brewtheory/src/bindings/`). Never hand-edit them.
-  The mock client answers only from fixtures in `apps/brewtheory/src/commands/<feature>/fixtures/`, and the app crate's
-  `mock_fixtures` test checks each one against the real command.
+  The mock client answers only from fixtures in `apps/brewtheory/src/commands/<feature>/fixtures/`, which are
+  generated too (`just fixtures`): list a request in `src-tauri/examples/export_fixtures/`, never write an answer by hand.
+  The app crate's `mock_fixtures` test fails if they are stale.
 - **Code is organized by feature** ([ADR-0008](docs/adr/0008-code-organization.md)). A feature's commands, DTOs, and logic
   live in its own folder, and its command client in `src/commands/<feature>/`. Features never import each other: shared
   code moves down to `boundary/`, `calculator/`, `session.rs`, or a `bt-*` crate. Commands only forward, and the session only holds state.
@@ -74,6 +75,7 @@ PR (only Markdown, none under `.github/`) runs just its docs lint in CI, and `ma
 | `just test` | `cargo test` (incl. proptest), Vitest, the repo tools' tests |
 | `just e2e` | Playwright on Chromium and WebKit against the browser build with mocks (not part of `check`; CI runs it) |
 | `just bindings` / `just bindings-check` | Regenerate the TS bindings / fail if the committed ones are stale |
+| `just fixtures` | Regenerate the mock client's fixtures from the real commands (`just test` fails if they are stale) |
 | `just deps` | cargo-deny, core-purity bans, `pnpm audit`, JS license check |
 | `just docs-lint` | Front matter, statuses, indexes, and links in `docs/` |
 | `just check` | `fmt-check` + `lint` + `test` + `bindings-check` + `deps` + `docs-lint` |

@@ -12,10 +12,15 @@ if (root === null) {
   throw new Error("index.html has no #root element");
 }
 
-createRoot(root).render(
-  <StrictMode>
-    <CommandsProvider client={selectCommandClient()}>
-      <App />
-    </CommandsProvider>
-  </StrictMode>,
-);
+const reactRoot = createRoot(root);
+
+// Not a top-level await: the mock's chunk may import from this one, and would then wait for it forever.
+void selectCommandClient().then((client) => {
+  reactRoot.render(
+    <StrictMode>
+      <CommandsProvider client={client}>
+        <App />
+      </CommandsProvider>
+    </StrictMode>,
+  );
+});

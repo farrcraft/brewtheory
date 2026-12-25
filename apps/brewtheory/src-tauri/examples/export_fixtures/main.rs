@@ -1,0 +1,24 @@
+//! Regenerates the mock client's fixtures (`../src/commands/<feature>/fixtures/`).
+//!
+//! Run: `just fixtures`. The `mock_fixtures` tests fail when a committed file is stale.
+
+mod fixtures;
+
+use std::fs;
+use std::process::ExitCode;
+
+fn main() -> ExitCode {
+    for file in fixtures::all() {
+        let path = fixtures::commands_directory().join(file.path);
+        let written = path
+            .parent()
+            .map_or(Ok(()), fs::create_dir_all)
+            .and_then(|()| fs::write(&path, &file.json));
+        if let Err(error) = written {
+            eprintln!("error: writing {} failed: {error}", path.display());
+            return ExitCode::FAILURE;
+        }
+        println!("wrote {} ({} bytes)", file.path, file.json.len());
+    }
+    ExitCode::SUCCESS
+}

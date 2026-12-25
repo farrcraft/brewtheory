@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { HelloCalculator } from "./HelloCalculator";
-import { CommandsProvider, createMockClient, mockFixtures, NO_FIXTURE_CODE, type CommandClient } from "./commands";
+import { CommandsProvider, NO_FIXTURE_CODE, type CommandClient } from "./commands";
+import { createMockClient, mockFixtures } from "./commands/mock";
 
 function fixture(name: string) {
   const found = mockFixtures.units.convertQuantity.find((f) => f.name === name);

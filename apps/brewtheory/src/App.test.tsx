@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { App } from "./App";
-import { CommandsProvider, createMockClient, mockFixtures, type CommandClient, type Locale } from "./commands";
+import { CommandsProvider, type CommandClient, type Locale } from "./commands";
+import { createMockClient, mockFixtures } from "./commands/mock";
 
 function renderWith(client: CommandClient) {
   return render(
