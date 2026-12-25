@@ -237,7 +237,7 @@ Two PRs, as [Risks](#risks--mitigations) allows: **T8a**, the message texts, the
 - **Verification:** component tests, including `inputmode` with and without negatives (iOS's decimal keyboard has no minus sign, so
   negative fields need another mode); a Rust-backed test that every known code has a text; Playwright for the sheet's
   focus, Escape, and focus return
-- [x] T8a done (PR: #…)
+- [x] T8a done (PR: #70)
 - [ ] T8b done (PR: #…)
 
 ### T9: Navigation, the home screen, and the ergonomics checks
