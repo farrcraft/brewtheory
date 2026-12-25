@@ -238,7 +238,7 @@ Two PRs, as [Risks](#risks--mitigations) allows: **T8a**, the message texts, the
   negative fields need another mode); a Rust-backed test that every known code has a text; Playwright for the sheet's
   focus, Escape, and focus return
 - [x] T8a done (PR: #70)
-- [ ] T8b done (PR: #…)
+- [x] T8b done (PR: #71)
 
 ### T9: Navigation, the home screen, and the ergonomics checks
 - **ACs:** SPEC-0002/AC-1, AC-2, AC-3; AC-19 to AC-23 for home
