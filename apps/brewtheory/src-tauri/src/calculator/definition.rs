@@ -94,6 +94,19 @@ impl Output {
         }
     }
 
+    /// The models to choose from, the recommended one first. None for a unit conversion.
+    pub fn models(&'static self) -> impl Iterator<Item = &'static Model> {
+        let (recommended, alternatives) = match &self.method {
+            Method::Conversion { .. } => (None, &[][..]),
+            Method::Formula {
+                recommended,
+                alternatives,
+                ..
+            } => (Some(recommended), *alternatives),
+        };
+        recommended.into_iter().chain(alternatives)
+    }
+
     /// The ids of the inputs the result needs. It has no value until each one is valid (R-9 to R-11).
     #[must_use]
     pub fn depends_on(&'static self) -> &'static [&'static str] {

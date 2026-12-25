@@ -11,6 +11,7 @@ mod form;
 mod ranges;
 mod raw_quantity;
 mod registry;
+mod saved;
 mod values;
 
 pub use definition::{
@@ -22,4 +23,5 @@ pub use form::{Entry, Form, InputRequest, OutputRequest, Settings};
 pub use ranges::OutputWarning;
 pub use raw_quantity::RawQuantity;
 pub use registry::Registry;
+pub use saved::{SavedCalculator, SavedInputError, SavedInputs};
 pub use values::{ComputeError, Values};

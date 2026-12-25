@@ -187,22 +187,13 @@ fn choose_model(
     settings: &Settings<'_>,
 ) -> Result<Option<ChosenModel>, EvaluateError> {
     let unknown = |id: &String| EvaluateError::UnknownModel(id.clone());
-    let Method::Formula {
-        recommended,
-        alternatives,
-        ..
-    } = &output.method
-    else {
+    let Method::Formula { recommended, .. } = &output.method else {
         return request
             .model
             .as_ref()
             .map_or(Ok(None), |id| Err(unknown(id)));
     };
-    let find = |id: &String| {
-        std::iter::once(recommended)
-            .chain(*alternatives)
-            .find(|model| model.id == id)
-    };
+    let find = |id: &String| output.models().find(|model| model.id == id);
     let brewers_default = settings.default_models.get(output.id).and_then(find);
     let model = match &request.model {
         Some(id) => find(id).ok_or_else(|| unknown(id))?,

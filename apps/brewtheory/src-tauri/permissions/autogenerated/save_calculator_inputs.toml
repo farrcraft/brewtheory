@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-save-calculator-inputs"
+description = "Enables the save_calculator_inputs command without any pre-configured scope."
+commands.allow = ["save_calculator_inputs"]
+
+[[permission]]
+identifier = "deny-save-calculator-inputs"
+description = "Denies the save_calculator_inputs command without any pre-configured scope."
+commands.deny = ["save_calculator_inputs"]

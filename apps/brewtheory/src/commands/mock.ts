@@ -17,7 +17,7 @@ export const mockFixtures = {
  * `loadPreferences` sets the locale, as in the app.
  */
 export function createMockClient(fixtures: typeof mockFixtures = mockFixtures): CommandClient {
-  const session: MockSession = { decimalSeparator: ".", preferences: null };
+  const session: MockSession = { decimalSeparator: ".", preferences: null, calculators: null };
   return {
     kind: "mock",
     appInfo: () => Promise.resolve({ ...fixtures.appInfo }),

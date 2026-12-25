@@ -1,10 +1,8 @@
 //! Listing and evaluating calculators for the UI: codes in, DTOs out. The engine is in `calculator`.
 
-use std::collections::BTreeMap;
-
 use super::dto::{CalculatorGroupDto, EvaluationDto, FormDto};
 use crate::boundary::{ErrorDto, params};
-use crate::calculator::{Registry, Settings, evaluate};
+use crate::calculator::{Calculator, Registry, Settings, evaluate};
 use crate::session::Session;
 
 /// The code for an id that isn't in the registry.
@@ -19,7 +17,21 @@ pub fn list_calculators(registry: &Registry) -> Vec<CalculatorGroupDto> {
         .collect()
 }
 
-/// Evaluates the calculator with the id `calculator` for `form`, with the session's preferences and number format.
+/// The calculator with this id.
+///
+/// # Errors
+/// `calculators.unknown_calculator` if there is none.
+pub(super) fn find_calculator(
+    registry: &Registry,
+    id: &str,
+) -> Result<&'static Calculator, ErrorDto> {
+    registry
+        .find(id)
+        .ok_or_else(|| ErrorDto::new(UNKNOWN_CALCULATOR, params([("calculator", id.into())])))
+}
+
+/// Evaluates the calculator with the id `calculator` for `form`, with the session's preferences, default models, and
+/// number format.
 ///
 /// # Errors
 /// As the `evaluate_calculator` command.
@@ -29,27 +41,32 @@ pub fn evaluate_calculator(
     calculator: &str,
     form: &FormDto,
 ) -> Result<EvaluationDto, ErrorDto> {
-    let calculator = registry.find(calculator).ok_or_else(|| {
-        ErrorDto::new(
-            UNKNOWN_CALCULATOR,
-            params([("calculator", calculator.into())]),
-        )
-    })?;
-    let (number_format, preferences) = {
+    let calculator = find_calculator(registry, calculator)?;
+    let (number_format, preferences, default_models) = {
         let state = session.lock();
-        (state.number_format, state.preferences.clone())
+        let default_models = state.calculators.as_ref().map(|calculators| {
+            let saved = calculators.get(calculator.id);
+            saved.map_or_else(Default::default, |saved| saved.default_models.clone())
+        });
+        (
+            state.number_format,
+            state.preferences.clone(),
+            default_models,
+        )
     };
-    // Units of our own choice would be wrong for a brewer who has chosen others.
-    let preferences = preferences.ok_or_else(|| {
-        ErrorDto::internal(&"a calculator was evaluated before the preferences were loaded")
-    })?;
+    // Units or models of our own choice would be wrong for a brewer who has chosen others.
+    let (Some(preferences), Some(default_models)) = (preferences, default_models) else {
+        return Err(ErrorDto::internal(
+            &"a calculator was evaluated before the preferences and the saved state were loaded",
+        ));
+    };
     let form = form
         .to_core()
         .map_err(|error| ErrorDto::from_units(&error, number_format))?;
     let settings = Settings {
         preferences: &preferences,
         number_format,
-        default_models: &BTreeMap::new(), // PLAN-0004/T7 stores them.
+        default_models: &default_models,
     };
     evaluate(calculator, &form, &settings)
         .map(|evaluation| EvaluationDto::from_core(&evaluation, number_format))
@@ -59,6 +76,8 @@ pub fn evaluate_calculator(
 // Release builds have no reference calculators.
 #[cfg(all(test, debug_assertions))]
 mod tests {
+    use std::collections::BTreeMap;
+
     use super::*;
     use bt_units::{NumberFormat, UnitPreferences, UnitSystem};
     use serde_json::{Value, json};
@@ -68,6 +87,7 @@ mod tests {
         let session = Session::default();
         session.lock().number_format = NumberFormat::from_decimal_separator(separator);
         session.lock().preferences = Some(UnitPreferences::new(UnitSystem::Metric));
+        session.lock().calculators = Some(BTreeMap::new());
         let form = serde_json::from_value(form).expect("is a form");
         evaluate_calculator(&crate::registry(), &session, calculator, &form)
             .map(|evaluation| serde_json::to_value(evaluation).expect("serializes"))
@@ -182,14 +202,15 @@ mod tests {
     }
 
     #[test]
-    fn nothing_is_evaluated_before_the_preferences_are_loaded() {
+    fn nothing_is_evaluated_before_the_preferences_and_the_saved_state_are_loaded() {
         let form = serde_json::from_value(typed("1.050")).expect("is a form");
-        let answer = evaluate_calculator(
-            &crate::registry(),
-            &Session::default(),
-            "reference_a",
-            &form,
-        );
-        assert_eq!(answer.expect_err("fails").code, ErrorDto::INTERNAL);
+        let without_preferences = Session::default();
+        without_preferences.lock().calculators = Some(BTreeMap::new());
+        let without_state = Session::default();
+        without_state.lock().preferences = Some(UnitPreferences::new(UnitSystem::Metric));
+        for session in [without_preferences, without_state] {
+            let answer = evaluate_calculator(&crate::registry(), &session, "reference_a", &form);
+            assert_eq!(answer.expect_err("fails").code, ErrorDto::INTERNAL);
+        }
     }
 }

@@ -14,6 +14,10 @@ const APP_COMMANDS: &[&str] = &[
     "reset_unit_overrides",
     "list_calculators",
     "evaluate_calculator",
+    "load_calculators",
+    "save_calculator_inputs",
+    "set_default_model",
+    "reset_default_model",
 ];
 
 fn main() {

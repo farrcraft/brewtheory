@@ -1,30 +1,31 @@
 //! The preferences file.
 
 use std::error::Error;
-use std::fs::{self, File};
-use std::io::{self, Write};
+use std::io;
 use std::path::PathBuf;
 
 use bt_units::UnitPreferences;
 
 use super::document;
+use crate::storage::StoredFile;
 
 const FILE_NAME: &str = "preferences.json";
-const TEMPORARY_FILE_NAME: &str = "preferences.json.tmp";
 
 /// Keeps the unit preferences in one file in a directory of the app's own.
 ///
 /// Saves share a temporary file, so the caller must not run two at once.
 #[derive(Debug, Clone)]
 pub struct PreferencesStore {
-    directory: PathBuf,
+    file: StoredFile,
 }
 
 impl PreferencesStore {
     /// A store in `directory`, which the first save creates if it doesn't exist.
     #[must_use]
     pub const fn new(directory: PathBuf) -> Self {
-        Self { directory }
+        Self {
+            file: StoredFile::new(directory, FILE_NAME),
+        }
     }
 
     /// The stored preferences, or `None` to start with the defaults: nothing is stored yet, or what is stored can't be
@@ -41,35 +42,28 @@ impl PreferencesStore {
     }
 
     fn read(&self) -> Result<Option<UnitPreferences>, Box<dyn Error>> {
-        match fs::read(self.directory.join(FILE_NAME)) {
-            Ok(json) => document::decode(&json).map(Some),
-            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
-            Err(error) => Err(error.into()),
-        }
+        let json = self.file.read()?;
+        json.map(|json| document::decode(&json)).transpose()
     }
 
-    /// Stores `preferences`. The file is replaced by a rename, so a crash or a failure leaves the old one whole.
+    /// Stores `preferences`. A failure leaves the old file whole.
     ///
     /// # Errors
     /// Fails if the directory or the file can't be written.
     pub fn save(&self, preferences: &UnitPreferences) -> io::Result<()> {
-        let json = document::encode(preferences)?;
-        fs::create_dir_all(&self.directory)?;
-        let temporary = self.directory.join(TEMPORARY_FILE_NAME);
-        let mut file = File::create(&temporary)?;
-        file.write_all(&json)?;
-        // The content must reach the disk before the rename does, or a power cut could leave an empty file.
-        file.sync_all()?;
-        drop(file);
-        fs::rename(temporary, self.directory.join(FILE_NAME))
+        self.file.write(&document::encode(preferences)?)
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use std::fs;
+
     use super::*;
     use bt_units::{QuantityKind, Unit, UnitSystem};
     use tempfile::TempDir;
+
+    const TEMPORARY_FILE_NAME: &str = "preferences.json.tmp";
 
     fn temporary_store() -> (TempDir, PreferencesStore) {
         let directory = tempfile::tempdir().expect("creates a directory");

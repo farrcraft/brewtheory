@@ -11,6 +11,7 @@ export type {
   Evaluation,
   ResultModel,
   ResultScale,
+  SavedInputs,
 } from "./calculators/client";
 export type { AppInfo, CommandClient, ErrorDto, QuantityDto, WarningDto } from "./client";
 export { CommandsProvider, useCommands } from "./context";
