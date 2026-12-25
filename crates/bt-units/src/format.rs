@@ -73,19 +73,32 @@ pub const fn precision(unit: Unit) -> usize {
 /// ("1.050", SPEC-0001 AC-18). A value that rounds to zero never shows a minus sign.
 #[must_use]
 pub fn format(value: f64, unit: Unit, number_format: NumberFormat) -> String {
-    let number = without_negative_zero(format!("{value:.prec$}", prec = precision(unit)));
-    let number = if number_format.decimal_separator == '.' {
+    let number = format_number(value, unit, number_format);
+    if unit == Unit::Sg {
+        number
+    } else {
+        format!("{number} {}", unit.label())
+    }
+}
+
+/// The number [`format`] shows, without the unit's label, for a place that shows the unit apart.
+#[must_use]
+pub fn format_number(value: f64, unit: Unit, number_format: NumberFormat) -> String {
+    format_decimals(value, precision(unit), number_format)
+}
+
+/// `value` with `decimals` decimal places, written as [`format`] writes numbers. For the numbers on
+/// a scale, which may have fewer decimals than the unit's precision (SPEC-0002 R-37).
+#[must_use]
+pub fn format_decimals(value: f64, decimals: usize, number_format: NumberFormat) -> String {
+    let number = without_negative_zero(format!("{value:.decimals$}"));
+    if number_format.decimal_separator == '.' {
         number
     } else {
         number.replace(
             '.',
             number_format.decimal_separator.encode_utf8(&mut [0; 4]),
         )
-    };
-    if unit == Unit::Sg {
-        number
-    } else {
-        format!("{number} {}", unit.label())
     }
 }
 
@@ -201,6 +214,29 @@ mod tests {
         assert_eq!(format(200.0 / 3.0, Unit::Celsius), "66.7 °C");
         assert_eq!(format(152.0, Unit::Fahrenheit), "152.0 °F");
         assert_eq!(format(-2.56, Unit::Plato), "-2.6 °P");
+    }
+
+    #[test]
+    fn a_bare_number_is_the_displayed_value_without_its_label() {
+        let comma = NumberFormat::from_decimal_separator(",");
+        assert_eq!(format_number(18.927, Unit::Liter, comma), "18,93");
+        assert_eq!(format_number(1.05, Unit::Sg, comma), "1,050");
+        assert_eq!(
+            format_number(-0.04, Unit::Celsius, NumberFormat::default()),
+            "0.0"
+        );
+        for unit in Unit::ALL {
+            let number = format_number(1.0, unit, comma);
+            assert!(super::format(1.0, unit, comma).starts_with(&number));
+        }
+    }
+
+    #[test]
+    fn decimals_can_be_fewer_than_the_unit_precision() {
+        let comma = NumberFormat::from_decimal_separator(",");
+        assert_eq!(format_decimals(1.02, 2, comma), "1,02");
+        assert_eq!(format_decimals(100.0, 0, comma), "100");
+        assert_eq!(format_decimals(-0.4, 0, comma), "0");
     }
 
     #[test]

@@ -22,6 +22,15 @@ pub enum CalcError {
         /// The unit converted to.
         to: Unit,
     },
+    /// A result's scale is defined wrongly, such as with ends that aren't a whole number of steps
+    /// apart. This is a mistake in a calculator's definition, never in an input.
+    #[error("the scale in {unit} is invalid: {reason}")]
+    InvalidScale {
+        /// The unit of the scale.
+        unit: Unit,
+        /// What is wrong with it.
+        reason: &'static str,
+    },
 }
 
 impl CalcError {
@@ -32,6 +41,7 @@ impl CalcError {
         match self {
             Self::Units(error) => error.code(),
             Self::NoConversion { .. } => "calc.no_conversion",
+            Self::InvalidScale { .. } => "calc.invalid_scale",
         }
     }
 }

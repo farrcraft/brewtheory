@@ -20,6 +20,22 @@ pub fn parse_quantity(text: &str, kind: QuantityKind, unit: Unit) -> Result<Quan
     Quantity::new(kind, value, unit)
 }
 
+/// Reads `text` as [`parse_quantity`] does, without checking physical limits. An out-of-range input
+/// is still a number: it is stored, and restored with its error (SPEC-0002 R-34). `unit` is the
+/// field's unit, for the errors.
+///
+/// # Errors
+/// - [`UnitsError::NotANumber`] if `text` isn't a plain decimal number.
+/// - [`UnitsError::NotFinite`] if the number is too large to represent.
+pub fn parse_number(text: &str, unit: Unit) -> Result<f64, UnitsError> {
+    let value = parse_decimal(text).ok_or(UnitsError::NotANumber { unit })?;
+    if value.is_finite() {
+        Ok(value)
+    } else {
+        Err(UnitsError::NotFinite { unit })
+    }
+}
+
 /// The number in `text`, or `None` if it isn't a plain decimal. The characters are checked first
 /// because `f64::from_str` also accepts exponents, "NaN", and "Infinity".
 fn parse_decimal(text: &str) -> Option<f64> {
@@ -117,6 +133,26 @@ mod tests {
         assert_eq!(
             parse_quantity(&"9".repeat(400), K::VolumeLarge, Unit::Liter),
             Err(UnitsError::NotFinite { unit: Unit::Liter })
+        );
+    }
+
+    #[test]
+    fn a_bare_number_has_no_limits() {
+        for (text, expected) in [("1,350", 1.35), ("-300", -300.0)] {
+            let read = parse_number(text, Unit::Sg).unwrap();
+            approx::assert_relative_eq!(read, expected);
+        }
+        let unit = Unit::Sg;
+        for text in ["", "1.0.5", "1e3", "NaN"] {
+            assert_eq!(
+                parse_number(text, unit),
+                Err(UnitsError::NotANumber { unit }),
+                "{text:?}"
+            );
+        }
+        assert_eq!(
+            parse_number(&"9".repeat(400), unit),
+            Err(UnitsError::NotFinite { unit })
         );
     }
 
