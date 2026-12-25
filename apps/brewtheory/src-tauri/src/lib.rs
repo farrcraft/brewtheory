@@ -54,18 +54,47 @@ pub fn export_bindings(path: &Path) -> Result<(), specta_typescript::Error> {
 
 #[cfg(target_os = "ios")]
 #[allow(unsafe_code)]
-fn enable_swipe(app: &tauri::App) -> tauri::Result<()> {
-    use tauri::Manager as _;
-    if let Some(window) = app.get_webview_window("main") {
-        window.with_webview(|webview| {
-            let view: *mut objc2::runtime::AnyObject = webview.inner().cast();
-            // SAFETY: probe only; the pointer is the live WKWebView, on the main thread.
-            unsafe {
-                let () = objc2::msg_send![view, setAllowsBackForwardNavigationGestures: true];
-            }
-        })?;
+fn enable_swipe(window: &tauri::WebviewWindow, on: bool, report: std::path::PathBuf) {
+    let result = window.with_webview(move |webview| {
+        let view: *mut objc2::runtime::AnyObject = webview.inner().cast();
+        // SAFETY: probe only; the pointer is the live WKWebView, on the main thread.
+        let now: bool = unsafe {
+            let () = objc2::msg_send![view, setAllowsBackForwardNavigationGestures: on];
+            objc2::msg_send![view, allowsBackForwardNavigationGestures]
+        };
+        let _ = std::fs::write(&report, format!("\"swipe={now}\""));
+    });
+    if let Err(error) = result {
+        eprintln!("probe: with_webview failed: {error}");
     }
-    Ok(())
+}
+
+/// Probe only: runs `<n>.js` files from a folder in the page and writes each answer to `<n>.out`.
+fn probe_channel(app: &tauri::App) {
+    use tauri::Manager as _;
+    let base = std::env::var("BT_PROBE").or_else(|_| std::env::var("HOME").map(|home| format!("{home}/tmp")));
+    let (Some(window), Ok(base)) = (app.get_webview_window("main"), base) else { return };
+    let dir = std::path::PathBuf::from(base).join("bt-probe");
+    let _ = std::fs::create_dir_all(&dir);
+    std::thread::spawn(move || {
+        let mut next = 1_u32;
+        loop {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            let Ok(js) = std::fs::read_to_string(dir.join(format!("{next}.js"))) else { continue };
+            let out = dir.join(format!("{next}.out"));
+            next += 1;
+            #[cfg(target_os = "ios")]
+            if let Some(on) = js.strip_prefix("//swipe ") {
+                enable_swipe(&window, on.trim() == "on", out);
+                continue;
+            }
+            let _ = window.eval_with_callback(js, move |answer| {
+                let partial = out.with_extension("part");
+                let _ = std::fs::write(&partial, answer);
+                let _ = std::fs::rename(&partial, &out);
+            });
+        }
+    });
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -74,9 +103,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(Session::default())
         .setup(|app| {
-            #[cfg(target_os = "ios")]
-            enable_swipe(app)?;
-            let _ = app;
+            probe_channel(app);
             Ok(())
         })
         .invoke_handler(builder.invoke_handler())
