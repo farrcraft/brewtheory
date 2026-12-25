@@ -210,7 +210,8 @@ Two PRs, as [Risks](#risks--mitigations) allows: **T6a**, the generator and the 
 - **Work:** `list_calculators` and `evaluate_calculator` with their DTOs, bindings, and client. `just fixtures`, the stale check, and
   the mock as a separate chunk. Move the preferences fixtures to the generator.
 - **Verification:** `mock_fixtures`; mock tests; the native bundle's first chunk contains no fixtures
-- [ ] done (PR: #…)
+- [x] T6a done (PR: #67)
+- [ ] T6b done (PR: #…)
 
 ### T7: Stored calculator state
 - **ACs:** SPEC-0002/AC-13, AC-31 to AC-33 (storage)
