@@ -191,7 +191,7 @@ approved.
 - **Work:** `ScaleSpec`, `Scale`, and the `bt-units` helpers for reading and formatting a bare number.
 - **Verification:** unit tests for the ends, a value beyond each end, untested regions, and locale; property tests that
   positions stay within 0–100 % and keep the order of values
-- [ ] done (PR: #…)
+- [x] done (PR: #65)
 
 ### T5: Calculator definitions and evaluation
 - **ACs:** SPEC-0002/AC-6 to AC-9, AC-15 to AC-18, AC-39 (logic); SPEC-0001/AC-14, AC-15, AC-23, AC-24 (logic)
