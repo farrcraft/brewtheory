@@ -1,0 +1,10 @@
+/* The update page in index.html. It has to work in webviews below the baseline, so keep to long-supported CSS. */
+#outdated {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-4);
+}
+
+#outdated li {
+  margin-bottom: var(--space-2);
+}
