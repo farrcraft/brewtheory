@@ -513,6 +513,12 @@ WebView 83, in the real app. An Android 7 emulator (the oldest version we suppor
   ([open question 7](#open-questions)). The update page is in, and the macOS minimum is 13.3. T8, T9, T10, and T17 gained work
   from the results. ADR-0010 Decision 3 expects `rem` spacing to follow the text size, which Android doesn't do. The decision
   stands, and the design rules now say how to allow for it.
+- 2026-12-24: T4: `ScaleSpec`, `Scale`, and the number helpers are in. Notes for T5:
+  - The model's validated range on the result's own quantity is passed to `ScaleSpec::scale` in any unit of the kind, and the
+    core converts it. The caller decides whether a range is on the result's quantity, because only the definition knows.
+  - A wrong definition, such as ends that aren't whole steps apart, or numbers that need more decimals, is
+    `calc.invalid_scale`. It is found when the scale is built, so T5 needs a test that builds every scale in the registry.
+  - A value within a millionth of the track from an end counts as at that end, so 212 °F isn't drawn beyond 100 °C.
 
 ## Retro (on completion)
 n/a until the plan is done.

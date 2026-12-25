@@ -49,6 +49,21 @@ const NOT_CONVERSIONS: &[(&str, &str, &str)] = &[
         "rounds for display at the unit's precision (SPEC-0001 R-13); converts nothing",
     ),
     (
+        "src/format.rs",
+        "format_number",
+        "as `format`, without the unit's label",
+    ),
+    (
+        "src/format.rs",
+        "format_decimals",
+        "rounds for display to a given number of decimals; converts nothing",
+    ),
+    (
+        "src/parse.rs",
+        "parse_number",
+        "reads text as a number in the field's own unit; converts nothing",
+    ),
+    (
         "src/parse.rs",
         "parse_quantity",
         "reads field text in the field's own unit (SPEC-0001 R-23); converts nothing",

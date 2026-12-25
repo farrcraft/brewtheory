@@ -14,8 +14,9 @@
 //! - [`ValidatedRange`] and [`RangeCheck`]: a model's validated range, which `bt-calc` turns into
 //!   warnings (PLAN-0002 Approach).
 //! - [`format`]: display formatting at each unit's precision (SPEC-0001 R-13), with the locale's
-//!   decimal separator from a [`NumberFormat`] (R-23).
-//! - [`parse_quantity`]: reading the text of an input field into a [`Quantity`] (R-10, R-23).
+//!   decimal separator from a [`NumberFormat`] (R-23), with or without the unit's label.
+//! - [`parse_quantity`]: reading the text of an input field into a [`Quantity`] (R-10, R-23), and
+//!   [`parse_number`], the same without the physical limits.
 //! - [`UnitPreferences`]: the unit each kind is shown in: a [`UnitSystem`] plus overrides (R-16,
 //!   R-17), and the first-launch default for a region (R-20).
 //!
@@ -37,7 +38,7 @@ mod units_error;
 pub use format::NumberFormat;
 pub use gravity::Gravity;
 pub use kind::{Limits, MAX_PERCENT, MIN_LOVIBOND, Quantity, QuantityKind};
-pub use parse::parse_quantity;
+pub use parse::{parse_number, parse_quantity};
 pub use plato::Plato;
 pub use preferences::{UnitPreferences, UnitSystem, default_system_for_region};
 pub use range::{RangeCheck, ValidatedRange};
