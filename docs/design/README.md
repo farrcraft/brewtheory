@@ -16,6 +16,8 @@ enormous, everything around it is quiet, and nothing is there only for decoratio
 - **Use a token for its meaning,** as listed below, not because its color happens to fit.
 - **Components have no dark rules of their own.** `tokens.css` redefines the colors for dark appearance.
 - **Transitions use the motion tokens,** which become 0 ms when the system asks for reduced motion.
+- **Let boxes grow with their text:** `min-height`, never a fixed `height`, on anything that holds text. Android's text-size setting
+  enlarges fonts but not `rem` lengths ([measured in PLAN-0004](../plans/0004-calculator-shell.md#text-size)).
 - **Avoid the `font` shorthand** with values. It resets the tabular figures that `base.css` sets, and digits then jump while the
   brewer types. Set the family, size, weight, and line height separately. `font: inherit` is fine.
 - **Styles for one component** go in a `.module.css` file beside it. `base.css` holds only defaults for plain elements.

@@ -179,8 +179,8 @@ approved.
      it, so it needs a native call. If that isn't worth it, the owner decides what happens to R-3.
 
   It also adds the message for a WebView below the baseline ([open question 5](#open-questions)).
-- **Verification:** screenshots and measurements in the changelog. iOS needs the owner's Mac or a CI run
-- [ ] done (PR: #…)
+- **Verification:** screenshots and measurements in the [results](#t3-results). iOS needs the owner's Mac or a CI run
+- [x] done (PR: #…)
 
 ### Phase 2: the core and the boundary
 
@@ -228,7 +228,8 @@ approved.
 - **Depends on:** T1, T2
 - **Parallel:** true
 - **Work:** button, number field, unit button, radio rows, sheet, message, and icons. The texts for every error, warning, and
-  conversion-note code, with the generic fallback. The sheet takes its open state and close request from outside and returns
+  conversion-note code, with the generic fallback. Controls grow with their text (`min-height`, never a fixed `height`;
+  [T3](#text-size)). The sheet takes its open state and close request from outside and returns
   focus to the control that opened it (ADR-0011).
 - **Verification:** component tests, including `inputmode` with and without negatives (iOS's decimal keyboard has no minus sign, so
   negative fields need another mode); a Rust-backed test that every known code has a text; Playwright for the sheet's
@@ -241,7 +242,8 @@ approved.
 - **Parallel:** false
 - **Work:** the router, the home screen, a calculator route, and startup. Delete the spike screen and its tests. Add
   `@axe-core/playwright` and the ergonomics helper. Connect sheets to history, and add the lint that keeps `history`,
-  `location`, and browser storage in the modules allowed to use them (ADR-0011).
+  `location`, and browser storage in the modules allowed to use them (ADR-0011). From the [T3 results](#t3-results): text size
+  on iOS, the text scale, the safe areas, and a screen area that follows the visual viewport.
 - **Verification:** component test with calculators in all groups; E2E for opening, home, and browser back; the helper, with
   its own tests on pages that break each rule; `mobile` still finds the UI
 - [ ] done (PR: #…)
@@ -251,7 +253,8 @@ approved.
 - **Depends on:** T9
 - **Parallel:** false
 - **Work:** fields, the plate with its value, unit, and model, secondary results, empty, error, and warning states, live updates,
-  the live region, and phone and desktop layouts.
+  the live region, and phone and desktop layouts. The plate gets smaller while the keyboard is open, and the reading's size is
+  capped with the text scale ([T3](#t3-results)).
 - **Verification:** component tests with delayed and reordered answers, and with a failed command; E2E typing on both
   reference calculators; the ergonomics helper
 - [ ] done (PR: #…)
@@ -321,7 +324,7 @@ approved.
 - **Depends on:** T14, T16
 - **Parallel:** false
 - **Work:** an Appium test in the `mobile` workflow on both platforms, on Reference A, plus Android back and a restore after the
-  app is killed. Then fill in the retro, set both specs to `implemented`, and close the plan.
+  app is killed. [T3's notes](#for-the-native-test) say what to expect of Appium. Then fill in the retro, set both specs to `implemented`, and close the plan.
 - **Verification:** a green `mobile` run on the branch, and a red one with a deliberate layout fault
 - [ ] done (PR: #…)
 
@@ -386,7 +389,8 @@ so reverting T7 leaves at most an unread file behind and doesn't touch the unit 
 lowered again, because no release has shipped.
 
 ## Open questions
-All answered by the owner on 2026-12-24, when they approved the plan: each takes the recommended option.
+The owner answered 1 to 6 on 2026-12-24, when they approved the plan: each takes the recommended option. T3 added 7, which
+is open.
 
 1. [x] **The specs disagree about one-off unit switches.** SPEC-0001 AC-31 says a switched field is back in the preferred unit
    "when the calculator is reopened or the app restarts". SPEC-0002 R-15 and AC-13 keep the switch until the app restarts.
@@ -413,6 +417,81 @@ All answered by the owner on 2026-12-24, when they approved the plan: each takes
 6. [x] **Appium for AC-34,** as [PLAN-0002 recommended](completed/0002-hello-calculator-spike.md#automating-spec-0002-ac-34).
    **Recommended:** yes, as a dev dependency used only by the `mobile` workflow.
    **Answer (owner, 2026-12-24):** yes.
+7. [ ] **The iOS edge swipe** (SPEC-0002 R-3, which names it as an extra to the home control). T3 turned WKWebView's setting on,
+   but a simulated swipe never went back ([results](#edge-swipe)). We don't know whether the app or the simulated gesture is at
+   fault. Keeping it takes `unsafe` code in the app crate, a direct dependency on `objc2`, and a check by hand.
+   **Recommended:** move the swipe to SPEC-0002's **Later** and the backlog. The home control still goes back in one tap.
+   **Alternative:** try it by hand on the Mac first, and keep it if it works. This must be settled before T17.
+
+## T3 results
+Measured on 2026-12-24 with a throwaway build. **Android:** the Pixel 9 emulator, Android 15, WebView 159, also set to
+360 × 640. **iOS:** simulators of the iPhone 17 (iOS 26.5) and the iPhone SE (3rd generation) on a CI runner. No physical
+device was used.
+
+### Back on Android
+- **Back follows `history.pushState` entries,** by button and by gesture. With a sheet open over a calculator, the first back
+  closed the sheet, the second went home, and the third left the app.
+- **A `<dialog>` with no history entry of its own doesn't stop back.** Back left the calculator instead, and on home it left the
+  app. So every sheet needs an entry, as ADR-0011 decides.
+- **Entries added without a real tap are skipped.** After two entries added by script, one back left the app. The app adds
+  entries only when something is tapped, but a test that clicks through JavaScript would fail here.
+
+### Text size
+
+| | Android | iOS |
+|---|---|---|
+| Follows the system's setting | Yes, with no work | Only with `font: -apple-system-body` on the root element |
+| What grows | Every font size, `px` too. **Lengths in `rem` don't:** at 200 %, `10rem` is still 160 px wide | Everything in `rem`, lengths too |
+| Default root size | 16 px | 17 px with that font, so the whole design is 6 % larger |
+| A change while the app runs | The page reloads at `/` | Applies at once |
+| The largest setting up to 200 % | `font_scale 2.0`, exactly 200 % | `accessibility-large`, 33 px or 194 %. The largest of all is 53 px, 312 % |
+
+- **Use `min-height`, not `height`,** for anything that holds text. Android would clip the text otherwise.
+- **CSS alone can't cap the reading's size on Android.** The scale is applied after `min()` and `clamp()`, so
+  `min(6rem, 26vw)` still doubled, to 187 px. Script can read the scale as the root's computed font size divided by its default,
+  and put it in a custom property to divide by.
+- **Limit `-apple-system-body` to iOS.** macOS supports it too, at a different size. `@supports (-webkit-touch-callout: none)`
+  should tell them apart, but T3 didn't test that.
+- **The Android reload** goes to home. Stored inputs (R-15) cover what was typed.
+
+### The plate and the keyboard
+The keyboard shrinks only the *visual* viewport on both platforms, so `position: sticky` doesn't notice it. With the keyboard open, 385 px of 640 are left on Android, 344 px on the iPhone SE, and 436 px on the iPhone 17.
+
+| Layout | Android, 360 × 640 | iOS |
+|---|---|---|
+| Plate not sticky | 124 px of 254 visible at the first field, 0 at the fourth | Scrolls away |
+| Plate `position: sticky` | The same | The same |
+| **Screen area sized to `visualViewport`**, scrolling inside, plate sticky in it | All 254 px, with the focused field below it | All 254 px, with the focused field below it, also on the SE |
+
+| Android, sticky | Android, visual viewport | iPhone SE, visual viewport |
+|---|---|---|
+| ![The plate has scrolled out of sight above the fourth field](images/0004-t3-android-sticky.png) | ![The plate and the fourth field are both visible above the keyboard](images/0004-t3-android-viewport.png) | ![The plate and the fourth field are both visible above the keyboard](images/0004-t3-ios-se-viewport.png) |
+
+- **The plate still has to shrink while the keyboard is open.** Android draws the app under the status bar, so
+  `env(safe-area-inset-top)` (52 px here) comes off the 385 px. That leaves 333 px, and the plate with one labelled field needs
+  about 350. At 112 px high it fit easily.
+- **iOS keeps the page out of the safe areas itself,** but leaves white bars above and below it. `viewport-fit=cover` with safe-area
+  padding, or a native background color, should remove them. Not tested.
+- **Keys:** Android's decimal keyboard has a minus sign, a comma, and a period. iOS's has only the locale's separator, as T8 assumes.
+
+### Edge swipe
+- **It can be turned on.** `setAllowsBackForwardNavigationGestures`, called through Tauri's `with_webview`, reads back as on. It
+  needs `unsafe` code and the `objc2` crate.
+- **It isn't shown to work.** Three kinds of simulated swipe, on and off, never went back, while `history.back()` did. There was no
+  control test to show that a simulated swipe can trigger the gesture at all. See [open question 7](#open-questions).
+
+### The update page
+`public/baseline.js` shows it when the webview lacks a feature from either side of the baseline. It appeared on Android 11 with
+WebView 83, in the real app. An Android 7 emulator (the oldest version we support) hung in CI, so that version isn't tested.
+
+![The update page on Android 11](images/0004-t3-update-page-webview-83.png)
+
+### For the native test
+- Appium's XCUITest driver starts on the CI runner, but **a session took 8 to 10 minutes to start**, longer than Node's `fetch`
+  waits (5 minutes).
+- **Appium never found the web view on iOS.** `/contexts` listed only the native one. T17 has to solve this, or read the page some
+  other way. T3 had the app run scripts from files and write back the answers.
+- Tap through the native tree, so that history entries count on Android.
 
 ## Changelog
 - 2026-12-24: drafted
@@ -430,6 +509,10 @@ All answered by the owner on 2026-12-24, when they approved the plan: each takes
   - The beer (SRM) colors of the design system aren't tokens yet. They need a cited source, and no M1 task uses them.
   - The token check reads stylesheets only. Colors in SVG or TypeScript are left to review (T8's icons, T9's mark).
   - T3 also sets the macOS minimum to 13.3, from [open question 5](#open-questions), together with the update page.
+- 2026-12-24: T3: the five questions are answered in the [T3 results](#t3-results), except whether the iOS edge swipe works
+  ([open question 7](#open-questions)). The update page is in, and the macOS minimum is 13.3. T8, T9, T10, and T17 gained work
+  from the results. ADR-0010 Decision 3 expects `rem` spacing to follow the text size, which Android doesn't do. The decision
+  stands, and the design rules now say how to allow for it.
 
 ## Retro (on completion)
 n/a until the plan is done.
