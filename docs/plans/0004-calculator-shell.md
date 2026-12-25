@@ -200,7 +200,7 @@ approved.
 - **Work:** the shared `calculator/` module (definition types, evaluation, registry) and the two reference calculators.
 - **Verification:** Rust tests of every result state, typed and held entries, unit and model resolution, and the group order;
   a test that a release registry has no reference calculators
-- [ ] done (PR: #…)
+- [x] done (PR: #66)
 
 ### T6: Commands and generated fixtures
 - **ACs:** SPEC-0002/AC-1, AC-7, AC-10, AC-11 (boundary)
