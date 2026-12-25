@@ -9,7 +9,7 @@ use bt_units::{Unit, UnitsError};
 
 use super::{
     Calculator, ComputeError, FieldAnswer, FieldState, Form, Method, Model, Output, OutputRequest,
-    OutputScale, RawQuantity, Settings, Values,
+    OutputScale, OutputWarning, RawQuantity, Settings, Subject, Validated, Values, ranges::Screen,
 };
 
 /// Everything a calculator's screen shows.
@@ -32,6 +32,8 @@ pub struct OutputAnswer {
     pub model: Option<ChosenModel>,
     /// What a unit conversion rests on. `None` for a formula, and for a conversion that is exact.
     pub conversion: Option<ConversionInfo>,
+    /// The ranges the model or the conversion is validated over, each in the unit its subject is shown in.
+    pub validated: Vec<Validated>,
     /// The scale, which is there without a value too (R-41). `None` for a result that has none.
     pub scale: Option<Scale>,
 }
@@ -44,7 +46,7 @@ pub enum Outcome {
         value: f64,
         /// The value as displayed, without its unit.
         number: String,
-        warnings: Vec<CalcWarning>,
+        warnings: Vec<OutputWarning>,
     },
     /// These inputs are empty (R-10). Others may be invalid as well, which their fields say.
     Missing(Vec<&'static str>),
@@ -139,15 +141,43 @@ fn evaluate_output(
             unit,
         });
     }
+    let screen = Screen {
+        fields,
+        output,
+        unit,
+    };
     let model = choose_model(output, request, settings)?;
+    let conversion = conversion(output, unit, fields);
+    let stated = stated_ranges(output, model, conversion);
     Ok(OutputAnswer {
         id: output.id,
         unit,
-        outcome: outcome(output, model, unit, fields, settings)?,
+        outcome: outcome(screen, model, &stated, settings)?,
         model,
-        conversion: conversion(output, unit, fields),
+        conversion,
+        validated: stated
+            .into_iter()
+            .map(|range| screen.range(range))
+            .collect(),
         scale: None,
     })
+}
+
+/// The validated ranges, as the model or the conversion states them.
+fn stated_ranges(
+    output: &'static Output,
+    model: Option<ChosenModel>,
+    conversion: Option<ConversionInfo>,
+) -> Vec<Validated> {
+    match (&output.method, model, conversion) {
+        (_, Some(chosen), _) => chosen.model.validated.to_vec(),
+        (Method::Conversion { input }, None, Some(info)) => vec![Validated {
+            subject: Subject::Input(input),
+            limits: info.validity,
+            unit: info.validity_unit,
+        }],
+        _ => Vec::new(),
+    }
 }
 
 /// The model the form asks for, or else the brewer's default, or else the recommended one (R-17, R-19).
@@ -186,12 +216,16 @@ fn choose_model(
 }
 
 fn outcome(
-    output: &'static Output,
+    screen: Screen<'_>,
     model: Option<ChosenModel>,
-    unit: Unit,
-    fields: &[FieldAnswer],
+    stated: &[Validated],
     settings: &Settings<'_>,
 ) -> Result<Outcome, EvaluateError> {
+    let Screen {
+        fields,
+        output,
+        unit,
+    } = screen;
     let mut missing = Vec::new();
     let mut invalid = Vec::new();
     let mut valid = Vec::new();
@@ -216,7 +250,11 @@ fn outcome(
         Ok(result) => Ok(Outcome::Value {
             value: result.value,
             number: format_number(result.value, unit, settings.number_format),
-            warnings: result.warnings,
+            warnings: result
+                .warnings
+                .into_iter()
+                .map(|warning| screen.warning(warning, result.value, stated))
+                .collect(),
         }),
         Err(ComputeError::Calc(error)) => Ok(Outcome::Failed(error)),
         Err(ComputeError::NotAnInput(id)) => Err(EvaluateError::UnknownInput(id.to_owned())),

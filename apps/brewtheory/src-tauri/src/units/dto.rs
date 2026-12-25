@@ -1,11 +1,11 @@
 //! The DTOs that only the units commands use.
 
 use bt_calc::ConversionInfo;
-use bt_units::{NumberFormat, format::format};
+use bt_units::NumberFormat;
 use serde::Serialize;
 use specta::Type;
 
-use crate::boundary::{QuantityDto, WarningDto};
+use crate::boundary::{QuantityDto, ValidityDto, WarningDto};
 
 /// The value read from an input field's text.
 #[derive(Debug, Clone, PartialEq, Serialize, Type)]
@@ -42,39 +42,15 @@ pub struct ConversionInfoDto {
     pub validity: ValidityDto,
 }
 
-/// A validated range. A `null` bound means no limit on that side.
-#[derive(Debug, Clone, PartialEq, Serialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct ValidityDto {
-    /// The unit code of the bounds.
-    pub unit: String,
-    /// The lowest validated value.
-    pub min: Option<f64>,
-    /// The highest validated value.
-    pub max: Option<f64>,
-    /// `min`, formatted for display.
-    pub min_display: Option<String>,
-    /// `max`, formatted for display.
-    pub max_display: Option<String>,
-}
-
 impl ConversionInfoDto {
     /// The core's metadata, with its range formatted by `number_format`.
     #[must_use]
     pub fn from_core(info: &ConversionInfo, number_format: NumberFormat) -> Self {
-        let unit = info.validity_unit;
-        let show = |bound: f64| format(bound, unit, number_format);
         Self {
             model: info.model.to_owned(),
             source: info.source.to_owned(),
             notes: info.notes.iter().map(|&note| note.to_owned()).collect(),
-            validity: ValidityDto {
-                unit: unit.code().to_owned(),
-                min: info.validity.min,
-                max: info.validity.max,
-                min_display: info.validity.min.map(show),
-                max_display: info.validity.max.map(show),
-            },
+            validity: ValidityDto::new(info.validity, info.validity_unit, number_format),
         }
     }
 }

@@ -76,6 +76,17 @@ export const commands = {
 	 * `preferences.save_failed` if the change couldn't be stored. The preferences are then unchanged.
 	 */
 	resetUnitOverrides: (options?: InvokeOptions) => __TAURI_INVOKE<PreferencesDto>("reset_unit_overrides", undefined, options),
+	/** Every calculator, by group, in the order of the home screen (SPEC-0002 R-1). */
+	listCalculators: (options?: InvokeOptions) => __TAURI_INVOKE<CalculatorGroupDto_Serialize[]>("list_calculators", undefined, options),
+	/**
+	 * Evaluates a calculator for a whole form, and answers with everything its screen shows (SPEC-0002 R-9 to R-11). What
+	 * the brewer typed is never an error of the command: each field and each result has its own state.
+	 * 
+	 * # Errors
+	 * An [`ErrorDto`] with a stable code: `calculators.unknown_calculator`, or `units.unknown_unit` for a unit in the form.
+	 * `app.internal` for any other mistake in the form, or if the preferences aren't loaded yet.
+	 */
+	evaluateCalculator: (calculator: string, form: FormDto_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<EvaluationDto_Serialize>("evaluate_calculator", { calculator, form }, options),
 };
 
 /** Built-in Tauri events */
@@ -121,6 +132,54 @@ export type AppInfo = {
 	name: string,
 	/**  The app version (semver). */
 	version: string,
+};
+
+/**  A calculator. */
+export type CalculatorDto = CalculatorDto_Serialize | CalculatorDto_Deserialize;
+
+/**  A calculator. */
+export type CalculatorDto_Deserialize = {
+	/**  The stable id that `evaluate_calculator` takes. */
+	id: string,
+	name: string,
+	/**  One line in plain language. */
+	description: string,
+	/**  The input fields, in screen order. */
+	inputs: InputDto_Deserialize[],
+	/**  The results, the primary one first. */
+	outputs: OutputDto[],
+};
+
+/**  A calculator. */
+export type CalculatorDto_Serialize = {
+	/**  The stable id that `evaluate_calculator` takes. */
+	id: string,
+	name: string,
+	/**  One line in plain language. */
+	description: string,
+	/**  The input fields, in screen order. */
+	inputs: InputDto_Serialize[],
+	/**  The results, the primary one first. */
+	outputs: OutputDto[],
+};
+
+/**  A group of the home screen. */
+export type CalculatorGroupDto = CalculatorGroupDto_Serialize | CalculatorGroupDto_Deserialize;
+
+/**  A group of the home screen. */
+export type CalculatorGroupDto_Deserialize = {
+	/**  The group's heading. */
+	name: string,
+	/**  Its calculators, in order. There is at least one. */
+	calculators: CalculatorDto_Deserialize[],
+};
+
+/**  A group of the home screen. */
+export type CalculatorGroupDto_Serialize = {
+	/**  The group's heading. */
+	name: string,
+	/**  Its calculators, in order. There is at least one. */
+	calculators: CalculatorDto_Serialize[],
 };
 
 /**  What a conversion rests on, for the formula detail (SPEC-0001 R-9). */
@@ -177,6 +236,16 @@ export type ConvertedQuantityDto_Serialize = {
 	model: string | null,
 };
 
+/**  What is in a field. */
+export type EntryDto = 
+/**  The text the brewer is editing, read in the field's unit. */
+({ typed: string }) & { held?: never } | 
+/**
+ *  The quantity an earlier answer gave for the field. It is always converted from this original, so switching units
+ *  doesn't change it.
+ */
+({ held: QuantityDto }) & { typed?: never };
+
 /**
  *  An error: the command couldn't produce a value (ADR-0003 Decision 3). The UI renders the text from the
  *  code and its parameters. Internal failures carry only [`ErrorDto::INTERNAL`]; the details are logged.
@@ -188,6 +257,147 @@ export type ErrorDto = {
 	params: { [key in string]: ParamDto },
 };
 
+/**  Everything a calculator's screen shows. It is one answer, so it can't mix old and new values (SPEC-0002 R-11). */
+export type EvaluationDto = EvaluationDto_Serialize | EvaluationDto_Deserialize;
+
+/**  Everything a calculator's screen shows. It is one answer, so it can't mix old and new values (SPEC-0002 R-11). */
+export type EvaluationDto_Deserialize = {
+	/**  The fields, in the order of the definition. */
+	inputs: FieldDto_Deserialize[],
+	/**  The results, the primary one first. */
+	outputs: ResultDto_Deserialize[],
+};
+
+/**  Everything a calculator's screen shows. It is one answer, so it can't mix old and new values (SPEC-0002 R-11). */
+export type EvaluationDto_Serialize = {
+	/**  The fields, in the order of the definition. */
+	inputs: FieldDto_Serialize[],
+	/**  The results, the primary one first. */
+	outputs: ResultDto_Serialize[],
+};
+
+/**  An input field. */
+export type FieldDto = FieldDto_Serialize | FieldDto_Deserialize;
+
+/**  An input field. */
+export type FieldDto_Deserialize = {
+	/**  The input's id. */
+	id: string,
+	/**  What the field shows, without the unit. Text that was typed comes back as it was. */
+	text: string,
+	/**  The unit the field is in. It isn't the one asked for if a held value can't be converted. */
+	unit: UnitDto,
+	/**  The number in the field as it was entered, to send back as a held entry. `null` if there is no number. */
+	quantity?: QuantityDto | null,
+	/**  Why the field has no valid value. `null` for a valid field and for an empty one. */
+	error?: ErrorDto | null,
+	/**  Whether the field takes values below zero, so it needs a keyboard with a minus sign. */
+	allowsNegative: boolean,
+};
+
+/**  An input field. */
+export type FieldDto_Serialize = {
+	/**  The input's id. */
+	id: string,
+	/**  What the field shows, without the unit. Text that was typed comes back as it was. */
+	text: string,
+	/**  The unit the field is in. It isn't the one asked for if a held value can't be converted. */
+	unit: UnitDto,
+	/**  The number in the field as it was entered, to send back as a held entry. `null` if there is no number. */
+	quantity: QuantityDto | null,
+	/**  Why the field has no valid value. `null` for a valid field and for an empty one. */
+	error: ErrorDto | null,
+	/**  Whether the field takes values below zero, so it needs a keyboard with a minus sign. */
+	allowsNegative: boolean,
+};
+
+/**
+ *  A calculator's form. An input or result that isn't in it is as it starts: the input at its default or else empty, and
+ *  both in their preferred unit.
+ */
+export type FormDto = FormDto_Serialize | FormDto_Deserialize;
+
+/**
+ *  A calculator's form. An input or result that isn't in it is as it starts: the input at its default or else empty, and
+ *  both in their preferred unit.
+ */
+export type FormDto_Deserialize = {
+	/**  The fields, by input id. */
+	inputs: { [key in string]: InputRequestDto_Deserialize },
+	/**  The one-off choices, by result id. */
+	outputs: { [key in string]: OutputRequestDto_Deserialize },
+};
+
+/**
+ *  A calculator's form. An input or result that isn't in it is as it starts: the input at its default or else empty, and
+ *  both in their preferred unit.
+ */
+export type FormDto_Serialize = {
+	/**  The fields, by input id. */
+	inputs: { [key in string]: InputRequestDto_Serialize },
+	/**  The one-off choices, by result id. */
+	outputs: { [key in string]: OutputRequestDto_Serialize },
+};
+
+/**  One line on the track. */
+export type GraduationDto = GraduationDto_Serialize | GraduationDto_Deserialize;
+
+/**  One line on the track. */
+export type GraduationDto_Deserialize = {
+	position: number | null,
+	/**  Its number, without the unit. `null` for a minor graduation. */
+	label?: string | null,
+};
+
+/**  One line on the track. */
+export type GraduationDto_Serialize = {
+	position: number | null,
+	/**  Its number, without the unit. `null` for a minor graduation. */
+	label: string | null,
+};
+
+/**  An input field. */
+export type InputDto = InputDto_Serialize | InputDto_Deserialize;
+
+/**  An input field. */
+export type InputDto_Deserialize = {
+	id: string,
+	label: string,
+	help?: string | null,
+	/**  The code of the quantity kind, whose preferred unit "use this unit by default" sets. */
+	kind: string,
+	/**  The units to choose from. */
+	units: UnitDto[],
+};
+
+/**  An input field. */
+export type InputDto_Serialize = {
+	id: string,
+	label: string,
+	help: string | null,
+	/**  The code of the quantity kind, whose preferred unit "use this unit by default" sets. */
+	kind: string,
+	/**  The units to choose from. */
+	units: UnitDto[],
+};
+
+/**  The state of an input field. */
+export type InputRequestDto = InputRequestDto_Serialize | InputRequestDto_Deserialize;
+
+/**  The state of an input field. */
+export type InputRequestDto_Deserialize = {
+	entry: EntryDto,
+	/**  The code of the unit to show the field in, or `null` for the preferred one. */
+	unit?: string | null,
+};
+
+/**  The state of an input field. */
+export type InputRequestDto_Serialize = {
+	entry: EntryDto,
+	/**  The code of the unit to show the field in, or `null` for the preferred one. */
+	unit: string | null,
+};
+
 /**  The unit one quantity kind is shown in. */
 export type KindPreferenceDto = {
 	/**  The kind's code, such as `"volume_large"`. */
@@ -197,7 +407,7 @@ export type KindPreferenceDto = {
 	/**  Whether the brewer chose the unit, so a change of system keeps it. */
 	overridden: boolean,
 	/**  The units the kind can be shown in. */
-	units: UnitOptionDto[],
+	units: UnitDto[],
 };
 
 /**  The device's locale. The UI passes what the platform reports, unprocessed. */
@@ -206,6 +416,111 @@ export type LocaleDto = {
 	decimalSeparator: string,
 	/**  The language tag (BCP 47), from `navigator.language`, such as `"en-US"`. */
 	language: string,
+};
+
+/**  Where the result is. */
+export type MarkerDto = {
+	/**  A value beyond an end is at that end. */
+	position: number | null,
+	place: PlaceDto,
+};
+
+/**  The model in use, with what the formula detail says about it (SPEC-0002 R-13, R-18, R-19). */
+export type ModelDto = ModelDto_Serialize | ModelDto_Deserialize;
+
+/**  The model in use, with what the formula detail says about it (SPEC-0002 R-13, R-18, R-19). */
+export type ModelDto_Deserialize = {
+	id: string,
+	name: string,
+	/**  Whether it is the recommended model. */
+	isRecommended: boolean,
+	/**  The id of the brewer's default model, if they have one. It may not be the one in use. */
+	brewersDefault?: string | null,
+	/**  The formula in plain text. `null` for a unit conversion. */
+	formula?: string | null,
+	/**  What the formula's symbols mean. */
+	variables: VariableDto[],
+	/**  The source citation. Bibliographic text isn't localized. */
+	source: string,
+	/**  Codes of the notes to show, in order. The UI renders their text. */
+	notes: string[],
+	/**  The ranges it is validated over. */
+	validated: ValidatedDto_Deserialize[],
+};
+
+/**  The model in use, with what the formula detail says about it (SPEC-0002 R-13, R-18, R-19). */
+export type ModelDto_Serialize = {
+	id: string,
+	name: string,
+	/**  Whether it is the recommended model. */
+	isRecommended: boolean,
+	/**  The id of the brewer's default model, if they have one. It may not be the one in use. */
+	brewersDefault: string | null,
+	/**  The formula in plain text. `null` for a unit conversion. */
+	formula: string | null,
+	/**  What the formula's symbols mean. */
+	variables: VariableDto[],
+	/**  The source citation. Bibliographic text isn't localized. */
+	source: string,
+	/**  Codes of the notes to show, in order. The UI renders their text. */
+	notes: string[],
+	/**  The ranges it is validated over. */
+	validated: ValidatedDto_Serialize[],
+};
+
+/**  A model to choose. */
+export type ModelOptionDto = {
+	id: string,
+	name: string,
+};
+
+/**  Whether a result has a value, and if not, why. */
+export type OutcomeDto = { state: "value"; 
+/**  The value, unrounded. */
+value: QuantityDto; 
+/**  The value as displayed, without its unit. */
+number: string; 
+/**
+ *  Why the value needs care. One about a value on the screen has its id as the parameter `input` or `output`, and
+ *  states its range in the unit shown there.
+ */
+warnings: WarningDto[] } | 
+/**  The inputs with these ids are empty. */
+{ state: "missing"; inputs: string[] } | 
+/**  Nothing is missing, but the inputs with these ids are invalid. */
+{ state: "blocked"; inputs: string[] } | 
+/**  Every input is valid, but there is no result for them. */
+{ state: "failed"; error: ErrorDto };
+
+/**  A result. */
+export type OutputDto = {
+	id: string,
+	label: string,
+	/**  The code of the quantity kind, as for an input. */
+	kind: string,
+	/**  The units to choose from. A result with only one has no unit switch. */
+	units: UnitDto[],
+	/**  The models to choose from, the recommended one first. Empty for a unit conversion. */
+	models: ModelOptionDto[],
+};
+
+/**  The one-off choices for a result. */
+export type OutputRequestDto = OutputRequestDto_Serialize | OutputRequestDto_Deserialize;
+
+/**  The one-off choices for a result. */
+export type OutputRequestDto_Deserialize = {
+	/**  The code of the unit to show the result in, or `null` for the preferred one. */
+	unit?: string | null,
+	/**  The id of the model to use, or `null` for the brewer's default, or else the recommended one. */
+	model?: string | null,
+};
+
+/**  The one-off choices for a result. */
+export type OutputRequestDto_Serialize = {
+	/**  The code of the unit to show the result in, or `null` for the preferred one. */
+	unit: string | null,
+	/**  The id of the model to use, or `null` for the brewer's default, or else the recommended one. */
+	model: string | null,
 };
 
 /**  One parameter of a warning or error: a number or a string (such as a unit code). */
@@ -222,6 +537,9 @@ export type ParsedQuantityDto = {
 	/**  The value as the core formats it for display (SPEC-0001 R-13, R-14), e.g. `"18.93 L"`. */
 	display: string,
 };
+
+/**  Whether a value is on its scale. */
+export type PlaceDto = "within" | "below" | "above";
 
 /**  The unit preferences in effect. */
 export type PreferencesDto = {
@@ -243,12 +561,85 @@ export type QuantityDto = {
 	unit: string,
 };
 
-/**  A unit to choose. */
-export type UnitOptionDto = {
+/**  A result. */
+export type ResultDto = ResultDto_Serialize | ResultDto_Deserialize;
+
+/**  A result. */
+export type ResultDto_Deserialize = {
+	/**  The result's id. */
+	id: string,
+	unit: UnitDto,
+	outcome: OutcomeDto,
+	/**  What the result rests on: a formula's model, or a unit conversion's. `null` for an exact conversion. */
+	model?: ModelDto_Deserialize | null,
+	/**  The scale, which is there without a value too. `null` for a result that has none. */
+	scale?: ScaleDto_Deserialize | null,
+};
+
+/**  A result. */
+export type ResultDto_Serialize = {
+	/**  The result's id. */
+	id: string,
+	unit: UnitDto,
+	outcome: OutcomeDto,
+	/**  What the result rests on: a formula's model, or a unit conversion's. `null` for an exact conversion. */
+	model: ModelDto_Serialize | null,
+	/**  The scale, which is there without a value too. `null` for a result that has none. */
+	scale: ScaleDto_Serialize | null,
+};
+
+/**  A scale to draw. Positions are percentages of the track's length, from its low end. */
+export type ScaleDto = ScaleDto_Serialize | ScaleDto_Deserialize;
+
+/**  A scale to draw. Positions are percentages of the track's length, from its low end. */
+export type ScaleDto_Deserialize = {
+	/**  From low to high. The first and the last are the ends, and have numbers. */
+	graduations: GraduationDto_Deserialize[],
+	/**  `null` while the result has no value. */
+	marker?: MarkerDto | null,
+	/**  The parts outside the model's validated range, from low to high. */
+	untested: UntestedDto[],
+};
+
+/**  A scale to draw. Positions are percentages of the track's length, from its low end. */
+export type ScaleDto_Serialize = {
+	/**  From low to high. The first and the last are the ends, and have numbers. */
+	graduations: GraduationDto_Serialize[],
+	/**  `null` while the result has no value. */
+	marker: MarkerDto | null,
+	/**  The parts outside the model's validated range, from low to high. */
+	untested: UntestedDto[],
+};
+
+/**  A unit and its label, for a place that shows the unit apart from its number, or offers it as a choice. */
+export type UnitDto = {
 	/**  The unit code. */
 	unit: string,
 	/**  The unit's label, such as `"°P"`. */
 	label: string,
+};
+
+/**  A part of the track. */
+export type UntestedDto = {
+	start: number | null,
+	end: number | null,
+};
+
+/**  A validated range, in the unit that its input or result is shown in. */
+export type ValidatedDto = ValidatedDto_Serialize | ValidatedDto_Deserialize;
+
+/**  A validated range, in the unit that its input or result is shown in. */
+export type ValidatedDto_Deserialize = {
+	/**  The id of the input it limits, or `null` for the result itself. */
+	input?: string | null,
+	range: ValidityDto_Deserialize,
+};
+
+/**  A validated range, in the unit that its input or result is shown in. */
+export type ValidatedDto_Serialize = {
+	/**  The id of the input it limits, or `null` for the result itself. */
+	input: string | null,
+	range: ValidityDto_Serialize,
 };
 
 /**  A validated range. A `null` bound means no limit on that side. */
@@ -280,6 +671,14 @@ export type ValidityDto_Serialize = {
 	minDisplay: string | null,
 	/**  `max`, formatted for display. */
 	maxDisplay: string | null,
+};
+
+/**  A symbol in a formula. */
+export type VariableDto = {
+	symbol: string,
+	meaning: string,
+	/**  The unit the formula takes it in, which may not be the one on the screen. */
+	unit: UnitDto,
 };
 
 /**

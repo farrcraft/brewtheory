@@ -8,7 +8,7 @@ mod locale;
 mod service;
 mod store;
 
-pub use dto::{KindPreferenceDto, PreferencesDto, UnitOptionDto};
+pub use dto::{KindPreferenceDto, PreferencesDto};
 pub use locale::LocaleDto;
 pub use service::{
     clear_unit_override, load_preferences, reset_unit_overrides, set_unit_override, set_unit_system,

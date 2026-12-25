@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 /** Text that only the mock client and its fixtures contain. */
-const MOCK_ONLY = ["0.0.0-mock", "brewtheory.mock.preferences", "first launch in the US"];
+const MOCK_ONLY = ["0.0.0-mock", "brewtheory.mock.preferences", "first launch in the US", "Steep test model"];
 
 test("loads the mock and its fixtures as a separate chunk, not at startup", async ({ page, request, baseURL }) => {
   // The native app loads only what index.html names (PLAN-0004/T6).

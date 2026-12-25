@@ -10,6 +10,7 @@
 mod app_info;
 pub mod boundary;
 pub mod calculator;
+pub mod calculators;
 pub mod preferences;
 #[cfg(debug_assertions)]
 mod reference;
@@ -45,7 +46,9 @@ fn specta_builder() -> Builder<tauri::Wry> {
         preferences::commands::set_unit_system,
         preferences::commands::set_unit_override,
         preferences::commands::clear_unit_override,
-        preferences::commands::reset_unit_overrides
+        preferences::commands::reset_unit_overrides,
+        calculators::commands::list_calculators,
+        calculators::commands::evaluate_calculator
     ])
 }
 
@@ -72,6 +75,7 @@ pub fn run() {
     let builder = specta_builder();
     tauri::Builder::default()
         .manage(Session::default())
+        .manage(registry())
         .invoke_handler(builder.invoke_handler())
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

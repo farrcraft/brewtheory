@@ -1,4 +1,4 @@
-import type { KindPreferenceDto, LocaleDto, PreferencesDto, UnitOptionDto } from "../../bindings/commands";
+import type { KindPreferenceDto, LocaleDto, PreferencesDto, UnitDto } from "../../bindings/commands";
 import type { CommandResult } from "../result";
 
 /** The device's locale, as `load_preferences` takes it. */
@@ -11,7 +11,7 @@ export type Preferences = PreferencesDto;
 export type KindPreference = KindPreferenceDto;
 
 /** A unit to choose. */
-export type UnitOption = UnitOptionDto;
+export type UnitOption = UnitDto;
 
 /**
  * The preferences commands. Each one answers with all the preferences now in effect. Systems, kinds, and units are the

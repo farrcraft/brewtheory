@@ -9,12 +9,14 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use brewtheory_lib::calculator::{
     Calculator, Entry, EvaluateError, Evaluation, FieldState, Form, Group, InputRequest, Method,
-    Outcome, Output, OutputAnswer, OutputRequest, OutputScale, RawQuantity, Registry, Settings,
-    Subject, evaluate,
+    Outcome, Output, OutputAnswer, OutputRequest, OutputScale, OutputWarning, RawQuantity,
+    Registry, Settings, Subject, evaluate,
 };
 use brewtheory_lib::registry;
 use bt_calc::{CalcWarning, MarkerPlace, ScaleSpec};
-use bt_units::{NumberFormat, QuantityKind, Unit, UnitPreferences, UnitSystem, UnitsError};
+use bt_units::{
+    NumberFormat, QuantityKind, Unit, UnitPreferences, UnitSystem, UnitsError, ValidatedRange,
+};
 
 const A: &str = "reference_a";
 const B: &str = "reference_b";
@@ -75,8 +77,21 @@ impl Bench {
     }
 }
 
+/// The range, the value, and the subject of the only warning.
+fn range_warning(warnings: &[OutputWarning]) -> (ValidatedRange, f64, Option<Subject>) {
+    match warnings {
+        [
+            OutputWarning {
+                warning: CalcWarning::OutsideValidatedRange { range, actual },
+                subject,
+            },
+        ] => (*range, *actual, *subject),
+        other => panic!("one range warning: {other:?}"),
+    }
+}
+
 /// The number shown and the warnings of a result that has a value.
-fn shown(output: &OutputAnswer) -> (&str, &[CalcWarning]) {
+fn shown(output: &OutputAnswer) -> (&str, &[OutputWarning]) {
     match &output.outcome {
         Outcome::Value {
             number, warnings, ..
@@ -193,19 +208,82 @@ fn a_gravity_outside_the_validated_range_warns_and_still_has_a_result() {
     let answer = Bench::new(A).typed("gravity", "1.140").evaluate();
     let (number, warnings) = shown(&answer.outputs[0]);
     assert_eq!(number, "160.0");
-    let [CalcWarning::OutsideValidatedRange { range, .. }] = warnings else {
-        panic!("one warning: {warnings:?}");
-    };
+    let (range, actual, subject) = range_warning(warnings);
     assert_eq!(
         (range.min, range.max, range.unit),
         (1.0, 1.129_13, Unit::Sg)
     );
+    assert_eq!((actual, subject), (1.14, Some(Subject::Input("gravity"))));
     let scale = answer.outputs[0].scale.as_ref().expect("has a scale");
     assert!(scale.untested.is_empty());
     assert_eq!(shown(&answer.outputs[1]).1.len(), 1);
     // Converting the input and computing with it both check the range. It is reported once.
     let held = Bench::new(A).held("gravity", 40.0, Unit::Plato, None);
     assert_eq!(shown(&held.evaluate().outputs[0]).1.len(), 1);
+}
+
+#[test]
+fn a_range_is_stated_in_the_unit_of_what_it_limits() {
+    // SPEC-0002 R-12 and R-16: the models state their ranges in SG and °C.
+    let near = |actual: f64, expected: f64| {
+        assert!(
+            (actual - expected).abs() < 0.05,
+            "{actual} isn't {expected}"
+        );
+    };
+    let answer = Bench::new(A)
+        .held("gravity", 1.140, Unit::Sg, Some(Unit::Plato))
+        .output("temperature", Some(Unit::Fahrenheit), Some("gentle"))
+        .evaluate();
+    let [temperature, extract] = answer.outputs.as_slice() else {
+        panic!("two results");
+    };
+    let ranges: Vec<_> = temperature
+        .validated
+        .iter()
+        .map(|validated| (validated.subject, validated.unit))
+        .collect();
+    let gravity = Subject::Input("gravity");
+    assert_eq!(
+        ranges,
+        [(gravity, Unit::Plato), (Subject::Output, Unit::Fahrenheit)]
+    );
+    near(temperature.validated[1].limits.max.expect("has one"), 140.0);
+    // 90 °C is beyond the model's 60 °C, and so is the gravity beyond its own range.
+    let [about_gravity, about_result] = shown(temperature).1 else {
+        panic!("two warnings: {temperature:?}");
+    };
+    let (range, actual, subject) = range_warning(std::slice::from_ref(about_gravity));
+    assert_eq!((range.unit, subject), (Unit::Plato, Some(gravity)));
+    near(range.min, 0.0);
+    near(range.max, 30.0);
+    near(actual, 32.2);
+    let (range, actual, subject) = range_warning(std::slice::from_ref(about_result));
+    assert_eq!(
+        (range.unit, subject),
+        (Unit::Fahrenheit, Some(Subject::Output))
+    );
+    near(range.min, 68.0);
+    near(actual, 194.0);
+    // A conversion's range limits its input.
+    let (range, _, subject) = range_warning(shown(extract).1);
+    assert_eq!((range.unit, subject), (Unit::Plato, Some(gravity)));
+    assert_eq!(extract.validated[0].unit, Unit::Plato);
+    // The range is part of the formula detail without a value too, in the unit of the empty field.
+    let empty = Bench::new(A).evaluate();
+    assert_eq!(empty.outputs[0].validated[0].unit, Unit::Sg);
+}
+
+#[test]
+fn a_field_says_whether_it_takes_negative_numbers() {
+    // SPEC-0002 R-23. A gravity can be below zero in °P, but not in SG.
+    let allows = |unit| {
+        let entry = Entry::Typed(String::new());
+        let answer = Bench::new(A).entry("gravity", entry, Some(unit)).evaluate();
+        answer.inputs[1].allows_negative()
+    };
+    assert!(!allows(Unit::Sg));
+    assert!(allows(Unit::Plato));
 }
 
 #[test]

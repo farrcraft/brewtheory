@@ -8,6 +8,7 @@ mod definition;
 mod evaluate;
 mod field;
 mod form;
+mod ranges;
 mod raw_quantity;
 mod registry;
 mod values;
@@ -18,6 +19,7 @@ pub use definition::{
 pub use evaluate::{ChosenModel, EvaluateError, Evaluation, Outcome, OutputAnswer, evaluate};
 pub use field::{FieldAnswer, FieldState};
 pub use form::{Entry, Form, InputRequest, OutputRequest, Settings};
+pub use ranges::OutputWarning;
 pub use raw_quantity::RawQuantity;
 pub use registry::Registry;
 pub use values::{ComputeError, Values};

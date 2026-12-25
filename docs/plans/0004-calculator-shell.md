@@ -211,7 +211,7 @@ Two PRs, as [Risks](#risks--mitigations) allows: **T6a**, the generator and the 
   the mock as a separate chunk. Move the preferences fixtures to the generator.
 - **Verification:** `mock_fixtures`; mock tests; the native bundle's first chunk contains no fixtures
 - [x] T6a done (PR: #67)
-- [ ] T6b done (PR: #…)
+- [x] T6b done (PR: #68)
 
 ### T7: Stored calculator state
 - **ACs:** SPEC-0002/AC-13, AC-31 to AC-33 (storage)
@@ -545,6 +545,20 @@ WebView 83, in the real app. An Android 7 emulator (the oldest version we suppor
   - Requests are listed in `src-tauri/examples/export_fixtures/`. The `mock_fixtures` tests share that code.
   - Prefixes of typed values, and T5's notes about range warnings and conversion names, are T6b's.
   - Choosing the command client is asynchronous now. Tests import the mock from `commands/mock`; app code never may.
+- 2026-12-25: T6b: `list_calculators` and `evaluate_calculator` are in. What to know:
+  - **A range warning says what it is about** in its `input` or `output` parameter, and states its range in the unit shown there
+    (R-12, R-16). The formula detail's ranges are in that unit too. The engine does this, not the mapping to DTOs, because it
+    knows the fields. The labels to show for those ids are in the calculator list.
+  - **Unit conversions have a display name** (R-18), beside their citation in `bt-calc`. A formula's detail and a conversion's
+    have one shape, so T12 needs one component. An exact conversion has none.
+  - A field's answer says whether it takes negative numbers, for T8's keyboard. It depends on the unit: a gravity can be negative in
+    °P, but not in SG.
+  - The first model in a result's list is the recommended one. T12 compares the brewer's default with it.
+  - Evaluating before the preferences are loaded is an error, so T9 has to load them first. An unknown calculator has a code of
+    its own, `calculators.unknown_calculator`.
+  - Default models are empty until T7 stores them.
+  - The evaluation fixtures take 93 KB for 39 requests. The mock compares the whole form, the locale, and the preferences in
+    effect. Later tasks add the requests their tests need to `export_fixtures/fixtures/calculators.rs`.
 
 ## Retro (on completion)
 n/a until the plan is done.

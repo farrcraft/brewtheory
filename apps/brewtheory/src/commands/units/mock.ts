@@ -17,7 +17,10 @@ export const unitsFixtures = {
 };
 
 /** Serves the units fixtures recorded for the `session`'s locale. */
-export function createMockUnits(fixtures: typeof unitsFixtures, session: Readonly<MockSession>): UnitsClient {
+export function createMockUnits(
+  fixtures: typeof unitsFixtures,
+  session: Readonly<Pick<MockSession, "decimalSeparator">>,
+): UnitsClient {
   const inLocale = (fixture: { decimalSeparator: string }) => fixture.decimalSeparator === session.decimalSeparator;
   return {
     parseQuantity: (text, kind, unit) =>

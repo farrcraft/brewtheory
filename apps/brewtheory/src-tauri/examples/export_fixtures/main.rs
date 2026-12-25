@@ -8,6 +8,12 @@ use std::fs;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
+    if !cfg!(debug_assertions) {
+        eprintln!(
+            "error: a release build has no reference calculators, so it can't write their fixtures"
+        );
+        return ExitCode::FAILURE;
+    }
     for file in fixtures::all() {
         let path = fixtures::commands_directory().join(file.path);
         let written = path
