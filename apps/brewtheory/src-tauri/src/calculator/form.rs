@@ -2,7 +2,6 @@
 
 use std::collections::BTreeMap;
 
-use bt_calc::CalcError;
 use bt_units::{NumberFormat, Unit, UnitPreferences};
 
 use super::RawQuantity;
@@ -52,20 +51,4 @@ pub struct Settings<'a> {
     /// This calculator's default models, as model ids by result id. One that isn't offered any more is ignored
     /// (SPEC-0002 R-35).
     pub default_models: &'a BTreeMap<String, String>,
-}
-
-/// Why a form can't be evaluated at all: a mistake in the request or in the calculator's definition, never in what the
-/// brewer typed.
-#[derive(Debug, Clone, PartialEq)]
-pub enum EvaluateError {
-    /// The calculator has no input with this id.
-    UnknownInput(String),
-    /// The calculator has no result with this id.
-    UnknownOutput(String),
-    /// The result has no model with this id.
-    UnknownModel(String),
-    /// The input or result with this id can't be in this unit.
-    UnitNotOffered { id: &'static str, unit: Unit },
-    /// The result's scale is missing for a unit, or defined wrongly.
-    Scale(CalcError),
 }

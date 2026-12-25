@@ -8,8 +8,8 @@ use bt_units::format::format_number;
 use bt_units::{Unit, UnitsError};
 
 use super::{
-    Calculator, ComputeError, EvaluateError, FieldAnswer, FieldState, Form, Method, Model, Output,
-    OutputRequest, OutputScale, RawQuantity, Settings, Values,
+    Calculator, ComputeError, FieldAnswer, FieldState, Form, Method, Model, Output, OutputRequest,
+    OutputScale, RawQuantity, Settings, Values,
 };
 
 /// Everything a calculator's screen shows.
@@ -62,6 +62,22 @@ pub struct ChosenModel {
     pub is_recommended: bool,
     /// The id of the brewer's default model, if they have one that is offered. It may not be the one in use (R-19).
     pub brewers_default: Option<&'static str>,
+}
+
+/// Why a form can't be evaluated at all: a mistake in the request or in the calculator's definition, never in what the
+/// brewer typed.
+#[derive(Debug, Clone, PartialEq)]
+pub enum EvaluateError {
+    /// The calculator has no input with this id.
+    UnknownInput(String),
+    /// The calculator has no result with this id.
+    UnknownOutput(String),
+    /// The result has no model with this id.
+    UnknownModel(String),
+    /// The input or result with this id can't be in this unit.
+    UnitNotOffered { id: &'static str, unit: Unit },
+    /// The result's scale is missing for a unit, or defined wrongly.
+    Scale(CalcError),
 }
 
 /// Evaluates `calculator` for `form`.

@@ -8,15 +8,16 @@ mod definition;
 mod evaluate;
 mod field;
 mod form;
+mod raw_quantity;
 mod registry;
 mod values;
 
 pub use definition::{
-    Calculator, Group, Input, Method, Model, Output, OutputScale, RawQuantity, Subject, Validated,
-    Variable,
+    Calculator, Group, Input, Method, Model, Output, OutputScale, Subject, Validated, Variable,
 };
-pub use evaluate::{ChosenModel, Evaluation, Outcome, OutputAnswer, evaluate};
+pub use evaluate::{ChosenModel, EvaluateError, Evaluation, Outcome, OutputAnswer, evaluate};
 pub use field::{FieldAnswer, FieldState};
-pub use form::{Entry, EvaluateError, Form, InputRequest, OutputRequest, Settings};
+pub use form::{Entry, Form, InputRequest, OutputRequest, Settings};
+pub use raw_quantity::RawQuantity;
 pub use registry::Registry;
 pub use values::{ComputeError, Values};

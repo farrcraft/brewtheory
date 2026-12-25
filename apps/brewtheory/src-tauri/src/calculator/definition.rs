@@ -3,9 +3,9 @@
 use std::slice;
 
 use bt_calc::{Calculated, ScaleSpec};
-use bt_units::{Limits, Quantity, QuantityKind, Unit};
+use bt_units::{Limits, QuantityKind, Unit};
 
-use super::values::{ComputeError, Values};
+use super::{ComputeError, RawQuantity, Values};
 
 /// A calculator. Its ids are stable, because the stored state uses them.
 #[derive(Debug)]
@@ -182,24 +182,4 @@ pub enum OutputScale {
     PerUnit(&'static [ScaleSpec]),
     /// No range would be meaningful, for this reason (R-36).
     None { reason: &'static str },
-}
-
-/// A number and its unit, not checked against any limits.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct RawQuantity {
-    pub value: f64,
-    pub unit: Unit,
-}
-
-impl RawQuantity {
-    #[must_use]
-    pub const fn new(value: f64, unit: Unit) -> Self {
-        Self { value, unit }
-    }
-}
-
-impl From<Quantity> for RawQuantity {
-    fn from(quantity: Quantity) -> Self {
-        Self::new(quantity.value(), quantity.unit())
-    }
 }
