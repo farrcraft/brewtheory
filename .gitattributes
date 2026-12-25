@@ -24,5 +24,6 @@
 # Generated files: collapse in diffs and exclude from language stats
 apps/*/src/bindings/** linguist-generated=true
 apps/*/src/commands/*/fixtures/** linguist-generated=true
+apps/*/src/messages/fixtures/** linguist-generated=true
 pnpm-lock.yaml         linguist-generated=true -diff
 Cargo.lock             linguist-generated=true

@@ -63,7 +63,7 @@ fn parse_quantity() -> FixtureFile {
     let fixtures = record(requests, |number_format, args| {
         units::parse_quantity(number_format, args.text, args.kind, args.unit)
     });
-    FixtureFile::new("units/fixtures/parse-quantity.json", &fixtures)
+    FixtureFile::new("commands/units/fixtures/parse-quantity.json", &fixtures)
 }
 
 fn convert_quantity() -> FixtureFile {
@@ -96,7 +96,7 @@ fn convert_quantity() -> FixtureFile {
     let fixtures = record(requests, |number_format, args| {
         units::convert_quantity(number_format, &args.value, args.kind, args.to)
     });
-    FixtureFile::new("units/fixtures/convert-quantity.json", &fixtures)
+    FixtureFile::new("commands/units/fixtures/convert-quantity.json", &fixtures)
 }
 
 fn conversion_info() -> FixtureFile {
@@ -117,5 +117,5 @@ fn conversion_info() -> FixtureFile {
     let fixtures = record(requests, |number_format, args| {
         units::conversion_info(number_format, args.kind, args.from, args.to)
     });
-    FixtureFile::new("units/fixtures/conversion-info.json", &fixtures)
+    FixtureFile::new("commands/units/fixtures/conversion-info.json", &fixtures)
 }

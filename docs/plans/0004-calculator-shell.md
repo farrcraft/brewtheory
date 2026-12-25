@@ -226,6 +226,7 @@ Two PRs, as [Risks](#risks--mitigations) allows: **T6a**, the generator and the 
 ### Phase 3: the interface
 
 ### T8: Shared components
+Two PRs, as [Risks](#risks--mitigations) allows: **T8a**, the message texts, then **T8b**, the controls and icons.
 - **ACs:** SPEC-0002/AC-14, AC-15, AC-26; SPEC-0001/AC-14, AC-15 (component half)
 - **Depends on:** T1, T2
 - **Parallel:** true
@@ -236,7 +237,8 @@ Two PRs, as [Risks](#risks--mitigations) allows: **T6a**, the generator and the 
 - **Verification:** component tests, including `inputmode` with and without negatives (iOS's decimal keyboard has no minus sign, so
   negative fields need another mode); a Rust-backed test that every known code has a text; Playwright for the sheet's
   focus, Escape, and focus return
-- [ ] done (PR: #…)
+- [x] T8a done (PR: #70)
+- [ ] T8b done (PR: #…)
 
 ### T9: Navigation, the home screen, and the ergonomics checks
 - **ACs:** SPEC-0002/AC-1, AC-2, AC-3; AC-19 to AC-23 for home
@@ -571,6 +573,15 @@ WebView 83, in the real app. An Android 7 emulator (the oldest version we suppor
   - The commands that use the file run off the main thread, and evaluating doesn't wait for them.
   - `serde_json` now has its `float_roundtrip` feature. Without it, a number could change in its last digit at each restart.
   - The mock keeps the state in `localStorage` and returns it unchecked. Evaluation fixtures record the default models in effect.
+- 2026-12-25: T8 is two PRs, split as the risks section allows, with the texts first because the controls show them. T8a:
+  `src/messages/` has a text for every error, warning, and conversion note. What to know:
+  - **`fixtures/codes.json` lists every code that can reach the UI,** with parameters from the real mapping. `just fixtures`
+    generates it. `bt-units` and `bt-calc` list their own codes, and generating fails if one of them is missing.
+  - An error has a different text at a field, at a result that failed (T5), and for a whole command. There is a function for
+    each place. A field's error names the field, as SPEC-0001 R-10 asks.
+  - An unknown warning shows "This value can't be used", as SPEC-0002 R-16 says, although a value with a warning is still
+    used. The test for missing texts keeps this from happening. An unknown note isn't shown, because R-16 doesn't cover notes.
+  - The texts for empty results, such as "Enter final Brix", have no code. T10 adds them with the screen.
 
 ## Retro (on completion)
 n/a until the plan is done.

@@ -14,6 +14,8 @@ pub use dto::{
     OutputRequestDto, PlaceDto, ResultDto, SavedInputsDto, ScaleDto, UntestedDto, ValidatedDto,
     VariableDto,
 };
-pub use saved::{load_calculators, reset_default_model, save_calculator_inputs, set_default_model};
-pub use service::{evaluate_calculator, list_calculators};
+pub use saved::{
+    SAVE_FAILED, load_calculators, reset_default_model, save_calculator_inputs, set_default_model,
+};
+pub use service::{UNKNOWN_CALCULATOR, evaluate_calculator, list_calculators};
 pub use store::CalculatorsStore;

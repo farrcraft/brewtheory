@@ -17,14 +17,14 @@ fn fixtures_are_current() {
     let stale: Vec<&str> = fixtures::all()
         .iter()
         .filter(|file| {
-            let committed = fs::read_to_string(fixtures::commands_directory().join(file.path));
+            let committed = fs::read_to_string(fixtures::ui_directory().join(file.path));
             committed.unwrap_or_default() != file.json
         })
         .map(|file| file.path)
         .collect();
     assert!(
         stale.is_empty(),
-        "stale fixtures in src/commands: {stale:?}. Run `just fixtures` and commit the result."
+        "stale fixtures in src/: {stale:?}. Run `just fixtures` and commit the result."
     );
 }
 
@@ -33,11 +33,15 @@ fn fixtures_are_current() {
 fn every_fixture_file_is_generated() {
     let generated: BTreeSet<PathBuf> = fixtures::all()
         .iter()
-        .map(|file| fixtures::commands_directory().join(file.path))
+        .map(|file| fixtures::ui_directory().join(file.path))
         .collect();
     let mut committed = BTreeSet::new();
-    for feature in fs::read_dir(fixtures::commands_directory()).expect("lists the features") {
-        let directory = feature.expect("reads an entry").path().join("fixtures");
+    let commands = fs::read_dir(fixtures::ui_directory().join("commands"));
+    let features = commands
+        .expect("lists the features")
+        .map(|feature| feature.expect("reads an entry").path());
+    for owner in features.chain([fixtures::ui_directory().join("messages")]) {
+        let directory = owner.join("fixtures");
         let Ok(files) = fs::read_dir(directory) else {
             continue; // Not a feature, or one without fixtures.
         };

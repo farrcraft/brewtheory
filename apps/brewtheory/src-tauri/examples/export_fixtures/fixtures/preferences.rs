@@ -177,7 +177,10 @@ fn load_preferences() -> FixtureFile {
             "en-US",
         ),
     ];
-    FixtureFile::new("preferences/fixtures/load-preferences.json", &fixtures)
+    FixtureFile::new(
+        "commands/preferences/fixtures/load-preferences.json",
+        &fixtures,
+    )
 }
 
 fn set_unit_system() -> FixtureFile {
@@ -198,7 +201,10 @@ fn set_unit_system() -> FixtureFile {
         set("metric to US keeps the override", &metric_plato, "us"),
         set("unknown system", &us, "imperial"),
     ];
-    FixtureFile::new("preferences/fixtures/set-unit-system.json", &fixtures)
+    FixtureFile::new(
+        "commands/preferences/fixtures/set-unit-system.json",
+        &fixtures,
+    )
 }
 
 fn set_unit_override() -> FixtureFile {
@@ -217,7 +223,10 @@ fn set_unit_override() -> FixtureFile {
         set("gravity in °P", "gravity", "plato"),
         set("a unit of another kind", "gravity", "SRM"),
     ];
-    FixtureFile::new("preferences/fixtures/set-unit-override.json", &fixtures)
+    FixtureFile::new(
+        "commands/preferences/fixtures/set-unit-override.json",
+        &fixtures,
+    )
 }
 
 fn clear_unit_override() -> FixtureFile {
@@ -231,7 +240,10 @@ fn clear_unit_override() -> FixtureFile {
         Args { kind: "gravity" },
         |session, store, args| preferences::clear_unit_override(session, store, args.kind),
     );
-    FixtureFile::new("preferences/fixtures/clear-unit-override.json", &[fixture])
+    FixtureFile::new(
+        "commands/preferences/fixtures/clear-unit-override.json",
+        &[fixture],
+    )
 }
 
 fn reset_unit_overrides() -> FixtureFile {
@@ -243,5 +255,8 @@ fn reset_unit_overrides() -> FixtureFile {
         Args {},
         |session, store, Args {}| preferences::reset_unit_overrides(session, store),
     );
-    FixtureFile::new("preferences/fixtures/reset-unit-overrides.json", &[fixture])
+    FixtureFile::new(
+        "commands/preferences/fixtures/reset-unit-overrides.json",
+        &[fixture],
+    )
 }
