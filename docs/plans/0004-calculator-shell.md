@@ -3,7 +3,7 @@ id: PLAN-0004
 title: Calculator shell, result scale, and unit screens
 status: approved
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 spec: SPEC-0002
 milestone: M1
 adrs: [ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0010, ADR-0011]
@@ -203,6 +203,7 @@ approved.
 - [x] done (PR: #66)
 
 ### T6: Commands and generated fixtures
+Two PRs, as [Risks](#risks--mitigations) allows: **T6a**, the generator and the separate mock chunk, then **T6b**, the commands.
 - **ACs:** SPEC-0002/AC-1, AC-7, AC-10, AC-11 (boundary)
 - **Depends on:** T5
 - **Parallel:** false
@@ -537,6 +538,12 @@ WebView 83, in the real app. An Android 7 emulator (the oldest version we suppor
   - **SPEC-0005's bottle estimator doesn't fit yet.** A number of bottles is a count, which no quantity kind covers either. One
     result per bottle size fits as secondary results if the sizes are fixed, but a list that the brewer extends doesn't.
   - Optional inputs, and rules across inputs such as "final gravity is below original gravity", aren't there either (R-32 item 2).
+- 2026-12-25: T6 is two PRs, split as the risks section allows, with the generator first so that the new commands' fixtures are
+  generated from the start. T6a: `just fixtures` and the stale check are in, the units and preferences fixtures are generated
+  with the same data as before, and the mock loads as its own chunk. What to know:
+  - Requests are listed in `src-tauri/examples/export_fixtures/`. The `mock_fixtures` tests share that code.
+  - Prefixes of typed values, and T5's notes about range warnings and conversion names, are T6b's.
+  - Choosing the command client is asynchronous now. Tests import the mock from `commands/mock`; app code never may.
 
 ## Retro (on completion)
 n/a until the plan is done.

@@ -14,7 +14,8 @@ export interface MockSession {
 }
 
 /**
- * A recorded answer of a command, for these arguments in a locale with this decimal separator. The app crate's `mock_fixtures` tests run every fixture through the real code, so these never drift
+ * A recorded answer of a command, for these arguments in a locale with this decimal separator. `just fixtures` generates
+ * every fixture from the real code, and the app crate's `mock_fixtures` tests fail when one is stale, so these never drift
  * from Rust and the mock never computes anything.
  */
 export interface Fixture<Args, T> extends Answer<T> {

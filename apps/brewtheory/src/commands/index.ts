@@ -1,23 +1,24 @@
 import { isTauri } from "@tauri-apps/api/core";
 import type { CommandClient } from "./client";
-import { createMockClient } from "./mock";
 import { tauriClient } from "./tauri";
 
 export type { AppInfo, CommandClient, ErrorDto, QuantityDto, WarningDto } from "./client";
 export { CommandsProvider, useCommands } from "./context";
 export { NO_FIXTURE_CODE, type Fixture } from "./fixture";
-export { createMockClient, mockFixtures } from "./mock";
 export type { KindPreference, Locale, Preferences, UnitOption } from "./preferences/client";
 export { INTERNAL_ERROR_CODE, type CommandResult } from "./result";
 export type { ConversionInfo, ConvertedQuantity, ParsedQuantity } from "./units/client";
 
 /**
  * Picks the command client: the mock in Vite's `mock` mode (`pnpm dev:mock`) or when the page isn't
- * running inside Tauri, otherwise the real one.
+ * running inside Tauri, otherwise the real one. The mock and its fixtures are a chunk of their own, which the native app
+ * never loads. So nothing but tests may import `./mock` statically.
  */
-export function selectCommandClient(
+export async function selectCommandClient(
   forceMock: boolean = import.meta.env.MODE === "mock",
   inTauri: boolean = isTauri(),
-): CommandClient {
-  return forceMock || !inTauri ? createMockClient() : tauriClient;
+): Promise<CommandClient> {
+  if (inTauri && !forceMock) return tauriClient;
+  const { createMockClient } = await import("./mock");
+  return createMockClient();
 }

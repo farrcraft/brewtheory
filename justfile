@@ -64,6 +64,10 @@ bindings:
 bindings-check:
     cargo test --locked -p {{ app }} --test bindings
 
+# Regenerate the mock client's fixtures from the real commands (the `mock_fixtures` test in `just test` fails if they are stale)
+fixtures:
+    cargo run --quiet --locked -p {{ app }} --example export_fixtures
+
 # cargo-deny (licenses, advisories, sources, bans), core-purity bans, JS audit, JS licenses
 deps:
     cargo deny check
