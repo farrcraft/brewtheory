@@ -1,4 +1,5 @@
-//! Regenerates the mock client's fixtures (`../src/commands/<feature>/fixtures/`).
+//! Regenerates the mock client's fixtures (`../src/commands/<feature>/fixtures/`) and the list of codes that the UI has
+//! texts for (`../src/messages/fixtures/`).
 //!
 //! Run: `just fixtures`. The `mock_fixtures` tests fail when a committed file is stale.
 
@@ -15,7 +16,7 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     }
     for file in fixtures::all() {
-        let path = fixtures::commands_directory().join(file.path);
+        let path = fixtures::ui_directory().join(file.path);
         let written = path
             .parent()
             .map_or(Ok(()), fs::create_dir_all)

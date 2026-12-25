@@ -45,6 +45,8 @@ Each session plays **one role on one artifact** (draft a spec, draft an ADR, wri
   The mock client answers only from fixtures in `apps/brewtheory/src/commands/<feature>/fixtures/`, which are
   generated too (`just fixtures`): list a request in `src-tauri/examples/export_fixtures/`, never write an answer by hand.
   The app crate's `mock_fixtures` test fails if they are stale.
+- **Every error, warning, and note code has a text** in `apps/brewtheory/src/messages/`. List a new code in
+  `src-tauri/examples/export_fixtures/fixtures/messages.rs`, run `just fixtures`, and the UI's tests ask for its text.
 - **Code is organized by feature** ([ADR-0008](docs/adr/0008-code-organization.md)). A feature's commands, DTOs, and logic
   live in its own folder, and its command client in `src/commands/<feature>/`. Features never import each other: shared
   code moves down to `boundary/`, `calculator/`, `session.rs`, `storage.rs`, or a `bt-*` crate. Commands only forward, and the session only holds state.

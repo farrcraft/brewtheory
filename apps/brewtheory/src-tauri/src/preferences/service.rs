@@ -12,7 +12,7 @@ use crate::boundary::{ErrorDto, ParamsDto};
 use crate::session::Session;
 
 /// The code for a change that couldn't be stored.
-const SAVE_FAILED: &str = "preferences.save_failed";
+pub const SAVE_FAILED: &str = "preferences.save_failed";
 
 /// Starts the session: its number format from `locale`, and its preferences from `store`, or else the defaults of the
 /// locale's region (SPEC-0001 R-20, R-21). Writes nothing.

@@ -80,7 +80,18 @@ impl UnitsError {
         }
     }
 
-    /// The stable code for this error (ADR-0003 Decision 3).
+    /// Every code that [`Self::code`] returns. The UI must have a text for each (SPEC-0002 R-16).
+    pub const CODES: [&'static str; 7] = [
+        "units.not_a_number",
+        "units.not_finite",
+        "units.out_of_range",
+        "units.unknown_unit",
+        "units.unknown_kind",
+        "units.unknown_system",
+        "units.unit_not_allowed",
+    ];
+
+    /// The stable code for this error (ADR-0003 Decision 3). A new one goes in [`Self::CODES`] too.
     #[must_use]
     pub const fn code(&self) -> &'static str {
         match self {
@@ -130,5 +141,28 @@ mod tests {
         };
         assert_eq!(not_allowed.code(), "units.unit_not_allowed");
         assert_eq!(not_allowed.to_string(), "fl oz is not a unit of mass_small");
+    }
+
+    #[test]
+    fn the_list_has_every_code() {
+        let unit = Unit::Sg;
+        let one_of_each = [
+            UnitsError::NotANumber { unit },
+            UnitsError::NotFinite { unit },
+            UnitsError::OutOfRange {
+                unit,
+                min: None,
+                max: None,
+                actual: 2.0,
+            },
+            UnitsError::UnknownUnit("x".into()),
+            UnitsError::UnknownKind("x".into()),
+            UnitsError::UnknownSystem("x".into()),
+            UnitsError::UnitNotAllowed {
+                kind: QuantityKind::MassSmall,
+                unit,
+            },
+        ];
+        assert_eq!(one_of_each.map(|error| error.code()), UnitsError::CODES);
     }
 }

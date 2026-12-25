@@ -105,7 +105,8 @@ accompanies words. Only back, close, more, and the message icons stand alone, an
 
 ## Voice
 BrewTheory talks like a good brewing partner reading a gauge aloud: the number, the unit, then anything you should know. Use
-sentence case, with no exclamation marks and no emoji. Use the brewer's word before the lab's.
+sentence case, with no exclamation marks and no emoji. Use the brewer's word before the lab's. The texts for the core's
+errors, warnings, and notes are in [`src/messages/`](../../apps/brewtheory/src/messages/index.ts).
 
 | Instead of | Write |
 |---|---|

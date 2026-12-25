@@ -12,7 +12,7 @@ use crate::calculator::{Registry, SavedCalculator, SavedInputError};
 use crate::session::Session;
 
 /// The code for a change that couldn't be stored.
-const SAVE_FAILED: &str = "calculators.save_failed";
+pub const SAVE_FAILED: &str = "calculators.save_failed";
 
 /// Puts what is in `store` in the session, and returns the inputs by calculator id. Writes nothing.
 pub fn load_calculators(

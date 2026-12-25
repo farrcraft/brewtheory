@@ -30,7 +30,10 @@ fn list_calculators() -> FixtureFile {
         name: "a debug build",
         answer: Answer::Ok(calculators::list_calculators(&registry())),
     };
-    FixtureFile::new("calculators/fixtures/list-calculators.json", &[fixture])
+    FixtureFile::new(
+        "commands/calculators/fixtures/list-calculators.json",
+        &[fixture],
+    )
 }
 
 /// A recorded answer of `evaluate_calculator`.
@@ -145,7 +148,10 @@ fn evaluate_calculator() -> FixtureFile {
         .into_iter()
         .flat_map(|recorder| recorder.fixtures)
         .collect();
-    FixtureFile::new("calculators/fixtures/evaluate-calculator.json", &fixtures)
+    FixtureFile::new(
+        "commands/calculators/fixtures/evaluate-calculator.json",
+        &fixtures,
+    )
 }
 
 fn us() -> Recorder {

@@ -6,7 +6,7 @@ use crate::calculator::{Calculator, Registry, Settings, evaluate};
 use crate::session::Session;
 
 /// The code for an id that isn't in the registry.
-const UNKNOWN_CALCULATOR: &str = "calculators.unknown_calculator";
+pub const UNKNOWN_CALCULATOR: &str = "calculators.unknown_calculator";
 
 /// Every calculator, by group.
 #[must_use]

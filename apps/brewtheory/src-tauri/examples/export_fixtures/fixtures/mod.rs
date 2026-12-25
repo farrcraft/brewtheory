@@ -5,6 +5,7 @@
 //! To add a fixture, add its request to its feature's module and run `just fixtures`.
 
 mod calculators;
+mod messages;
 mod preferences;
 mod units;
 
@@ -15,7 +16,7 @@ use serde::Serialize;
 
 /// A generated file.
 pub struct FixtureFile {
-    /// Its path from [`commands_directory`].
+    /// Its path from [`ui_directory`].
     pub path: &'static str,
     pub json: String,
 }
@@ -51,15 +52,20 @@ impl<T> From<Result<T, ErrorDto>> for Answer<T> {
     }
 }
 
-/// The UI's command clients, which hold the fixtures.
-pub fn commands_directory() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../src/commands")
+/// The UI's source, which holds the fixtures.
+pub fn ui_directory() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../src")
 }
 
 /// Every fixture file, freshly generated.
 pub fn all() -> Vec<FixtureFile> {
-    [units::files(), preferences::files(), calculators::files()]
-        .into_iter()
-        .flatten()
-        .collect()
+    [
+        units::files(),
+        preferences::files(),
+        calculators::files(),
+        messages::files(),
+    ]
+    .into_iter()
+    .flatten()
+    .collect()
 }

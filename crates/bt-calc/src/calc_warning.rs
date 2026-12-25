@@ -18,7 +18,10 @@ pub enum CalcWarning {
 }
 
 impl CalcWarning {
-    /// The stable code for this warning (ADR-0003 Decision 3).
+    /// Every code that [`Self::code`] returns. The UI must have a text for each (SPEC-0002 R-16).
+    pub const CODES: [&'static str; 1] = ["calc.outside_validated_range"];
+
+    /// The stable code for this warning (ADR-0003 Decision 3). A new one goes in [`Self::CODES`] too.
     #[must_use]
     pub const fn code(&self) -> &'static str {
         match self {
@@ -60,6 +63,7 @@ mod tests {
             }
         );
         assert_eq!(warning.code(), "calc.outside_validated_range");
+        assert_eq!([warning.code()], CalcWarning::CODES);
     }
 
     #[test]
