@@ -1,5 +1,5 @@
 import type { ParamDto } from "../../bindings/commands";
-import { answer, type Answer, type MockSession } from "../fixture";
+import { answer, sameDocument, type Answer, type MockSession, type PreferencesDocument } from "../fixture";
 import type { CommandResult } from "../result";
 import type { Locale, Preferences, PreferencesClient } from "./client";
 import clearUnitOverrideJson from "./fixtures/clear-unit-override.json";
@@ -7,13 +7,6 @@ import loadPreferencesJson from "./fixtures/load-preferences.json";
 import resetUnitOverridesJson from "./fixtures/reset-unit-overrides.json";
 import setUnitOverrideJson from "./fixtures/set-unit-override.json";
 import setUnitSystemJson from "./fixtures/set-unit-system.json";
-
-/** The document the app stores. */
-export interface PreferencesDocument {
-  version: number;
-  system: string;
-  overrides: Record<string, string>;
-}
 
 /**
  * A recorded answer of a preferences command, for these arguments and the document `before` the call: the stored one
@@ -40,32 +33,24 @@ export const preferencesFixtures = {
 /** Where the mock keeps the stored document, so that reloading the page behaves like restarting the app. */
 export const MOCK_STORAGE_KEY = "brewtheory.mock.preferences";
 
-function sameDocument(a: PreferencesDocument | null, b: PreferencesDocument | null): boolean {
-  const key = (d: PreferencesDocument | null) =>
-    d && JSON.stringify([d.version, d.system, Object.entries(d.overrides).sort()]);
-  return key(a) === key(b);
-}
-
 /**
- * Serves the preferences fixtures. It holds the document in effect and looks up what each call does to it, but never
- * resolves a unit itself. Loading also sets the `session`'s locale.
+ * Serves the preferences fixtures. It keeps the document in effect in the `session` and looks up what each call does to it,
+ * but never resolves a unit itself. Loading also sets the `session`'s locale.
  */
 export function createMockPreferences(
   fixtures: typeof preferencesFixtures,
   session: MockSession,
   storage: Storage = window.localStorage,
 ): PreferencesClient {
-  let current: PreferencesDocument | null = null;
-
   function change<Args>(
     recorded: PreferencesFixture<Args>[],
     matches: (args: Args) => boolean,
     args: Record<string, ParamDto>,
   ): Promise<CommandResult<Preferences>> {
-    const fixture = recorded.find((f) => matches(f.args) && sameDocument(f.before, current));
+    const fixture = recorded.find((f) => matches(f.args) && sameDocument(f.before, session.preferences));
     if (fixture?.after !== undefined) {
-      current = fixture.after;
-      storage.setItem(MOCK_STORAGE_KEY, JSON.stringify(current));
+      session.preferences = fixture.after;
+      storage.setItem(MOCK_STORAGE_KEY, JSON.stringify(fixture.after));
     }
     return answer(fixture, args);
   }
@@ -81,7 +66,7 @@ export function createMockPreferences(
           args.locale.language === locale.language &&
           sameDocument(before, stored),
       );
-      current = fixture?.after ?? null;
+      session.preferences = fixture?.after ?? null;
       return answer(fixture, { ...locale });
     },
     setUnitSystem: (system) => change(fixtures.setUnitSystem, (args) => args.system === system, { system }),

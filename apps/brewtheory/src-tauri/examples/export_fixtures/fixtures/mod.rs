@@ -4,6 +4,7 @@
 //!
 //! To add a fixture, add its request to its feature's module and run `just fixtures`.
 
+mod calculators;
 mod preferences;
 mod units;
 
@@ -57,7 +58,7 @@ pub fn commands_directory() -> PathBuf {
 
 /// Every fixture file, freshly generated.
 pub fn all() -> Vec<FixtureFile> {
-    [units::files(), preferences::files()]
+    [units::files(), preferences::files(), calculators::files()]
         .into_iter()
         .flatten()
         .collect()

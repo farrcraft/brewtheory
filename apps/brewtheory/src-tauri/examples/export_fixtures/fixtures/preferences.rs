@@ -15,7 +15,7 @@ use super::{Answer, FixtureFile};
 /// The stored document. It has a type here so that its fields keep their order in the files.
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Document {
+pub(super) struct Document {
     version: u32,
     system: String,
     overrides: BTreeMap<String, String>,
@@ -35,11 +35,11 @@ struct Fixture<Args> {
     answer: Answer<PreferencesDto>,
 }
 
-/// A store in a temporary directory.
-struct Bench {
+/// A session, and a store in a temporary directory.
+pub(super) struct Bench {
     directory: TempDir,
     store: PreferencesStore,
-    session: Session,
+    pub session: Session,
 }
 
 impl Bench {
@@ -56,11 +56,23 @@ impl Bench {
         bench
     }
 
+    /// A session as the app has it after it started with `stored` in this locale.
+    pub fn started(stored: &UnitPreferences, decimal_separator: &str, language: &str) -> Self {
+        let bench = Self::new(Some(stored));
+        let locale = LocaleDto {
+            decimal_separator: decimal_separator.to_owned(),
+            language: language.to_owned(),
+        };
+        preferences::load_preferences(&bench.session, &bench.store, &locale);
+        bench
+    }
+
     fn save(&self, preferences: &UnitPreferences) {
         self.store.save(preferences).expect("saves");
     }
 
-    fn document(&self) -> Option<Document> {
+    /// The stored document.
+    pub fn document(&self) -> Option<Document> {
         let json = fs::read(self.directory.path().join("preferences.json")).ok()?;
         Some(serde_json::from_slice(&json).expect("is the document"))
     }
@@ -115,13 +127,8 @@ fn change<Args: Serialize>(
     args: Args,
     command: impl Fn(&Session, &PreferencesStore, &Args) -> Result<PreferencesDto, ErrorDto>,
 ) -> Fixture<Args> {
-    let bench = Bench::new(Some(stored));
+    let bench = Bench::started(stored, ".", "en-US");
     let before = bench.document();
-    let locale = LocaleDto {
-        decimal_separator: ".".to_owned(),
-        language: "en-US".to_owned(),
-    };
-    preferences::load_preferences(&bench.session, &bench.store, &locale);
     let result = command(&bench.session, &bench.store, &args);
     Fixture {
         name,
@@ -136,7 +143,7 @@ fn change<Args: Serialize>(
     }
 }
 
-fn with_plato(system: UnitSystem) -> UnitPreferences {
+pub(super) fn with_plato(system: UnitSystem) -> UnitPreferences {
     let mut preferences = UnitPreferences::new(system);
     preferences
         .set_override(QuantityKind::Gravity, Unit::Plato)

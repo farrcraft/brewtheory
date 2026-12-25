@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NO_FIXTURE_CODE } from "../fixture";
+import { NO_FIXTURE_CODE, type MockSession } from "../fixture";
 import type { CommandResult } from "../result";
 import type { Preferences, PreferencesClient } from "./client";
 import { createMockPreferences, MOCK_STORAGE_KEY, preferencesFixtures } from "./mock";
@@ -7,7 +7,7 @@ import { createMockPreferences, MOCK_STORAGE_KEY, preferencesFixtures } from "./
 const US = { decimalSeparator: ".", language: "en-US" };
 
 /** A client on the browser's storage, as after a page load. */
-const start = () => createMockPreferences(preferencesFixtures, { decimalSeparator: "." });
+const start = () => createMockPreferences(preferencesFixtures, { decimalSeparator: ".", preferences: null });
 
 function preferencesOf(result: CommandResult<Preferences>): Preferences {
   if (result.status === "error") throw new Error(result.error.code);
@@ -61,13 +61,13 @@ describe("createMockPreferences", () => {
     expect(kindOf(await client.setUnitOverride("gravity", "plato"), "gravity")).toMatchObject({ unit: "plato" });
   });
 
-  it("sets the session's locale", async () => {
-    const session = { decimalSeparator: "." };
+  it("sets the session's locale and preferences", async () => {
+    const session: MockSession = { decimalSeparator: ".", preferences: null };
     await createMockPreferences(preferencesFixtures, session).loadPreferences({
       decimalSeparator: ",",
       language: "de-DE",
     });
-    expect(session.decimalSeparator).toBe(",");
+    expect(session).toMatchObject({ decimalSeparator: ",", preferences: { system: "metric" } });
   });
 
   it("reports calls it has no fixture for", async () => {

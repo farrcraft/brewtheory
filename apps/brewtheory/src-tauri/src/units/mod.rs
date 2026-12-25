@@ -4,5 +4,5 @@ pub(crate) mod commands;
 mod dto;
 mod service;
 
-pub use dto::{ConversionInfoDto, ConvertedQuantityDto, ParsedQuantityDto, ValidityDto};
+pub use dto::{ConversionInfoDto, ConvertedQuantityDto, ParsedQuantityDto};
 pub use service::{conversion_info, convert_quantity, parse_quantity};

@@ -96,6 +96,9 @@ fn convert_color(quantity: Quantity, to: Unit) -> Result<Option<Calculated<f64>>
 pub struct ConversionInfo {
     /// The model's stable id, such as `gravity.buhl_2023_eq41`.
     pub model: &'static str,
+    /// The model's name, shown next to a result that uses it (SPEC-0002 R-18). Like the citation, it
+    /// isn't localized.
+    pub name: &'static str,
     /// The source citation. Bibliographic text isn't localized.
     pub source: &'static str,
     /// Codes of the notes the formula detail shows, in order.
@@ -151,6 +154,7 @@ const GRAVITY_VALIDITY: Limits = Limits {
 /// SG ↔ °P: Buhl's cubic and its numerical inverse.
 const BUHL: ConversionInfo = ConversionInfo {
     model: "gravity.buhl_2023_eq41",
+    name: "Buhl cubic",
     source: BUHL_SOURCE,
     notes: &["conversion.apparent_extract_below_1000"],
     validity: GRAVITY_VALIDITY,
@@ -170,6 +174,7 @@ const BUHL_BRIX: ConversionInfo = ConversionInfo {
 /// °P ↔ °Bx: numerically equal for density-based values.
 const BRIX_EQUALS_PLATO: ConversionInfo = ConversionInfo {
     model: "gravity.brix_equals_plato",
+    name: "°Bx equals °P",
     source: "Wikipedia, \"Brix\" (revision 1366665179, 2026-07-29), section \"Specific gravity\".",
     notes: &[
         "conversion.brix_equals_plato",
@@ -182,6 +187,7 @@ const BRIX_EQUALS_PLATO: ConversionInfo = ConversionInfo {
 /// SRM ↔ EBC: both are absorbance at 430 nm, in different cells.
 const EBC_SRM: ConversionInfo = ConversionInfo {
     model: "color.ebc_srm_definition",
+    name: "EBC and SRM definitions",
     source: "ASBC Methods of Analysis, Beer-10 \"Color\", Part A, doi:10.1094/ASBCMethod-Beer10; \
         Analytica-EBC method 9.6 \"Colour of Beer: Spectrophotometric Method\"; \
         MEBAK B-400.03.110.",
@@ -196,6 +202,7 @@ const EBC_SRM: ConversionInfo = ConversionInfo {
 /// SRM ↔ °L: the maltsters' fit.
 const SRM_LOVIBOND: ConversionInfo = ConversionInfo {
     model: "color.srm_lovibond",
+    name: "Maltsters' linear fit",
     source: "Wikipedia, \"Standard Reference Method\" (revision 1352701504, 2026-05-05).",
     notes: &[
         "conversion.lovibond_primary_source_unknown",
@@ -212,6 +219,7 @@ const SRM_LOVIBOND: ConversionInfo = ConversionInfo {
 /// vol ↔ g/L: the measured density of CO₂ at 0 °C and 101.325 kPa.
 const CO2_DENSITY: ConversionInfo = ConversionInfo {
     model: "carbonation.co2_density_stp",
+    name: "CO₂ density at 0 °C",
     source: "NIST Chemistry WebBook, SRD 69, \"Thermophysical Properties of Fluid Systems\": \
         carbon dioxide at 273.15 K and 1 atm, 1.9768 kg/m³.",
     notes: &["conversion.co2_factor_often_1_96"],
@@ -422,6 +430,7 @@ mod tests {
             }
             let info = info.unwrap();
             assert!(!info.model.is_empty() && !info.source.is_empty());
+            assert!(!info.name.is_empty());
             assert!(info.validity.min.is_some() || info.validity.max.is_some());
             assert!(kind.allows(info.validity_unit), "{}", info.model);
             assert!(

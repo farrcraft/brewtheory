@@ -159,7 +159,7 @@ pub struct Variable {
 }
 
 /// A validated range of a model.
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Validated {
     pub subject: Subject,
     pub limits: Limits,

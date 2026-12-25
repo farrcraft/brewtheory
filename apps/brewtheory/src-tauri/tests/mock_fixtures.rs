@@ -2,6 +2,7 @@
 //! never compute anything in TypeScript (PLAN-0002 PC-4). The fixtures are generated from the real functions. These tests
 //! generate them again and require the same files, so a mock can't drift from Rust.
 
+#![cfg(debug_assertions)] // Release builds have no reference calculators.
 #![allow(clippy::too_many_lines)] // ADR-0008 exempts tests from the limit.
 
 #[path = "../examples/export_fixtures/fixtures/mod.rs"]

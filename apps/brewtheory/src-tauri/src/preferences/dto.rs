@@ -1,8 +1,10 @@
 //! The DTOs that only the preferences commands use.
 
-use bt_units::{QuantityKind, Unit, UnitPreferences};
+use bt_units::{QuantityKind, UnitPreferences};
 use serde::Serialize;
 use specta::Type;
+
+use crate::boundary::UnitDto;
 
 /// The unit preferences in effect.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -23,16 +25,7 @@ pub struct KindPreferenceDto {
     /// Whether the brewer chose the unit, so a change of system keeps it.
     pub overridden: bool,
     /// The units the kind can be shown in.
-    pub units: Vec<UnitOptionDto>,
-}
-
-/// A unit to choose.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
-pub struct UnitOptionDto {
-    /// The unit code.
-    pub unit: String,
-    /// The unit's label, such as `"°P"`.
-    pub label: String,
+    pub units: Vec<UnitDto>,
 }
 
 impl From<&UnitPreferences> for PreferencesDto {
@@ -48,15 +41,6 @@ impl From<&UnitPreferences> for PreferencesDto {
                     units: kind.units().iter().copied().map(Into::into).collect(),
                 })
                 .collect(),
-        }
-    }
-}
-
-impl From<Unit> for UnitOptionDto {
-    fn from(unit: Unit) -> Self {
-        Self {
-            unit: unit.code().to_owned(),
-            label: unit.label().to_owned(),
         }
     }
 }

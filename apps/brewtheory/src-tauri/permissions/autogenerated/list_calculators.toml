@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-list-calculators"
+description = "Enables the list_calculators command without any pre-configured scope."
+commands.allow = ["list_calculators"]
+
+[[permission]]
+identifier = "deny-list-calculators"
+description = "Denies the list_calculators command without any pre-configured scope."
+commands.deny = ["list_calculators"]

@@ -5,9 +5,13 @@
 mod error;
 mod params;
 mod quantity;
+mod unit;
+mod validity;
 mod warning;
 
 pub use error::ErrorDto;
 pub use params::{ParamDto, ParamsDto, params};
 pub use quantity::QuantityDto;
+pub use unit::UnitDto;
+pub use validity::ValidityDto;
 pub use warning::WarningDto;

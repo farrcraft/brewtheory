@@ -2,7 +2,7 @@
 
 use bt_calc::convert;
 use bt_units::format::format_number;
-use bt_units::{NumberFormat, Quantity, Unit, UnitsError, parse_quantity};
+use bt_units::{NumberFormat, Quantity, QuantityKind, Unit, UnitsError, parse_quantity};
 
 use super::{Entry, EvaluateError, Input, InputRequest, RawQuantity, Settings};
 
@@ -11,6 +11,7 @@ use super::{Entry, EvaluateError, Input, InputRequest, RawQuantity, Settings};
 pub struct FieldAnswer {
     /// The input's id.
     pub id: &'static str,
+    pub kind: QuantityKind,
     /// What the field shows, without the unit: the text as typed, or the held quantity in [`Self::unit`].
     pub text: String,
     /// The unit the field is in. It differs from the one asked for when a held value can't be converted.
@@ -61,6 +62,13 @@ impl FieldAnswer {
         }
     }
 
+    /// Whether the field takes values below zero in its unit, so it needs a keyboard with a minus sign (SPEC-0002 R-23).
+    #[must_use]
+    pub fn allows_negative(&self) -> bool {
+        let limits = self.kind.limits(self.unit);
+        limits.is_ok_and(|limits| limits.min.is_none_or(|min| min < 0.0))
+    }
+
     fn typed(input: &'static Input, text: &str, unit: Unit) -> Self {
         let state = if text.trim().is_empty() {
             FieldState::Missing
@@ -69,6 +77,7 @@ impl FieldAnswer {
         };
         Self {
             id: input.id,
+            kind: input.kind,
             text: text.to_owned(),
             unit,
             state,
@@ -88,6 +97,7 @@ impl FieldAnswer {
             .map_or(held, |converted| RawQuantity::new(converted.value, unit));
         Ok(Self {
             id: input.id,
+            kind: input.kind,
             text: format_number(shown.value, shown.unit, number_format),
             unit: shown.unit,
             state: Quantity::new(input.kind, held.value, held.unit).into(),

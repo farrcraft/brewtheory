@@ -2,6 +2,16 @@ import { isTauri } from "@tauri-apps/api/core";
 import type { CommandClient } from "./client";
 import { tauriClient } from "./tauri";
 
+export type {
+  Calculator,
+  CalculatorForm,
+  CalculatorGroup,
+  EvaluatedField,
+  EvaluatedResult,
+  Evaluation,
+  ResultModel,
+  ResultScale,
+} from "./calculators/client";
 export type { AppInfo, CommandClient, ErrorDto, QuantityDto, WarningDto } from "./client";
 export { CommandsProvider, useCommands } from "./context";
 export { NO_FIXTURE_CODE, type Fixture } from "./fixture";

@@ -12,6 +12,8 @@
     "allow-set-unit-system",
     "allow-set-unit-override",
     "allow-clear-unit-override",
-    "allow-reset-unit-overrides"
+    "allow-reset-unit-overrides",
+    "allow-list-calculators",
+    "allow-evaluate-calculator"
   ]
 }

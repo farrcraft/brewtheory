@@ -6,7 +6,7 @@ import { createMockUnits, unitsFixtures } from "./mock";
 const expected = <T>({ ok, error }: Fixture<unknown, T>) =>
   error === undefined ? { status: "ok", data: ok } : { status: "error", error };
 
-const clientFor = (session: MockSession) => createMockUnits(unitsFixtures, session);
+const clientFor = (session: Pick<MockSession, "decimalSeparator">) => createMockUnits(unitsFixtures, session);
 
 describe("createMockUnits", () => {
   it.each(unitsFixtures.parseQuantity)("answers parseQuantity from its fixture: $name", async (fixture) => {

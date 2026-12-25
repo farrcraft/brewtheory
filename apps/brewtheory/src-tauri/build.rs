@@ -12,6 +12,8 @@ const APP_COMMANDS: &[&str] = &[
     "set_unit_override",
     "clear_unit_override",
     "reset_unit_overrides",
+    "list_calculators",
+    "evaluate_calculator",
 ];
 
 fn main() {

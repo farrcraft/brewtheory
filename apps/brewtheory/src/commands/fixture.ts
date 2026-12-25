@@ -11,6 +11,22 @@ export interface Answer<T> {
 export interface MockSession {
   /** The decimal separator of the device's locale. */
   decimalSeparator: string;
+  /** The unit preferences in effect, or `null` until they are loaded. */
+  preferences: PreferencesDocument | null;
+}
+
+/** The unit preferences, as the app stores them. */
+export interface PreferencesDocument {
+  version: number;
+  system: string;
+  overrides: Record<string, string>;
+}
+
+/** Whether two documents hold the same preferences. */
+export function sameDocument(a: PreferencesDocument | null, b: PreferencesDocument | null): boolean {
+  const key = (d: PreferencesDocument | null) =>
+    d && JSON.stringify([d.version, d.system, Object.entries(d.overrides).sort()]);
+  return key(a) === key(b);
 }
 
 /**
