@@ -180,7 +180,7 @@ approved.
 
   It also adds the message for a WebView below the baseline ([open question 5](#open-questions)).
 - **Verification:** screenshots and measurements in the [results](#t3-results). iOS needs the owner's Mac or a CI run
-- [x] done (PR: #…)
+- [x] done (PR: #64)
 
 ### Phase 2: the core and the boundary
 
