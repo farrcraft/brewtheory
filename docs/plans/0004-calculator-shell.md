@@ -211,7 +211,7 @@ Two PRs, as [Risks](#risks--mitigations) allows: **T6a**, the generator and the 
   the mock as a separate chunk. Move the preferences fixtures to the generator.
 - **Verification:** `mock_fixtures`; mock tests; the native bundle's first chunk contains no fixtures
 - [x] T6a done (PR: #67)
-- [ ] T6b done (PR: #…)
+- [x] T6b done (PR: #68)
 
 ### T7: Stored calculator state
 - **ACs:** SPEC-0002/AC-13, AC-31 to AC-33 (storage)
