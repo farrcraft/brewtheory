@@ -1,0 +1,58 @@
+.group {
+  /* A fieldset is otherwise at least as wide as its content. */
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: var(--weight-strong);
+  line-height: var(--line-label);
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-control);
+  line-height: var(--line-label);
+  cursor: pointer;
+  transition: background-color var(--motion-press);
+}
+
+.row:is(:hover, :active, :has(:checked)) {
+  background: var(--enamel-soft);
+}
+
+.row:has(:checked) {
+  border-color: var(--enamel);
+}
+
+/* The whole row is the target, so the ring goes around it. */
+.row:has(:focus-visible) {
+  outline: 3px solid var(--enamel);
+  outline-offset: 2px;
+}
+
+.radio {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--enamel);
+}
+
+.radio:focus-visible {
+  outline: none;
+}

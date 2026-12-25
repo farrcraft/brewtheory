@@ -1,0 +1,22 @@
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+}
+
+.message[data-kind="warning"] {
+  background: var(--caution-soft);
+  color: var(--caution);
+}
+
+.message[data-kind="error"] {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

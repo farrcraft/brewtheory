@@ -1,0 +1,24 @@
+.unitButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--field);
+  min-height: var(--field);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--enamel-soft);
+  color: var(--enamel);
+  font-family: var(--font-reading);
+  font-size: var(--size-heading);
+  font-weight: var(--weight-medium);
+  line-height: var(--line-heading);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--motion-press);
+}
+
+.unitButton:is(:hover, :active) {
+  border-color: var(--enamel-deep);
+}

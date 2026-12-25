@@ -582,6 +582,16 @@ WebView 83, in the real app. An Android 7 emulator (the oldest version we suppor
   - An unknown warning shows "This value can't be used", as SPEC-0002 R-16 says, although a value with a warning is still
     used. The test for missing texts keeps this from happening. An unknown note isn't shown, because R-16 doesn't cover notes.
   - The texts for empty results, such as "Enter final Brix", have no code. T10 adds them with the screen.
+- 2026-12-25: T8b: `src/components/` has the buttons, number field, radio rows, sheet, message, and icons. What to know:
+  - **Fields that take negative numbers ask for the full keyboard** (`inputmode="text"`). iOS's decimal and numeric keyboards have
+    no minus sign. So a temperature field opens letters first, on Android too, where the decimal keyboard did have one in T3.
+  - **Our buttons take focus when pressed,** because WebKit doesn't do it. That is how the sheet knows what opened it, so open
+    sheets only from our buttons.
+  - The sheet can ask to close twice, if Escape is pressed twice before its owner closes it. T9's "go back" has to count that once.
+  - Choosing a radio row mustn't close its sheet (T12, T13), because the arrow keys choose as they move.
+  - **A gallery page** (`src/test/gallery/`) shows the components for `e2e/components.spec.ts`. Playwright builds and serves it
+    apart from the app, whose build doesn't contain it.
+  - There is no "more" icon and no button for the plate yet. The first task that needs one adds it (T10 for the plate).
 
 ## Retro (on completion)
 n/a until the plan is done.

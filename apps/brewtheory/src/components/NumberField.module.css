@@ -1,0 +1,52 @@
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.label {
+  font-weight: var(--weight-strong);
+  line-height: var(--line-label);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.input {
+  flex: 1;
+  /* Fills what the unit leaves. Its built-in width would otherwise widen a narrow screen, even with a `min-width` of 0. */
+  width: 0;
+  min-width: 0;
+  min-height: var(--field);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font-reading);
+  font-size: var(--size-numeral);
+  font-weight: var(--weight-medium);
+  line-height: var(--line-heading);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.unit {
+  align-self: center;
+  min-width: var(--field);
+  color: var(--ink-soft);
+  font-family: var(--font-reading);
+  font-size: var(--size-heading);
+  font-weight: var(--weight-medium);
+  line-height: var(--line-heading);
+  text-align: center;
+}
+
+.help {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--size-small);
+}
