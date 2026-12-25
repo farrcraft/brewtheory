@@ -9,7 +9,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use brewtheory_lib::calculator::{
     Calculator, Entry, EvaluateError, Evaluation, FieldState, Form, Group, InputRequest, Method,
-    Outcome, OutputAnswer, OutputRequest, OutputScale, RawQuantity, Settings, Subject, evaluate,
+    Outcome, Output, OutputAnswer, OutputRequest, OutputScale, RawQuantity, Registry, Settings,
+    Subject, evaluate,
 };
 use brewtheory_lib::registry;
 use bt_calc::{CalcWarning, MarkerPlace, ScaleSpec};
@@ -414,6 +415,39 @@ fn the_registry_lists_calculators_by_group() {
         .collect();
     assert_eq!(groups, [(Group::Development, vec![A, B])]);
     assert!(registry.find("mystery").is_none());
+}
+
+#[test]
+fn groups_are_in_the_order_of_the_home_screen() {
+    // SPEC-0002 R-1. No group but the last has calculators yet, so this makes some up.
+    static YEAST: Calculator = made_up("yeast", Group::Yeast);
+    static CARBONATION: Calculator = made_up("carbonation", Group::Carbonation);
+    static GRAVITY: Calculator = made_up("gravity", Group::GravityAndAbv);
+    static VOLUME: Calculator = made_up("volume", Group::UnitConversion);
+    static MASS: Calculator = made_up("mass", Group::UnitConversion);
+    let registry = Registry::new(vec![&YEAST, &VOLUME, &CARBONATION, &GRAVITY, &MASS]);
+    let ids: Vec<_> = registry.calculators().map(|c| c.id).collect();
+    assert_eq!(ids, ["volume", "mass", "gravity", "carbonation", "yeast"]);
+    assert_eq!(registry.groups().count(), 4);
+}
+
+const fn made_up(id: &'static str, group: Group) -> Calculator {
+    Calculator {
+        id,
+        name: id,
+        group,
+        description: "",
+        inputs: &[],
+        primary: Output {
+            id: "same",
+            label: "",
+            kind: QuantityKind::Gravity,
+            fixed_unit: None,
+            method: Method::Conversion { input: "none" },
+        },
+        scale: OutputScale::None { reason: "" },
+        secondary: &[],
+    }
 }
 
 /// A value of `kind` that every model in the registry should compute with.
