@@ -1,8 +1,9 @@
-//! The DTOs that only the calculators commands use: what a calculator is, what the UI asks, and the answer.
+//! The DTOs that only the calculators commands use: what a calculator is, what the UI asks, the answer, and what is saved.
 
 mod definition;
 mod evaluation;
 mod form;
+pub(super) mod saved;
 
 pub use definition::{CalculatorDto, CalculatorGroupDto, InputDto, ModelOptionDto, OutputDto};
 pub use evaluation::{
@@ -10,3 +11,4 @@ pub use evaluation::{
     ScaleDto, UntestedDto, ValidatedDto, VariableDto,
 };
 pub use form::{EntryDto, FormDto, InputRequestDto, OutputRequestDto};
+pub use saved::SavedInputsDto;

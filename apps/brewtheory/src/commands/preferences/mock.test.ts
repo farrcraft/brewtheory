@@ -7,7 +7,8 @@ import { createMockPreferences, MOCK_STORAGE_KEY, preferencesFixtures } from "./
 const US = { decimalSeparator: ".", language: "en-US" };
 
 /** A client on the browser's storage, as after a page load. */
-const start = () => createMockPreferences(preferencesFixtures, { decimalSeparator: ".", preferences: null });
+const start = () =>
+  createMockPreferences(preferencesFixtures, { decimalSeparator: ".", preferences: null, calculators: null });
 
 function preferencesOf(result: CommandResult<Preferences>): Preferences {
   if (result.status === "error") throw new Error(result.error.code);
@@ -62,7 +63,7 @@ describe("createMockPreferences", () => {
   });
 
   it("sets the session's locale and preferences", async () => {
-    const session: MockSession = { decimalSeparator: ".", preferences: null };
+    const session: MockSession = { decimalSeparator: ".", preferences: null, calculators: null };
     await createMockPreferences(preferencesFixtures, session).loadPreferences({
       decimalSeparator: ",",
       language: "de-DE",

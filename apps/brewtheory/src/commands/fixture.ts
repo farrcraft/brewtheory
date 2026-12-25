@@ -1,4 +1,4 @@
-import type { ErrorDto, ParamDto } from "../bindings/commands";
+import type { ErrorDto, ParamDto, QuantityDto } from "../bindings/commands";
 import type { CommandResult } from "./result";
 
 /** What a command answered: exactly one of `ok` and `error`. */
@@ -13,6 +13,15 @@ export interface MockSession {
   decimalSeparator: string;
   /** The unit preferences in effect, or `null` until they are loaded. */
   preferences: PreferencesDocument | null;
+  /** What is saved of each calculator, by calculator id, or `null` until it is loaded. */
+  calculators: Record<string, SavedCalculator> | null;
+}
+
+/** What the app stores of one calculator. */
+export interface SavedCalculator {
+  inputs: Record<string, QuantityDto | null>;
+  /** The brewer's default models, by result id. */
+  models: Record<string, string>;
 }
 
 /** The unit preferences, as the app stores them. */

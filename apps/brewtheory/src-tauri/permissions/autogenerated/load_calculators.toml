@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-load-calculators"
+description = "Enables the load_calculators command without any pre-configured scope."
+commands.allow = ["load_calculators"]
+
+[[permission]]
+identifier = "deny-load-calculators"
+description = "Denies the load_calculators command without any pre-configured scope."
+commands.deny = ["load_calculators"]

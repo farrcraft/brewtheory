@@ -4,7 +4,7 @@ use serde::Serialize;
 use specta::Type;
 
 use crate::boundary::UnitDto;
-use crate::calculator::{Calculator, Group, Input, Method, Output};
+use crate::calculator::{Calculator, Group, Input, Output};
 
 /// A group of the home screen.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -98,26 +98,16 @@ impl From<&'static Input> for InputDto {
 
 impl From<&'static Output> for OutputDto {
     fn from(output: &'static Output) -> Self {
-        let models = match &output.method {
-            Method::Conversion { .. } => Vec::new(),
-            Method::Formula {
-                recommended,
-                alternatives,
-                ..
-            } => std::iter::once(recommended)
-                .chain(*alternatives)
-                .map(|model| ModelOptionDto {
-                    id: model.id.to_owned(),
-                    name: model.name.to_owned(),
-                })
-                .collect(),
-        };
+        let models = output.models().map(|model| ModelOptionDto {
+            id: model.id.to_owned(),
+            name: model.name.to_owned(),
+        });
         Self {
             id: output.id.to_owned(),
             label: output.label.to_owned(),
             kind: output.kind.code().to_owned(),
             units: output.units().iter().copied().map(Into::into).collect(),
-            models,
+            models: models.collect(),
         }
     }
 }

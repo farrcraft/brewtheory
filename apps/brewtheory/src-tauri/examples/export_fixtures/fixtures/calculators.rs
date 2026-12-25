@@ -1,13 +1,16 @@
-//! The calculators commands' fixtures, on the reference calculators. An answer depends on the locale and on the
-//! preferences in effect, so each one also has those.
+//! The calculators commands' fixtures, on the reference calculators. An answer depends on the locale, the preferences in
+//! effect, and the brewer's default models, so each one also has those.
+//!
+//! The commands that load and save have no fixtures, because their answers are only what was saved before.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
-use brewtheory_lib::calculators::{self, EvaluationDto, FormDto};
+use brewtheory_lib::calculators::{self, CalculatorsStore, EvaluationDto, FormDto};
 use brewtheory_lib::registry;
 use bt_units::{UnitPreferences, UnitSystem};
 use serde::Serialize;
 use serde_json::{Value, json};
+use tempfile::TempDir;
 
 use super::preferences::{Bench, Document, with_plato};
 use super::{Answer, FixtureFile};
@@ -38,6 +41,9 @@ struct Fixture {
     decimal_separator: &'static str,
     /// The preferences in effect.
     preferences: Option<Document>,
+    /// The brewer's default models for this calculator, by result id.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    default_models: BTreeMap<String, String>,
     args: Args,
     #[serde(flatten)]
     answer: Answer<EvaluationDto>,
@@ -55,6 +61,8 @@ struct Recorder {
     device: &'static str,
     decimal_separator: &'static str,
     bench: Bench,
+    /// Where the default models are stored.
+    directory: TempDir,
     fixtures: Vec<Fixture>,
 }
 
@@ -65,12 +73,33 @@ impl Recorder {
         decimal_separator: &'static str,
         language: &str,
     ) -> Self {
-        Self {
+        let recorder = Self {
             device,
             decimal_separator,
             bench: Bench::started(preferences, decimal_separator, language),
+            directory: tempfile::tempdir().expect("creates a directory"),
             fixtures: Vec::new(),
-        }
+        };
+        calculators::load_calculators(&registry(), &recorder.bench.session, &recorder.store());
+        recorder
+    }
+
+    fn store(&self) -> CalculatorsStore {
+        CalculatorsStore::new(self.directory.path().to_owned())
+    }
+
+    /// Makes `model` the brewer's default from here on.
+    fn set_default_model(&self, calculator: &str, output: &str, model: &str) {
+        let (session, store) = (&self.bench.session, self.store());
+        calculators::set_default_model(&registry(), session, &store, calculator, output, model)
+            .expect("the model is offered");
+    }
+
+    fn default_models(&self, calculator: &str) -> BTreeMap<String, String> {
+        let state = self.bench.session.lock();
+        let saved = state.calculators.as_ref().expect("are loaded");
+        let saved = saved.get(calculator);
+        saved.map_or_else(BTreeMap::new, |saved| saved.default_models.clone())
     }
 
     /// Evaluates a form with these `inputs` and `outputs`.
@@ -83,6 +112,7 @@ impl Recorder {
             name: format!("{}: {name}", self.device),
             decimal_separator: self.decimal_separator,
             preferences: self.bench.document(),
+            default_models: self.default_models(calculator),
             args: Args { calculator, form },
             answer: result.into(),
         });
@@ -111,7 +141,7 @@ const A: &str = "reference_a";
 const B: &str = "reference_b";
 
 fn evaluate_calculator() -> FixtureFile {
-    let fixtures: Vec<Fixture> = [us(), us_with_plato(), metric(), german()]
+    let fixtures: Vec<Fixture> = [us(), us_with_model(), us_with_plato(), metric(), german()]
         .into_iter()
         .flat_map(|recorder| recorder.fixtures)
         .collect();
@@ -163,6 +193,15 @@ fn us() -> Recorder {
         json!({ "gravity": { "entry": { "typed": "1.050" }, "unit": "xyz" } }),
         json!({}),
     );
+    us
+}
+
+/// A brewer who has made the other model their default.
+fn us_with_model() -> Recorder {
+    let preferences = UnitPreferences::new(UnitSystem::Us);
+    let mut us = Recorder::new("US with a default model", &preferences, ".", "en-US");
+    us.set_default_model(A, "temperature", "gentle");
+    us.record("gravity \"1.050\"", A, gravity("1.050"), json!({}));
     us
 }
 

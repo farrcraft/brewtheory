@@ -14,6 +14,10 @@
     "allow-clear-unit-override",
     "allow-reset-unit-overrides",
     "allow-list-calculators",
-    "allow-evaluate-calculator"
+    "allow-evaluate-calculator",
+    "allow-load-calculators",
+    "allow-save-calculator-inputs",
+    "allow-set-default-model",
+    "allow-reset-default-model"
   ]
 }

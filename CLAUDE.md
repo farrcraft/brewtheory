@@ -47,7 +47,7 @@ Each session plays **one role on one artifact** (draft a spec, draft an ADR, wri
   The app crate's `mock_fixtures` test fails if they are stale.
 - **Code is organized by feature** ([ADR-0008](docs/adr/0008-code-organization.md)). A feature's commands, DTOs, and logic
   live in its own folder, and its command client in `src/commands/<feature>/`. Features never import each other: shared
-  code moves down to `boundary/`, `calculator/`, `session.rs`, or a `bt-*` crate. Commands only forward, and the session only holds state.
+  code moves down to `boundary/`, `calculator/`, `session.rs`, `storage.rs`, or a `bt-*` crate. Commands only forward, and the session only holds state.
   `cargo xtask check-structure`, clippy, and ESLint (all in `just lint`) reject imports between features, files over 400
   lines, functions over 100, and TypeScript complexity over 15; tests are exempt. Split by responsibility rather than
   at the limit. An exception needs a reason: `LONG_FILES` in `xtask/src/structure/length.rs` for a Rust file,

@@ -221,7 +221,7 @@ Two PRs, as [Risks](#risks--mitigations) allows: **T6a**, the generator and the 
   reset a default model, and the mock's storage.
 - **Verification:** Rust tests in a temporary directory: round trip, corrupt file, unknown version, one bad calculator, an
   unknown model, and an out-of-range input
-- [ ] done (PR: #…)
+- [x] done (PR: #69)
 
 ### Phase 3: the interface
 
@@ -559,6 +559,18 @@ WebView 83, in the real app. An Android 7 emulator (the oldest version we suppor
   - Default models are empty until T7 stores them.
   - The evaluation fixtures take 93 KB for 39 requests. The mock compares the whole form, the locale, and the preferences in
     effect. Later tasks add the requests their tests need to `export_fixtures/fixtures/calculators.rs`.
+- 2026-12-25: T7: the calculators' inputs and default models are stored in `calculators.json`. What to know:
+  - **The commands** are `load_calculators`, `save_calculator_inputs`, `set_default_model`, and `reset_default_model`. T9 has to call
+    `load_calculators` at startup, along with `load_preferences`: evaluating before both have run is an error.
+  - **What to save for a field** (T14) is the `quantity` in its last answer, or `null` if it has none, which restores it empty. An
+    input the brewer hasn't touched is left out and starts at its default, so Clear saves no inputs.
+  - Loading returns only the inputs. The default models stay in Rust, and every answer already says which one is the brewer's
+    (T12). After changing one, evaluate again.
+  - A bad entry drops everything stored for its calculator, default models too. A model that is no longer offered doesn't make an
+    entry bad.
+  - The commands that use the file run off the main thread, and evaluating doesn't wait for them.
+  - `serde_json` now has its `float_roundtrip` feature. Without it, a number could change in its last digit at each restart.
+  - The mock keeps the state in `localStorage` and returns it unchecked. Evaluation fixtures record the default models in effect.
 
 ## Retro (on completion)
 n/a until the plan is done.

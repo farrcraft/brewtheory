@@ -2,8 +2,8 @@
 //! `bt-*` core crates (ADR-0003); this crate only maps between them and the UI.
 //!
 //! It is organized by feature (ADR-0008). A feature such as [`units`] holds its commands, DTOs, and logic, and never
-//! imports another feature. What features share is in [`boundary`], [`calculator`], and [`session`], and this file composes
-//! them.
+//! imports another feature. What features share is in [`boundary`], [`calculator`], [`session`], and [`storage`], and this
+//! file composes them.
 
 #![cfg_attr(test, allow(clippy::too_many_lines))] // ADR-0008 exempts tests from the limit.
 
@@ -15,6 +15,7 @@ pub mod preferences;
 #[cfg(debug_assertions)]
 mod reference;
 pub mod session;
+pub mod storage;
 pub mod units;
 
 use std::path::Path;
@@ -48,7 +49,11 @@ fn specta_builder() -> Builder<tauri::Wry> {
         preferences::commands::clear_unit_override,
         preferences::commands::reset_unit_overrides,
         calculators::commands::list_calculators,
-        calculators::commands::evaluate_calculator
+        calculators::commands::evaluate_calculator,
+        calculators::commands::load_calculators,
+        calculators::commands::save_calculator_inputs,
+        calculators::commands::set_default_model,
+        calculators::commands::reset_default_model
     ])
 }
 

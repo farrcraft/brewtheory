@@ -1,7 +1,7 @@
 //! The preferences commands. They only forward to the service with the session and the store (ADR-0008). See
 //! `units/commands.rs` for where else a command must be listed.
 
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, State};
 
 use super::dto::PreferencesDto;
 use super::locale::LocaleDto;
@@ -9,14 +9,12 @@ use super::service;
 use super::store::PreferencesStore;
 use crate::boundary::ErrorDto;
 use crate::session::Session;
+use crate::storage;
 
 /// The store in the app's config directory. It isn't managed state, because Tauri opens the window before the app's
 /// `setup` hook could register it, and the UI loads the preferences as soon as it mounts.
 fn store(app: &AppHandle) -> Result<PreferencesStore, ErrorDto> {
-    let directory = app.path().app_config_dir();
-    directory
-        .map(PreferencesStore::new)
-        .map_err(|error| ErrorDto::internal(&error))
+    storage::directory(app).map(PreferencesStore::new)
 }
 
 /// Starts the session with the device's locale and the stored unit preferences. With nothing usable stored, the

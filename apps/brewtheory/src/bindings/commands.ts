@@ -84,9 +84,45 @@ export const commands = {
 	 * 
 	 * # Errors
 	 * An [`ErrorDto`] with a stable code: `calculators.unknown_calculator`, or `units.unknown_unit` for a unit in the form.
-	 * `app.internal` for any other mistake in the form, or if the preferences aren't loaded yet.
+	 * `app.internal` for any other mistake in the form, or if the preferences or the saved state aren't loaded yet.
 	 */
 	evaluateCalculator: (calculator: string, form: FormDto_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<EvaluationDto_Serialize>("evaluate_calculator", { calculator, form }, options),
+	/**
+	 * Loads what is kept of each calculator, and answers with the inputs, by calculator id. A calculator with nothing usable
+	 * stored isn't there, and starts with its defaults (SPEC-0002 R-15, R-35). The default models stay in the session, for
+	 * `evaluate_calculator`. The UI calls this once, before it evaluates or saves anything.
+	 * 
+	 * # Errors
+	 * `app.internal` if the platform gives the app no config directory.
+	 */
+	loadCalculators: (options?: InvokeOptions) => __TAURI_INVOKE<{ [key in string]: { [key in string]: QuantityDto | null } }>("load_calculators", undefined, options),
+	/**
+	 * Replaces the saved inputs of a calculator. An input that isn't in `inputs` starts at its default again, and one that is
+	 * `null` stays empty. A value outside the limits is kept (SPEC-0002 R-34).
+	 * 
+	 * # Errors
+	 * An [`ErrorDto`] with a stable code: `calculators.unknown_calculator`, `units.unknown_unit`, or
+	 * `units.unit_not_allowed`, or `calculators.save_failed` if the inputs couldn't be stored. The saved ones are then
+	 * unchanged. `app.internal` for an unknown input, or if `load_calculators` hasn't run yet.
+	 */
+	saveCalculatorInputs: (calculator: string, inputs: { [key in string]: QuantityDto | null }, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_calculator_inputs", { calculator, inputs }, options),
+	/**
+	 * Makes a model the brewer's default for a result of a calculator (SPEC-0002 R-19). Evaluate again to see it.
+	 * 
+	 * # Errors
+	 * An [`ErrorDto`] with a stable code: `calculators.unknown_calculator`, or `calculators.save_failed` if the choice
+	 * couldn't be stored. The default is then unchanged. `app.internal` for an unknown result or model, or if
+	 * `load_calculators` hasn't run yet.
+	 */
+	setDefaultModel: (calculator: string, output: string, model: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_default_model", { calculator, output, model }, options),
+	/**
+	 * Returns a result of a calculator to its recommended model (SPEC-0002 R-19). Evaluate again to see it.
+	 * 
+	 * # Errors
+	 * An [`ErrorDto`] with a stable code: `calculators.unknown_calculator`, or `calculators.save_failed` if the choice
+	 * couldn't be stored. The default is then unchanged. `app.internal` if `load_calculators` hasn't run yet.
+	 */
+	resetDefaultModel: (calculator: string, output: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("reset_default_model", { calculator, output }, options),
 };
 
 /** Built-in Tauri events */
