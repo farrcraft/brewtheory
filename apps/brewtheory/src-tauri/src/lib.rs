@@ -2,13 +2,17 @@
 //! `bt-*` core crates (ADR-0003); this crate only maps between them and the UI.
 //!
 //! It is organized by feature (ADR-0008). A feature such as [`units`] holds its commands, DTOs, and logic, and never
-//! imports another feature. What features share is in [`boundary`] and [`session`], and this file composes them.
+//! imports another feature. What features share is in [`boundary`], [`calculator`], and [`session`], and this file composes
+//! them.
 
 #![cfg_attr(test, allow(clippy::too_many_lines))] // ADR-0008 exempts tests from the limit.
 
 mod app_info;
 pub mod boundary;
+pub mod calculator;
 pub mod preferences;
+#[cfg(debug_assertions)]
+mod reference;
 pub mod session;
 pub mod units;
 
@@ -17,6 +21,7 @@ use std::path::Path;
 use specta_typescript::Typescript;
 use tauri_specta::{Builder, collect_commands};
 
+use calculator::{Calculator, Registry};
 use session::Session;
 
 /// Where the generated bindings live, relative to this crate's manifest directory.
@@ -44,6 +49,16 @@ fn specta_builder() -> Builder<tauri::Wry> {
     ])
 }
 
+/// Every calculator of this build. Each calculator feature adds its own here (SPEC-0002 R-1).
+#[must_use]
+pub fn registry() -> Registry {
+    let features: &[&[&'static Calculator]] = &[
+        #[cfg(debug_assertions)]
+        reference::CALCULATORS,
+    ];
+    Registry::new(features.concat())
+}
+
 /// Writes the TypeScript bindings for every command to `path`.
 ///
 /// # Errors
@@ -60,4 +75,19 @@ pub fn run() {
         .invoke_handler(builder.invoke_handler())
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::registry;
+    use crate::calculator::Group;
+
+    /// `cargo test --release` checks the release half (PLAN-0004/T5).
+    #[test]
+    fn only_debug_builds_have_the_reference_calculators() {
+        let has_reference = registry()
+            .calculators()
+            .any(|calculator| calculator.group == Group::Development);
+        assert_eq!(has_reference, cfg!(debug_assertions));
+    }
 }

@@ -14,7 +14,7 @@ use syn::visit::{self, Visit};
 use crate::source::Problems;
 
 /// The modules that features share. They hold no feature logic and never refer to a feature.
-const SHARED: &[&str] = &["boundary", "session"];
+const SHARED: &[&str] = &["boundary", "calculator", "session"];
 
 /// Checks the app crate's files, given as `(path from its src/, syntax)`.
 pub fn check(files: &[(&str, &syn::File)]) -> Problems {

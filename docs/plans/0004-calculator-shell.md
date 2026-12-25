@@ -200,7 +200,7 @@ approved.
 - **Work:** the shared `calculator/` module (definition types, evaluation, registry) and the two reference calculators.
 - **Verification:** Rust tests of every result state, typed and held entries, unit and model resolution, and the group order;
   a test that a release registry has no reference calculators
-- [ ] done (PR: #…)
+- [x] done (PR: #66)
 
 ### T6: Commands and generated fixtures
 - **ACs:** SPEC-0002/AC-1, AC-7, AC-10, AC-11 (boundary)
@@ -519,6 +519,24 @@ WebView 83, in the real app. An Android 7 emulator (the oldest version we suppor
   - A wrong definition, such as ends that aren't whole steps apart, or numbers that need more decimals, is
     `calc.invalid_scale`. It is found when the scale is built, so T5 needs a test that builds every scale in the registry.
   - A value within a millionth of the track from an end counts as at that end, so 212 °F isn't drawn beyond 100 °C.
+- 2026-12-24: T5: the `calculator/` module and the two reference calculators are in. It is one PR, although it passes 400 lines:
+  the engine's tests run on the reference calculators, so the engine alone would have arrived untested. What to know:
+  - **A result has a fourth state, failed,** for valid inputs that have no result, such as one too large to represent. Failing
+    the whole command instead would hide the results that do work (AC-8). T8 needs a text for it, and T10 has to show it.
+  - An input that the request leaves out starts at its default. One sent as empty text stays empty, so Clear (T14) sends nothing.
+  - A result can have a fixed unit, such as "Gravity in °P". It offers no unit switch.
+  - An empty input is named before an invalid one. The invalid field shows its own error.
+  - A unit conversion has a model id but no display name. T6 or T12 has to give it one (R-18).
+  - A range warning doesn't say which input it is about, and states its range in the model's unit, not the field's. R-12 and
+    R-16 ask for both. T6 has to add them where it maps warnings.
+- 2026-12-24: T5: the definition types, checked on paper against later calculators. The first plan that needs one of these adds it:
+  - **SPEC-0003's converters fit,** with a fixed unit for each result.
+  - **SPEC-0004's refractometer doesn't fit yet.** Its wort correction factor is a plain number, which no quantity kind covers. A
+    refractometer reading must stay in °Bx, but an input can't limit its units. Final gravity and ABV share one model choice, but
+    each result here has its own.
+  - **SPEC-0005's bottle estimator doesn't fit yet.** A number of bottles is a count, which no quantity kind covers either. One
+    result per bottle size fits as secondary results if the sizes are fixed, but a list that the brewer extends doesn't.
+  - Optional inputs, and rules across inputs such as "final gravity is below original gravity", aren't there either (R-32 item 2).
 
 ## Retro (on completion)
 n/a until the plan is done.

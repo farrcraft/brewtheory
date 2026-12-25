@@ -16,7 +16,7 @@ test-results/
 blob-report/
 
 # Read-only material (CLAUDE.md hard rules)
-reference/
+/reference/
 docs/legacy/
 
 # Markdown is left as written: accepted ADRs are immutable, and docs are checked by the docs lint instead.
