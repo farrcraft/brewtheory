@@ -163,6 +163,21 @@ function layoutProblems(): string[] {
   return problems;
 }
 
+/** The layout problems, once what follows the size of something else has caught up, such as a scale's numbers. */
+async function settledLayoutProblems(page: Page): Promise<string[]> {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            resolve();
+          }),
+        );
+      }),
+  );
+  return page.evaluate(layoutProblems);
+}
+
 /** WCAG 2.2 AA, and 4.5 : 1 for large text too, where AA asks for 3 : 1. */
 async function accessibilityProblems(page: Page): Promise<string[]> {
   const { violations } = await new AxeBuilder({ page })
@@ -252,14 +267,14 @@ export async function ergonomicsProblems(page: Page): Promise<string[]> {
 
   for (const [name, viewport] of Object.entries(SIZES)) {
     await page.setViewportSize(viewport);
-    add(name, await page.evaluate(layoutProblems));
+    add(name, await settledLayoutProblems(page));
   }
   for (const viewport of [PHONE, DESKTOP]) {
     await page.setViewportSize(viewport);
     const size = viewport === PHONE ? "phone" : "desktop";
     for (const setting of TEXT_SETTINGS) {
       const undo = await enlargeText(page, setting);
-      add(`${size} with ${setting} text at 200 %`, await page.evaluate(layoutProblems));
+      add(`${size} with ${setting} text at 200 %`, await settledLayoutProblems(page));
       await undo();
     }
     for (const colorScheme of ["dark", "light"] as const) {

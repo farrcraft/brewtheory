@@ -634,6 +634,20 @@ WebView 83, in the real app. An Android 7 emulator (the oldest version we suppor
   - Units are plain text, and there is no "How is this calculated?" yet. T13 and T12 add those controls. The button for the plate
     that T8b left to T10 is T12's too, because T10 has nothing to press there.
   - The keyboard's effect was tested by setting `display.ts`'s properties in the browser, not on a phone. T17 checks the real one.
+- 2026-12-26: T11: the scale is on the plate, as the approved mockups draw it. The arrowhead for a value beyond an end is new. What to know:
+  - **`shown.ts` takes the marker away** while an answer is late or has failed, because it would be an earlier result. The rest of
+    the scale stays.
+  - **The plate leaves out numbers by measuring them** (`leastInterval.ts`), at an even interval that keeps both ends. A scale whose number of
+    steps is prime has no such interval, so it goes straight to its two ends. SPEC-0003 to SPEC-0006 should prefer 4, 6, or 8 steps.
+  - **With the keyboard open the plate is about 142 px high,** not the 112 px that T3 tried. In the browser, a field and its label still fit
+    below it in the 333 px that are left. T17 checks that on a phone.
+  - **`display.ts` scrolls a field into view when it gets focus.** WebKit ignores `scroll-margin` then, and the higher plate covered the
+    label when focus moved back to an earlier field.
+  - The security policy allows the positions. An E2E test serves the page with the policy from `tauri.conf.json`, in Chromium and WebKit.
+    It wasn't run in the native app.
+  - The mock now has answers for a brewer whose default is the gentle model. `useGentleModel` in `e2e/models.ts` opens the app that
+    way, which T12 can use.
+  - The ergonomics checks wait two frames after each change of size, so that the numbers have been measured again.
 
 ## Retro (on completion)
 n/a until the plan is done.

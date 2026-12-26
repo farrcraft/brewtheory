@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectErgonomic } from "./ergonomics";
+import { useGentleModel } from "./models";
 
 // Every screen and state, against SPEC-0002's ergonomics criteria (AC-19 to AC-23). Add new ones here.
 
@@ -26,6 +27,15 @@ test.describe("a calculator", () => {
       await expectErgonomic(page, `Reference A with ${state}`);
     });
   }
+});
+
+test("a calculator with an untested region", async ({ page }) => {
+  test.slow();
+  await useGentleModel(page);
+  await page.goto("/calculators/reference_a");
+  await page.getByRole("textbox", { name: "Gravity" }).fill("1.140");
+  await expect(page.locator("[data-untested]")).toHaveCount(2);
+  await expectErgonomic(page, "Reference A with an untested region");
 });
 
 test.describe("the screen area", () => {

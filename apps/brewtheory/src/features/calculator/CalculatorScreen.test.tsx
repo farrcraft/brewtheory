@@ -35,6 +35,8 @@ const type = async (name: string, value: string) => {
 };
 const temperature = () => result("Test temperature");
 const extract = () => result("Gravity in °P");
+/** Where a result's value is, apart from its scale, which has numbers of its own. */
+const reading = (group: HTMLElement) => within(group).getAllByRole("paragraph")[0];
 
 /** Answers with `change` applied to what the mock says. */
 const changed =
@@ -53,7 +55,7 @@ describe("the calculator screen", () => {
     expect(await field("Gravity")).toHaveValue("");
     for (const each of [temperature(), extract()]) {
       expect(each).toHaveTextContent("Enter gravity");
-      expect(each).not.toHaveTextContent(/\d/);
+      expect(reading(each)).not.toHaveTextContent(/\d/);
     }
     await type("Volume", "");
     await waitFor(() => {
@@ -160,6 +162,9 @@ describe("the calculator screen", () => {
       expect(temperature()).toHaveTextContent("Calculating…");
     });
     expect(temperature()).not.toHaveTextContent("68.0");
+    // The scale stays, but its marker would be an earlier result too (AC-40).
+    expect(temperature().querySelector("[data-scale]")).toBeInTheDocument();
+    expect(temperature().querySelector("[data-marker]")).not.toBeInTheDocument();
     expect(await field("Gravity")).toHaveValue("1.1");
 
     await act(async () => {
@@ -191,7 +196,7 @@ describe("the calculator screen", () => {
     expect(await screen.findByText("Something went wrong. Try again.")).toBeInTheDocument();
     for (const each of [temperature(), extract()]) {
       expect(each).toHaveTextContent("No result");
-      expect(each).not.toHaveTextContent(/\d/);
+      expect(reading(each)).not.toHaveTextContent(/\d/);
     }
     await type("Gravity", "1.1");
     await waitFor(() => {

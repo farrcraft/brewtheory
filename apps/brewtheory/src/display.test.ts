@@ -54,9 +54,11 @@ describe("the screen area", () => {
     stop = followDisplay();
     viewport.change("resize", { height: 385 });
     expect(scrollIntoView).not.toHaveBeenCalled();
+    // When it gets focus, and when the area gets smaller.
     field.focus();
-    viewport.change("resize", { height: 344 });
     expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: "nearest" });
+    viewport.change("resize", { height: 344 });
+    expect(scrollIntoView).toHaveBeenCalledTimes(2);
   });
 
   it("stays as it is when the brewer zooms in", () => {

@@ -1,0 +1,136 @@
+/* A liquid bar with graduations and numbers under it, like the paper scale in a hydrometer. */
+.scale {
+  /* The end numbers are centered on the ends, so they need room beside the track. Android doesn't enlarge a rem. */
+  --number-size: calc(var(--size-small) * var(--text-scale, 1));
+  margin: var(--space-2) var(--number-size);
+}
+
+.track {
+  position: relative;
+  height: 2rem;
+}
+
+.bar {
+  position: absolute;
+  inset: 0.25rem 0 auto;
+  height: 0.625rem;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--on-plate) 22%, transparent);
+}
+
+.liquid {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: var(--at);
+  background: var(--wort);
+  transition: width var(--motion-reading);
+}
+
+/* Opaque, so that the pattern is as clear over the liquid as over the empty track. */
+.untested {
+  position: absolute;
+  inset-block: 0;
+  right: calc(100% - var(--end));
+  left: var(--start);
+  background: repeating-linear-gradient(135deg, var(--on-plate-soft) 0 2px, transparent 2px 6px), var(--plate);
+}
+
+.minor,
+.major {
+  position: absolute;
+  top: 0.875rem;
+  left: var(--at);
+  width: 1.5px;
+  height: 0.5rem;
+  background: var(--on-plate-soft);
+  translate: -50%;
+}
+
+.major {
+  height: 1rem;
+}
+
+.marker {
+  position: absolute;
+  inset-block: 0;
+  left: var(--at);
+  transition: left var(--motion-reading);
+}
+
+.needle {
+  position: absolute;
+  inset-block: 0;
+  width: 5px;
+  border-radius: 2px;
+  background: var(--on-plate);
+  /* A gap, because white on the liquid is hard to see. */
+  box-shadow: 0 0 0 2px var(--plate);
+  translate: -50%;
+}
+
+.above,
+.below {
+  position: absolute;
+  top: -0.125rem;
+  left: -0.25rem;
+  width: 1.125rem;
+  height: 1.40625rem;
+  fill: var(--on-plate);
+  stroke: var(--plate);
+  stroke-width: 2px;
+  paint-order: stroke;
+}
+
+.below {
+  right: -0.25rem;
+  left: auto;
+  scale: -1 1;
+}
+
+.numbers {
+  position: relative;
+  min-height: var(--number-size);
+  margin-top: var(--space-1);
+}
+
+.number {
+  position: absolute;
+  left: var(--at);
+  color: var(--on-plate-soft);
+  font-family: var(--font-reading);
+  font-size: var(--size-small);
+  font-weight: var(--weight-medium);
+  line-height: var(--line-single);
+  white-space: nowrap;
+  translate: -50%;
+}
+
+/* Still measured, so that it can come back. */
+.number[data-left-out] {
+  visibility: hidden;
+}
+
+/* The keyboard is open. The value needs the space more (SPEC-0002 R-43). */
+@container (height < 30rem) {
+  .scale {
+    margin-block: 0;
+  }
+
+  .track {
+    height: 1.5rem;
+  }
+
+  .minor {
+    height: 0.25rem;
+  }
+
+  .major {
+    height: 0.5rem;
+  }
+
+  .numbers {
+    margin-top: 0;
+  }
+}
