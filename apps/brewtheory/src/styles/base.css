@@ -5,8 +5,32 @@
   box-sizing: border-box;
 }
 
+/* iOS's text-size setting reaches the page only through this font, which sets the size of a rem (SPEC-0002 R-28). macOS has the
+   font too, at another size, so ask for a property that only iOS has. */
+@supports (-webkit-touch-callout: none) {
+  html {
+    font: -apple-system-body;
+  }
+}
+
+/* The body is the screen area, and scrolls in place of the page. Otherwise nothing could stay in view above the keyboard,
+   which covers the page without resizing it. display.ts sets the two properties while the keyboard is open. The area keeps
+   out of the safe areas, but its background fills them. */
+html {
+  height: 100%;
+  overflow: hidden;
+}
+
 body {
+  position: fixed;
+  top: calc(var(--viewport-top, 0px) + env(safe-area-inset-top, 0px));
+  right: env(safe-area-inset-right, 0px);
+  left: env(safe-area-inset-left, 0px);
+  height: calc(var(--viewport-height, 100% - env(safe-area-inset-bottom, 0px)) - env(safe-area-inset-top, 0px));
   margin: 0;
+  overflow-y: auto;
+  /* Room for the focus ring of a field that is scrolled into view. */
+  scroll-padding-block: var(--space-2);
   background: var(--ground);
   color: var(--ink);
   font-family: var(--font-text);
@@ -45,4 +69,9 @@ a {
 :focus-visible {
   outline: 3px solid var(--enamel);
   outline-offset: 2px;
+}
+
+/* It has focus when nothing else does, only so that the keyboard scrolls it. */
+body:focus-visible {
+  outline: none;
 }

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { GALLERY_URL } from "../playwright.config";
+import { expectErgonomic } from "./ergonomics";
 
 // The shared components on a page of their own (src/test/gallery/). jsdom has no `showModal`, so the sheet is tested here.
 test.beforeEach(async ({ page }) => {
@@ -89,22 +90,9 @@ test("a sheet is at the bottom of a phone and at the side of a desktop, with Clo
   expect(desktop?.x).toBeGreaterThan(640);
 });
 
-test("controls are at least 48 px, and fit 320 px at 200 % text", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
+test("the components meet the ergonomics criteria, in and out of a sheet", async ({ page }) => {
+  await expectErgonomic(page, "gallery");
   await unitButton(page).click();
-  const sizes = () =>
-    page.locator("button, input[type=text], label:has(input)").evaluateAll((controls) =>
-      controls.map((control) => {
-        const { width, height } = control.getBoundingClientRect();
-        return Math.min(width, height);
-      }),
-    );
-  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  for (const fontSize of ["100%", "200%"]) {
-    await page.evaluate((size) => {
-      document.documentElement.style.fontSize = size;
-    }, fontSize);
-    expect(Math.min(...(await sizes()))).toBeGreaterThanOrEqual(48);
-    expect(await overflow()).toBeLessThanOrEqual(0);
-  }
+  await expect(page.getByRole("dialog", { name: "Unit of Gravity" })).toBeVisible();
+  await expectErgonomic(page, "unit sheet");
 });
