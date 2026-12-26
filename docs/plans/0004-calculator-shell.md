@@ -275,7 +275,7 @@ text-size and viewport work.
 - **Verification:** component tests from fixtures; E2E for overlap, equal height with and without a value, focus, and the
   accessibility tree; a run under the app's security policy. AC-36's model change and AC-37's unit switch are tested here
   by command arguments, and end to end in T12 and T13
-- [ ] done (PR: #…)
+- [x] done (PR: #75)
 
 ### T12: Formula detail and models
 - **ACs:** SPEC-0002/AC-10, AC-11, AC-16 to AC-18, AC-33, AC-36; SPEC-0001/AC-17
