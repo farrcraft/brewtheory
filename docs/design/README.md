@@ -103,6 +103,21 @@ On a phone the plate stays at the top while the inputs scroll under it. Its warn
 has a warning icon. From 40 rem wide, on desktop and on a phone in landscape, the inputs are on the left and the results on the
 right.
 
+## The scale
+The primary result's scale is drawn by [`Scale.tsx`](../../apps/brewtheory/src/features/calculator/Scale.tsx), from positions and
+numbers that the core returns. The UI never works out a position.
+
+| Part | Look |
+|---|---|
+| Liquid | `--wort`, from the low end up to the marker |
+| Graduations and numbers | `--on-plate-soft`, under the track |
+| Marker | An `--on-plate` needle with a gap of `--plate` around it, because white on the liquid is hard to see |
+| Marker beyond an end | An arrowhead at that end, pointing off the scale |
+| Untested region | Diagonal lines that cover the track and the liquid |
+
+Without a value, only the marker and the liquid go. Numbers that would touch are left out at an even interval, and both ends always
+show. Screen readers skip the scale, so whatever it shows has to be said in words too.
+
 ## Components
 The shared controls are in [`src/components/`](../../apps/brewtheory/src/components/index.ts). Use them instead of styling a
 native control in a feature ([ADR-0010](../adr/0010-ui-components-and-styling.md) Decision 1). To see them all on one page,

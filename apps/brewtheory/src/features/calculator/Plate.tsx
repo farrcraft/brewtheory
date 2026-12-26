@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef } from "react";
 import { WarningIcon } from "../../components";
 import styles from "./Plate.module.css";
+import { Scale } from "./Scale";
 import type { ShownResult } from "./shown";
 
 /** Tells CSS how much of the screen area the plate covers, so that a field with focus is never scrolled under it. */
@@ -23,7 +24,7 @@ function usePlateHeight() {
 }
 
 /** The primary result, on the screen's one plate. On a phone it stays in view while the inputs scroll (SPEC-0002 R-26). */
-export function Plate({ result: { label, model, shown } }: { result: ShownResult }) {
+export function Plate({ result: { label, model, shown, scale } }: { result: ShownResult }) {
   const area = usePlateHeight();
   const labelId = useId();
   return (
@@ -45,6 +46,7 @@ export function Plate({ result: { label, model, shown } }: { result: ShownResult
             <span className={styles.text}>{shown.text}</span>
           )}
         </p>
+        {scale !== null && <Scale scale={scale} />}
         {model !== null && <p className={styles.model}>Model: {model}</p>}
       </div>
     </div>

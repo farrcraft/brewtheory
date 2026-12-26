@@ -43,6 +43,8 @@ const PAIRS: { color: string; on: string[]; atLeast: number }[] = [
   { color: "on-enamel", on: ["enamel", "enamel-deep"], atLeast: 4.5 },
   { color: "caution", on: ["ground", "panel", "caution-soft"], atLeast: 4.5 },
   { color: "danger", on: ["ground", "panel", "danger-soft"], atLeast: 4.5 },
+  // The liquid in a scale. Its lines, pattern, and marker have the colors of the plate's text.
+  { color: "wort", on: ["plate"], atLeast: 3 },
   // Control borders (WCAG 2.2 SC 1.4.11).
   { color: "edge", on: ["ground", "panel"], atLeast: 3 },
 ];
