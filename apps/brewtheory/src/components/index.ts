@@ -2,6 +2,7 @@
 export { Button, IconButton } from "./Button";
 export { BackIcon, ChevronDownIcon, CloseIcon, ErrorIcon, WarningIcon } from "./icons";
 export { Message } from "./Message";
+export { NavRow } from "./NavRow";
 export { NumberField } from "./NumberField";
 export { RadioRows, type RadioOption } from "./RadioRows";
 export { Sheet } from "./Sheet";

@@ -22,6 +22,22 @@ test("a sheet takes focus, and returns it to the button that opened it", async (
   }
 });
 
+test("back closes a sheet, and a second Escape doesn't also leave the page", async ({ page }) => {
+  const sheet = page.getByRole("dialog", { name: "Unit of Gravity" });
+  await unitButton(page).click();
+  await expect(sheet).toBeVisible();
+  await page.goBack();
+  await expect(sheet).toBeHidden();
+  await expect(unitButton(page)).toBeFocused();
+
+  await unitButton(page).click();
+  await expect(sheet).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(unitButton(page)).toBeFocused();
+});
+
 test("a choice in a sheet applies while the sheet stays open", async ({ page }) => {
   await unitButton(page).click();
   await page.getByText("°P", { exact: true }).last().click();

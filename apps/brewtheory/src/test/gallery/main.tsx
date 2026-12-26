@@ -1,6 +1,7 @@
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BackIcon, Button, IconButton, Message, NumberField, RadioRows, Sheet } from "../../components";
+import { NavigationProvider, useSheet } from "../../navigation";
 import "../../styles/tokens.css";
 import "../../styles/fonts.css";
 import "../../styles/base.css";
@@ -18,9 +19,10 @@ const SLOW_CLOSE_MS = 300;
 function Gallery() {
   const [text, setText] = useState("1.050");
   const [unit, setUnit] = useState("sg");
-  const [sheet, setSheet] = useState<"unit" | "slow" | null>(null);
+  const [slowOpen, setSlowOpen] = useState(false);
+  const unitSheet = useSheet("unit");
   const close = () => {
-    setSheet(null);
+    setSlowOpen(false);
   };
 
   return (
@@ -33,7 +35,7 @@ function Gallery() {
         </Button>
         <Button
           onClick={() => {
-            setSheet("slow");
+            setSlowOpen(true);
           }}
         >
           Open slow sheet
@@ -45,9 +47,7 @@ function Gallery() {
         text={text}
         onChange={setText}
         unit={UNITS.find(({ id }) => id === unit)?.label ?? ""}
-        onUnitClick={() => {
-          setSheet("unit");
-        }}
+        onUnitClick={unitSheet.open}
         allowsNegative={false}
       />
       <NumberField
@@ -59,11 +59,11 @@ function Gallery() {
         error={{ code: "units.out_of_range", params: { min_display: "-273.1 °C" } }}
       />
       <Message kind="warning">Gravity is outside 1.000 to 1.129 SG, the range this model was tested on.</Message>
-      <Sheet open={sheet === "unit"} onClose={close} title="Unit of Gravity">
+      <Sheet open={unitSheet.isOpen} onClose={unitSheet.close} title="Unit of Gravity">
         <RadioRows legend="Show it in" options={UNITS} value={unit} onChange={setUnit} />
       </Sheet>
       <Sheet
-        open={sheet === "slow"}
+        open={slowOpen}
         onClose={() => {
           setTimeout(close, SLOW_CLOSE_MS);
         }}
@@ -81,6 +81,8 @@ const root = document.getElementById("root");
 if (root === null) throw new Error("index.html has no #root element");
 createRoot(root).render(
   <StrictMode>
-    <Gallery />
+    <NavigationProvider>
+      <Gallery />
+    </NavigationProvider>
   </StrictMode>,
 );

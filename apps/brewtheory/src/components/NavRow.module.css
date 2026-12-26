@@ -1,0 +1,29 @@
+.row {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  color: var(--ink);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color var(--motion-press);
+}
+
+.row:is(:hover, :active) {
+  background: var(--enamel-soft);
+}
+
+.name {
+  color: var(--enamel);
+  font-weight: var(--weight-strong);
+  line-height: var(--line-label);
+}
+
+.description {
+  font-size: var(--size-body);
+}

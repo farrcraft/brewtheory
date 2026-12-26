@@ -1,7 +1,7 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { App } from "./App";
-import { CommandsProvider, type CommandClient, type Locale } from "./commands";
+import { CommandsProvider, type CommandClient, type CommandResult, type Locale } from "./commands";
 import { createMockClient, mockFixtures } from "./commands/mock";
 
 function renderWith(client: CommandClient) {
@@ -12,12 +12,21 @@ function renderWith(client: CommandClient) {
   );
 }
 
+const failed = <T,>(): Promise<CommandResult<T>> =>
+  Promise.resolve({ status: "error", error: { code: "app.internal", params: {} } });
+
 describe("App", () => {
-  it("shows the app name and version from the command client", async () => {
+  it("opens to the calculators that the core lists", async () => {
     renderWith(createMockClient());
 
-    expect(await screen.findByRole("heading", { name: mockFixtures.appInfo.name })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "BrewTheory" })).toBeInTheDocument();
+    const calculators = mockFixtures.calculators.listCalculators[0]?.ok?.flatMap((group) => group.calculators) ?? [];
+    expect(calculators.length).toBeGreaterThan(0);
+    for (const { name } of calculators) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
     expect(screen.getByText(`Version ${mockFixtures.appInfo.version}`)).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("flags mock data", async () => {
@@ -26,19 +35,23 @@ describe("App", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Mock commands");
   });
 
-  it("reports a failed command", async () => {
-    const failing: CommandClient = {
-      ...createMockClient(),
-      kind: "tauri",
-      appInfo: () => Promise.reject(new Error("boom")),
-    };
-    renderWith(failing);
+  it("opens a calculator and returns home", async () => {
+    renderWith(createMockClient());
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load the app information.");
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Reference A" }));
+    expect(await screen.findByRole("heading", { name: "Reference A" })).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: "Home" }));
+    expect(await screen.findByRole("heading", { name: "BrewTheory" })).toHaveFocus();
   });
 
-  it("loads the preferences with the device's locale before showing a calculator", async () => {
+  it("shows home for a calculator that doesn't exist", async () => {
+    window.history.replaceState(null, "", "/calculators/gone");
+    renderWith(createMockClient());
+
+    expect(await screen.findByRole("button", { name: "Reference A" })).toBeInTheDocument();
+  });
+
+  it("loads the preferences with the device's locale before showing a screen", async () => {
     const mock = createMockClient();
     const locales: Locale[] = [];
     let finish: () => void = () => undefined;
@@ -57,25 +70,37 @@ describe("App", () => {
       },
     });
 
-    await screen.findByRole("heading", { name: mockFixtures.appInfo.name });
+    await screen.findByRole("status");
     expect(locales).toEqual([{ decimalSeparator: ".", language: "en-US" }]);
-    expect(screen.queryByRole("region")).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
     finish();
-    expect(await screen.findByRole("region", { name: "Gravity to °Plato" })).toBeInTheDocument();
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "BrewTheory" })).toBeInTheDocument();
   });
 
-  it("keeps working when the preferences can't be loaded", async () => {
+  it("keeps working when something can't be loaded, and says what", async () => {
     const mock = createMockClient();
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     renderWith({
       ...mock,
-      preferences: {
-        ...mock.preferences,
-        loadPreferences: () => Promise.resolve({ status: "error", error: { code: "app.internal", params: {} } }),
-      },
+      kind: "tauri",
+      appInfo: () => Promise.reject(new Error("boom")),
+      preferences: { ...mock.preferences, loadPreferences: failed },
+      calculators: { ...mock.calculators, loadCalculators: failed },
     });
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load your unit preferences.");
-    expect(screen.getByRole("region", { name: "Gravity to °Plato" })).toBeInTheDocument();
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Couldn't load the app information.");
+    expect(alert).toHaveTextContent("Couldn't load your unit preferences.");
+    expect(alert).toHaveTextContent("Couldn't load your saved inputs.");
+    expect(screen.getByRole("button", { name: "Reference A" })).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("says so when the calculators can't be listed", async () => {
+    const mock = createMockClient();
+    renderWith({ ...mock, calculators: { ...mock.calculators, listCalculators: failed } });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load the calculators.");
+    expect(screen.getByRole("heading", { name: "BrewTheory" })).toBeInTheDocument();
   });
 });

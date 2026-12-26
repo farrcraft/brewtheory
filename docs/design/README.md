@@ -105,9 +105,13 @@ run `pnpm --filter brewtheory gallery` and open <http://localhost:4174>.
 | `IconButton` | Back and Close, whose icon stands alone |
 | `NumberField` | A number with its label, unit, help, and error. It takes the core's error and finds the text itself |
 | `UnitButton` | A unit that can be switched. It opens a sheet |
+| `NavRow` | A row that opens a screen, such as a calculator on home |
 | `RadioRows` | Picking one of a few, such as a unit or a model. The arrow keys choose too, so a choice never closes the sheet |
 | `Sheet` | A formula detail or a choice. Its owner decides whether it is open |
 | `Message` | A warning or an error, with its icon |
+
+Every screen starts with [`ScreenHeader`](../../apps/brewtheory/src/navigation/ScreenHeader.tsx), and every sheet opens through
+`useSheet`, so that back works the same everywhere ([ADR-0011](../adr/0011-ui-architecture.md)).
 
 ## Motion and focus
 - A scale's marker and liquid move together, in `--motion-reading`. Hover and press change color in `--motion-press`. Nothing

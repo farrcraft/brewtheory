@@ -6,4 +6,5 @@ afterEach(() => {
   cleanup();
   // The mock client keeps the preferences there.
   localStorage.clear();
+  window.history.replaceState(null, "", "/");
 });
