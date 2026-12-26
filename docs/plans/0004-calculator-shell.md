@@ -252,7 +252,7 @@ text-size and viewport work.
   on iOS, the text scale, the safe areas, and a screen area that follows the visual viewport.
 - **Verification:** component test with calculators in all groups; E2E for opening, home, and browser back; the helper, with
   its own tests on pages that break each rule; `mobile` still finds the UI
-- [x] T9a done (PR: #…)
+- [x] T9a done (PR: #72)
 - [ ] T9b done (PR: #…)
 
 ### T10: The calculator screen
