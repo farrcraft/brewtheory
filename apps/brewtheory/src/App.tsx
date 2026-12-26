@@ -1,54 +1,62 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense } from "react";
 import styles from "./App.module.css";
-import { useCommands, type AppInfo } from "./commands";
-import { HelloCalculator } from "./HelloCalculator";
-import { deviceLocale } from "./locale";
+import { useCommands, type CalculatorGroup } from "./commands";
+import { Message } from "./components";
+import { Home } from "./features/home";
+import { NavigationProvider, useNavigation } from "./navigation";
+import { ScreenBoundary } from "./ScreenBoundary";
+import { useStartup } from "./session";
 
-type AppInfoState = { status: "loading" } | { status: "ready"; info: AppInfo } | { status: "error" };
+const CalculatorScreen = lazy(() => import("./features/calculator"));
 
-type PreferencesState = "loading" | "ready" | "error";
+function CurrentScreen({ groups, version }: { groups: CalculatorGroup[]; version: string | null }) {
+  const { screen } = useNavigation();
+  const calculator =
+    screen.name === "calculator"
+      ? groups.flatMap((group) => group.calculators).find(({ id }) => id === screen.id)
+      : undefined;
+  // A calculator that doesn't exist shows home (ADR-0011 Decision 1).
+  return (
+    // Not keyed: a new Suspense would show its fallback instead of keeping the old screen until the next one has loaded.
+    <Suspense fallback={null}>
+      <ScreenBoundary key={calculator?.id ?? "home"}>
+        {calculator === undefined ? (
+          <Home groups={groups} version={version} />
+        ) : (
+          <CalculatorScreen calculator={calculator} />
+        )}
+      </ScreenBoundary>
+    </Suspense>
+  );
+}
 
 export function App() {
-  const commands = useCommands();
-  const [preferences, setPreferences] = useState<PreferencesState>("loading");
-  const [state, setState] = useState<AppInfoState>({ status: "loading" });
-
-  useEffect(() => {
-    let current = true;
-    commands.appInfo().then(
-      (info) => {
-        if (current) setState({ status: "ready", info });
-      },
-      () => {
-        if (current) setState({ status: "error" });
-      },
-    );
-    void commands.preferences.loadPreferences(deviceLocale()).then((result) => {
-      if (current) setPreferences(result.status === "ok" ? "ready" : "error");
-    });
-    return () => {
-      current = false;
-    };
-  }, [commands]);
+  const { kind } = useCommands();
+  const startup = useStartup();
 
   return (
     <main className={styles.app}>
-      {commands.kind === "mock" && (
+      {kind === "mock" && (
         <p className={styles.mockBanner} role="status">
           Mock commands: data shown here is not from the app.
         </p>
       )}
-      {state.status === "loading" && <p>Loading…</p>}
-      {state.status === "error" && <p role="alert">Couldn't load the app information.</p>}
-      {state.status === "ready" && (
+      {startup.status === "ready" && (
         <>
-          <h1>{state.info.name}</h1>
-          <p>Version {state.info.version}</p>
+          {startup.problems.length > 0 && (
+            <div className={styles.problems} role="alert">
+              {startup.problems.map((problem) => (
+                <Message kind="error" key={problem}>
+                  {problem}
+                </Message>
+              ))}
+            </div>
+          )}
+          <NavigationProvider>
+            <CurrentScreen groups={startup.groups} version={startup.version} />
+          </NavigationProvider>
         </>
       )}
-      {preferences === "error" && <p role="alert">Couldn't load your unit preferences.</p>}
-      {/* Numbers are formatted for the locale that loading sets. A failure leaves the defaults, which still work. */}
-      {preferences !== "loading" && <HelloCalculator />}
     </main>
   );
 }

@@ -241,6 +241,8 @@ Two PRs, as [Risks](#risks--mitigations) allows: **T8a**, the message texts, the
 - [x] T8b done (PR: #71)
 
 ### T9: Navigation, the home screen, and the ergonomics checks
+Two PRs, as [Risks](#risks--mitigations) allows: **T9a**, navigation, home, and startup, then **T9b**, the ergonomics helper and T3's
+text-size and viewport work.
 - **ACs:** SPEC-0002/AC-1, AC-2, AC-3; AC-19 to AC-23 for home
 - **Depends on:** T1, T3, T6, T8
 - **Parallel:** false
@@ -250,7 +252,8 @@ Two PRs, as [Risks](#risks--mitigations) allows: **T8a**, the message texts, the
   on iOS, the text scale, the safe areas, and a screen area that follows the visual viewport.
 - **Verification:** component test with calculators in all groups; E2E for opening, home, and browser back; the helper, with
   its own tests on pages that break each rule; `mobile` still finds the UI
-- [ ] done (PR: #…)
+- [x] T9a done (PR: #72)
+- [ ] T9b done (PR: #…)
 
 ### T10: The calculator screen
 - **ACs:** SPEC-0002/AC-6 to AC-9, AC-14 to AC-16, AC-22, AC-25; SPEC-0001/AC-14, AC-15, AC-19
@@ -383,9 +386,9 @@ written by hand in TypeScript.
   reported in T6's PR.
 - **Appium is slow or flaky.** `mobile` isn't a required check. Mitigation: time-box it to one session. The fallback is to extend
   `mobile-smoke.ts`, which can't check the iOS keyboard, so the owner would have to accept that gap in AC-34.
-- **Task size.** T5, T6, T8, and T10 are the most likely to pass 400 changed lines. Each splits at a natural seam, recorded in
-  the changelog: T5 into engine and reference calculators, T6 into commands and generator, T8 into controls and texts, and T10
-  into fields and results.
+- **Task size.** T5, T6, T8, T9, and T10 are the most likely to pass 400 changed lines. Each splits at a natural seam, recorded in
+  the changelog: T5 into engine and reference calculators, T6 into commands and generator, T8 into controls and texts, T9
+  into navigation and ergonomics checks, and T10 into fields and results.
 
 ## Rollback
 Each task is one PR and reverts cleanly, later ones first. Nothing leaves the device. `calculators.json` is a new, versioned file,
@@ -592,6 +595,18 @@ WebView 83, in the real app. An Android 7 emulator (the oldest version we suppor
   - **A gallery page** (`src/test/gallery/`) shows the components for `e2e/components.spec.ts`. Playwright builds and serves it
     apart from the app, whose build doesn't contain it.
   - There is no "more" icon and no button for the plate yet. The first task that needs one adds it (T10 for the plate).
+- 2026-12-25: T9 is two PRs, because navigation and the ergonomics checks are separate jobs. T9a: `src/navigation/`, the home screen,
+  a calculator route, startup, and the lint are in, and the spike screen is gone. What to know:
+  - **Every screen starts with `ScreenHeader`,** which sets the window's title, takes focus, and has the button that goes back.
+  - **`useSheet(name)` connects a `Sheet` to history.** Closing a sheet that is already closed does nothing, so a second Escape can't
+    leave the screen.
+  - A new screen is added to `Screen` in `navigation/screen.ts`. Units (T13) and About (T15) aren't there yet, so home has no
+    buttons for them, and their paths show home.
+  - **Home shows the app's version** until T15 moves it to About. The Android smoke test looks for that line, so T15 has to change
+    `mobile-smoke.ts` too.
+  - Startup calls `load_calculators` but drops the saved inputs it returns. T14 uses them.
+  - The calculator screen shows only the name and description. T10 adds the rest.
+  - The spike's E2E test of numbers on a German device went with it. T13 tests that again.
 
 ## Retro (on completion)
 n/a until the plan is done.

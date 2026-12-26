@@ -14,6 +14,30 @@ const UI_SRC = path.join(import.meta.dirname, "apps/brewtheory/src");
 /** Test code, which ADR-0008's size and complexity limits don't cover. */
 const TEST_FILES = ["**/*.test.{ts,tsx}", "apps/*/e2e/**", "apps/*/src/test/**"];
 
+/** Browser APIs that only some modules of the UI may use (ADR-0011 Decisions 1 and 4). */
+const HISTORY = {
+  names: ["history", "location", "navigation"],
+  message: "Use the actions in src/navigation/ (ADR-0011 Decision 1).",
+};
+const STORAGE = {
+  names: ["localStorage", "sessionStorage", "indexedDB"],
+  message: "The Rust core stores everything, through commands (ADR-0011 Decision 4).",
+};
+
+/** Rules that reject these APIs, as globals and as members of the objects that have them. */
+function reject(...apis) {
+  const each = (entry) => apis.flatMap(({ names, message }) => names.flatMap((name) => entry(name, message)));
+  return {
+    "no-restricted-globals": ["error", ...each((name, message) => ({ name, message }))],
+    "no-restricted-properties": [
+      "error",
+      ...each((property, message) =>
+        ["window", "document", "globalThis", "self"].map((object) => ({ object, property, message })),
+      ),
+    ],
+  };
+}
+
 /** ADR-0008 Decision 4: features don't import each other. The rule itself is in feature-imports.ts, with its tests. */
 const featureImports = {
   meta: { type: "problem", schema: [] },
@@ -72,6 +96,9 @@ export default defineConfig(
     plugins: { structure: { rules: { "feature-imports": featureImports } } },
     rules: { "structure/feature-imports": "error" },
   },
+  { files: ["apps/brewtheory/src/**"], ignores: TEST_FILES, rules: reject(HISTORY, STORAGE) },
+  { files: ["apps/brewtheory/src/navigation/**"], ignores: TEST_FILES, rules: reject(STORAGE) },
+  { files: ["apps/brewtheory/src/commands/**/mock.ts"], rules: reject(HISTORY) },
 
   // Size and complexity (ADR-0008 Decision 6). A limit is a prompt to split by responsibility. For code that really has
   // one job, disable the rule in place and say why: `/* eslint-disable max-lines -- <reason> */`. ESLint reports a
