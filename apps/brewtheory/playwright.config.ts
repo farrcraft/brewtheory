@@ -4,6 +4,9 @@ import { defineConfig, devices } from "@playwright/test";
 const port = 4173;
 const baseURL = `http://localhost:${String(port)}`;
 
+/** The shared components on a page of their own, built apart from the app (`pnpm gallery`). */
+export const GALLERY_URL = "http://localhost:4174";
+
 /**
  * E2E tests run against the production build in a plain browser, where the UI selects the mock command client
  * (ADR-0002, ADR-0004). Native smoke tests are separate.
@@ -23,10 +26,8 @@ export default defineConfig({
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
-  webServer: {
-    command: "pnpm build && pnpm preview",
-    url: baseURL,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    { command: "pnpm build && pnpm preview", url: baseURL },
+    { command: "pnpm gallery", url: GALLERY_URL },
+  ].map((server) => ({ ...server, reuseExistingServer: !process.env.CI, timeout: 120_000 })),
 });

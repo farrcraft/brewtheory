@@ -12,6 +12,7 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "e2e": "playwright test",
+    "gallery": "vite build src/test/gallery --config vite.config.ts --outDir ../../../node_modules/.tmp/gallery --emptyOutDir && vite preview src/test/gallery --config vite.config.ts --outDir ../../../node_modules/.tmp/gallery --port 4174",
     "tauri": "tauri"
   },
   "dependencies": {

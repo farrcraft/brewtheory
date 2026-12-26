@@ -94,6 +94,21 @@ faked by the browser. Set a unit smaller and lighter than its value. Don't set l
 On a phone the plate stays at the top while the inputs scroll under it. On desktop the inputs are on the left and the results
 on the right.
 
+## Components
+The shared controls are in [`src/components/`](../../apps/brewtheory/src/components/index.ts). Use them instead of styling a
+native control in a feature ([ADR-0010](../adr/0010-ui-components-and-styling.md) Decision 1). To see them all on one page,
+run `pnpm --filter brewtheory gallery` and open <http://localhost:4174>.
+
+| Component | Use |
+|---|---|
+| `Button` | An action in words. `primary` is the one a screen or sheet is for |
+| `IconButton` | Back and Close, whose icon stands alone |
+| `NumberField` | A number with its label, unit, help, and error. It takes the core's error and finds the text itself |
+| `UnitButton` | A unit that can be switched. It opens a sheet |
+| `RadioRows` | Picking one of a few, such as a unit or a model. The arrow keys choose too, so a choice never closes the sheet |
+| `Sheet` | A formula detail or a choice. Its owner decides whether it is open |
+| `Message` | A warning or an error, with its icon |
+
 ## Motion and focus
 - A scale's marker and liquid move together, in `--motion-reading`. Hover and press change color in `--motion-press`. Nothing
   else moves.
