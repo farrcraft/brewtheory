@@ -253,7 +253,7 @@ text-size and viewport work.
 - **Verification:** component test with calculators in all groups; E2E for opening, home, and browser back; the helper, with
   its own tests on pages that break each rule; `mobile` still finds the UI
 - [x] T9a done (PR: #72)
-- [ ] T9b done (PR: #…)
+- [x] T9b done (PR: #73)
 
 ### T10: The calculator screen
 - **ACs:** SPEC-0002/AC-6 to AC-9, AC-14 to AC-16, AC-22, AC-25; SPEC-0001/AC-14, AC-15, AC-19
