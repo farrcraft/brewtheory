@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commandErrorText, fieldErrorText, noteText, resultErrorText, warningText } from ".";
+import { blockedText, commandErrorText, fieldErrorText, missingText, noteText, resultErrorText, warningText } from ".";
 import { NO_FIXTURE_CODE } from "../commands";
 import { mockFixtures } from "../commands/mock";
 import { COMMAND_ERRORS } from "./errors";
@@ -109,6 +109,12 @@ describe("an unknown code", () => {
     expect(commandErrorText(unknown)).toBe("Something went wrong. Try again.");
     expect(noteText(unknown.code)).toBeNull();
   });
+});
+
+it("names inputs as part of a sentence", () => {
+  expect(missingText(["Final Brix"])).toBe("Enter final Brix");
+  expect(missingText(["OG", "pH", "Volume"])).toBe("Enter OG, pH, and volume");
+  expect(blockedText(["Volume", "Gravity in °P"])).toBe("Check volume and gravity in °P");
 });
 
 it("says when the mock has no answer", () => {

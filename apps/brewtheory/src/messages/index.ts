@@ -4,4 +4,5 @@
  */
 export { commandErrorText, fieldErrorText, resultErrorText } from "./errors";
 export { noteText } from "./notes";
+export { blockedText, CALCULATING_TEXT, missingText, NO_RESULT_TEXT } from "./results";
 export { warningText } from "./warnings";

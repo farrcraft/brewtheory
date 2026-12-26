@@ -15,10 +15,11 @@
 
 /* The body is the screen area, and scrolls in place of the page. Otherwise nothing could stay in view above the keyboard,
    which covers the page without resizing it. display.ts sets the two properties while the keyboard is open. The area keeps
-   out of the safe areas, but its background fills them. */
+   out of the safe areas, but the page's background fills them. */
 html {
   height: 100%;
   overflow: hidden;
+  background: var(--ground);
 }
 
 body {
@@ -29,6 +30,8 @@ body {
   height: calc(var(--viewport-height, 100% - env(safe-area-inset-bottom, 0px)) - env(safe-area-inset-top, 0px));
   margin: 0;
   overflow-y: auto;
+  /* Layouts follow the size of this area, not the window's, which stays the same when the keyboard opens. */
+  container-type: size;
   /* Room for the focus ring of a field that is scrolled into view. */
   scroll-padding-block: var(--space-2);
   background: var(--ground);

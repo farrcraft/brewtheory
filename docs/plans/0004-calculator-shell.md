@@ -3,7 +3,7 @@ id: PLAN-0004
 title: Calculator shell, result scale, and unit screens
 status: approved
 created: 2026-12-24
-updated: 2026-12-25
+updated: 2026-12-26
 spec: SPEC-0002
 milestone: M1
 adrs: [ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0010, ADR-0011]
@@ -618,6 +618,22 @@ WebView 83, in the real app. An Android 7 emulator (the oldest version we suppor
     divided by its default, but on iOS that also counts the growth of `rem`, so dividing by it would make a `vw` cap too small.
   - Checked on the Android 15 emulator, also at 360 × 640: at 200 % text the scale is 2 and `min(6rem, 26vw / var(--text-scale))` stays at
     93.6 px, and the area ends at the keyboard with the focused field in view. The app has no field yet, so the test added some.
+- 2026-12-26: T10: the calculator screen is in, as one PR, although it passes 400 lines: about half of it is tests, and fields without
+  results would have had little to show. What to know:
+  - **`useLatestAnswer` in `src/commands/`** is ADR-0011's one hook for requests that follow typing. An answer can be loading, answered,
+    late, or failed, and only an answered one is shown as current. The 300 ms count from the first request without an answer, so
+    steady typing can't keep an old result on the screen.
+  - **`useCalculatorForm` in `src/session/` keeps each form while the app runs,** so inputs already survive a visit to home. T13 puts unit
+    switches in it, and evaluates again after a preference change. T14 saves and restores it.
+  - **`shown.ts` turns an answer into what each result shows,** for the plate, the secondary results, and the live region.
+  - **The `body` is a size container,** and layouts use `@container`. The plate's number is half as large below 30 rem of height, and the
+    inputs are beside the results from 40 rem of width, so also on a phone in landscape.
+  - The warnings under the plate scroll with the inputs, because two of them and the plate would fill what a keyboard leaves of a
+    small phone. The plate shows a warning icon meanwhile.
+  - The live region waits until the results have been still for 500 ms, so that a screen reader doesn't read one for each digit.
+  - Units are plain text, and there is no "How is this calculated?" yet. T13 and T12 add those controls. The button for the plate
+    that T8b left to T10 is T12's too, because T10 has nothing to press there.
+  - The keyboard's effect was tested by setting `display.ts`'s properties in the browser, not on a phone. T17 checks the real one.
 
 ## Retro (on completion)
 n/a until the plan is done.
