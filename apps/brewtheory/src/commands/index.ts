@@ -16,6 +16,7 @@ export type {
 export type { AppInfo, CommandClient, ErrorDto, QuantityDto, WarningDto } from "./client";
 export { CommandsProvider, useCommands } from "./context";
 export { NO_FIXTURE_CODE, type Fixture } from "./fixture";
+export { lastAnswer, useLatestAnswer, type LatestAnswer } from "./latest";
 export type { KindPreference, Locale, Preferences, UnitOption } from "./preferences/client";
 export { INTERNAL_ERROR_CODE, toCommandResult, type CommandResult } from "./result";
 export type { ConversionInfo, ConvertedQuantity, ParsedQuantity } from "./units/client";

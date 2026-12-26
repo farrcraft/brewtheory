@@ -160,8 +160,16 @@ fn us() -> Recorder {
     us.record("untouched", A, json!({}), json!({}));
     us.record("untouched", B, json!({}), json!({}));
     // A result, a warning, and an error, with everything on the way to them.
-    us.type_gravity(A, &["1.050", "1.140", "1.350"]);
+    us.type_gravity(A, &["1.050", "1.140", "1.350", "1.0.5"]);
     us.type_gravity(B, &["1.050", "1.140"]);
+    us.record("gravity cleared", A, gravity(""), json!({}));
+    us.record("gravity cleared", B, gravity(""), json!({}));
+    us.record(
+        "volume cleared",
+        A,
+        json!({ "volume": { "entry": { "typed": "" } } }),
+        json!({}),
+    );
     us.record("not a number", A, gravity("abc"), json!({}));
     us.record(
         "one result is blocked",

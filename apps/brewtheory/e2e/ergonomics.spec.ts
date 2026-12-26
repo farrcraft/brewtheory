@@ -77,6 +77,15 @@ const BROKEN: Record<string, { body: string; css?: string; problem: RegExp }> = 
     css: "@media (prefers-color-scheme: dark) { body { background: #000; color: #444; } }",
     problem: /^phone, dark: accessibility \(color-contrast\)/,
   },
+  "a primary result that is too small": {
+    body: "<p data-primary-result='value'><span style='font-size: 33px'>18.4</span></p>",
+    problem: /^phone, light: primary result too small: 33 px, not 34 px$/,
+  },
+  "a primary result that is too faint": {
+    // 4.5 : 1, which is enough for any other text.
+    body: "<p data-primary-result='value' style='color: #767676'><span style='font-size: 40px'>18.4</span></p>",
+    problem: /^desktop, light: primary result too faint: 4\.5\d* : 1$/,
+  },
   "a button without a name": { body: "<button></button>", problem: /accessibility \(button-name\)/ },
   "content wider than a small phone": {
     body: "<div style='width: 340px'>Wide</div>",

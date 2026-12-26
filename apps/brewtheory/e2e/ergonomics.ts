@@ -51,8 +51,13 @@ function layoutProblems(): string[] {
 
   // Nothing outside an open modal sheet can be used.
   const area = [...document.querySelectorAll("dialog:modal")].at(-1) ?? document.body;
+  // Further down, text passes under a plate that sticks to the top. Here nothing may cover anything.
+  area.scrollTop = 0;
+  // Text for screen readers only is clipped to nothing on purpose.
+  const clipped = (element: Element | null): boolean =>
+    element !== null && (getComputedStyle(element).clipPath === "inset(50%)" || clipped(element.parentElement));
   const visible = (element: Element) =>
-    element.checkVisibility({ visibilityProperty: true }) && element.getClientRects().length > 0;
+    element.checkVisibility({ visibilityProperty: true }) && element.getClientRects().length > 0 && !clipped(element);
 
   // Targets. Pressing a label presses the control inside it.
   const targets = new Set(
@@ -183,9 +188,38 @@ async function accessibilityProblems(page: Page): Promise<string[]> {
   ];
 }
 
+/** AC-20 and AC-21 ask more of the primary result: its size against the body's, and 7 : 1. Only a screen with a plate has one. */
+async function primaryResultProblems(page: Page): Promise<string[]> {
+  const selector = "[data-primary-result]";
+  if ((await page.locator(selector).count()) === 0) return [];
+  const small = await page.evaluate((primary) => {
+    const size = (element: Element) => parseFloat(getComputedStyle(element).fontSize);
+    // A text in place of the value isn't a result.
+    const number = document.querySelector(`${primary}[data-primary-result=value] > :first-child`);
+    const least = Math.max(32, 2 * size(document.body));
+    return number !== null && size(number) < least
+      ? [`primary result too small: ${String(size(number))} px, not ${String(least)} px`]
+      : [];
+  }, selector);
+  const { passes, violations } = await new AxeBuilder({ page })
+    .include(selector)
+    .withRules(["color-contrast-enhanced"])
+    .analyze();
+  const ratios = [...passes, ...violations]
+    .flatMap(({ nodes }) => nodes)
+    .flatMap(({ any }) => (any[0]?.data as { contrastRatio?: number } | undefined)?.contrastRatio ?? []);
+  if (ratios.length === 0) return ["primary result: its contrast can't be read"];
+  return [
+    ...small,
+    ...ratios.filter((ratio) => ratio < 7).map((ratio) => `primary result too faint: ${String(ratio)} : 1`),
+  ];
+}
+
 /** Doubles the text as a phone's setting does, and returns how to undo it. */
 async function enlargeText(page: Page, setting: (typeof TEXT_SETTINGS)[number]): Promise<() => Promise<void>> {
   await page.evaluate((how) => {
+    // What display.ts measures on such a phone.
+    if (how === "Android") document.documentElement.style.setProperty("--text-scale", "2");
     // iOS enlarges the rem, so spacing grows as well. Android enlarges only fonts, whatever their unit.
     const elements =
       how === "iOS" ? [document.documentElement] : [...document.body.querySelectorAll<HTMLElement>("*"), document.body];
@@ -201,6 +235,7 @@ async function enlargeText(page: Page, setting: (typeof TEXT_SETTINGS)[number]):
         element.style.fontSize = element.dataset.enlarged ?? "";
         delete element.dataset.enlarged;
       }
+      document.documentElement.style.setProperty("--text-scale", "1");
     });
 }
 
@@ -229,7 +264,7 @@ export async function ergonomicsProblems(page: Page): Promise<string[]> {
     }
     for (const colorScheme of ["dark", "light"] as const) {
       await appearance(colorScheme);
-      add(`${size}, ${colorScheme}`, await accessibilityProblems(page));
+      add(`${size}, ${colorScheme}`, [...(await accessibilityProblems(page)), ...(await primaryResultProblems(page))]);
     }
   }
   return found;

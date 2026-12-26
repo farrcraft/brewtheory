@@ -24,6 +24,8 @@ enormous, everything around it is quiet, and nothing is there only for decoratio
 - **The `body` is the screen area, and it scrolls,** not the page. It ends above the on-screen keyboard and keeps out of the safe
   areas, so `position: sticky` works while the brewer types. Only something fixed to the edge of the display, such as a sheet, has
   to allow for `env(safe-area-inset-*)` itself.
+- **Layouts follow the size of the `body`, not the window's:** `@container (width >= 40rem)`, not `@media`. Only the `body` gets smaller when
+  the keyboard opens, so `@container (height < 30rem)` is how the plate knows to shrink.
 - **Avoid the `font` shorthand** with values. It resets the tabular figures that `base.css` sets, and digits then jump while the
   brewer types. Set the family, size, weight, and line height separately. `font: inherit` is fine.
 - **Styles for one component** go in a `.module.css` file beside it. `base.css` holds only defaults for plain elements.
@@ -97,8 +99,9 @@ faked by the browser. Set a unit smaller and lighter than its value. Don't set l
 | `--field` | The height of a field and its unit button |
 | `--radius-control`, `--radius-panel`, `--radius-plate`, `--radius-sheet` | Corners, which grow with the object |
 
-On a phone the plate stays at the top while the inputs scroll under it. On desktop the inputs are on the left and the results
-on the right.
+On a phone the plate stays at the top while the inputs scroll under it. Its warnings scroll away with them, so the plate itself
+has a warning icon. From 40 rem wide, on desktop and on a phone in landscape, the inputs are on the left and the results on the
+right.
 
 ## Components
 The shared controls are in [`src/components/`](../../apps/brewtheory/src/components/index.ts). Use them instead of styling a
@@ -120,8 +123,8 @@ Every screen starts with [`ScreenHeader`](../../apps/brewtheory/src/navigation/S
 `useSheet`, so that back works the same everywhere ([ADR-0011](../adr/0011-ui-architecture.md)).
 
 **Every screen and state is checked** in [`e2e/screens.spec.ts`](../../apps/brewtheory/e2e/screens.spec.ts) with `expectErgonomic`: the
-sizes and spacing of controls, text sizes, contrast, WCAG 2.2 AA, cut-off or overlapping text, and sideways scrolling. It covers each
-test size, both appearances, and 200 % text. Add a new one there.
+sizes and spacing of controls, text sizes, contrast, the primary result (which it finds by `data-primary-result`), WCAG 2.2 AA,
+cut-off or overlapping text, and sideways scrolling. It covers each test size, both appearances, and 200 % text. Add a new one there.
 
 ## Motion and focus
 - A scale's marker and liquid move together, in `--motion-reading`. Hover and press change color in `--motion-press`. Nothing

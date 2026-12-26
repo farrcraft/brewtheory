@@ -11,10 +11,21 @@ test("home", async ({ page }) => {
   await expectErgonomic(page, "home");
 });
 
-test("a calculator", async ({ page }) => {
-  await page.goto("/calculators/reference_a");
-  await expect(heading(page, "Reference A")).toBeVisible();
-  await expectErgonomic(page, "Reference A");
+test.describe("a calculator", () => {
+  // Each state is checked in every size and appearance, twice with axe.
+  test.slow();
+
+  const STATES = { empty: null, "a result": "1.050", "a warning": "1.140", "an error": "1.350" };
+  for (const [state, gravity] of Object.entries(STATES)) {
+    test(`with ${state}`, async ({ page }) => {
+      await page.goto("/calculators/reference_a");
+      if (gravity === null) await expect(page.getByText("Enter gravity").first()).toBeVisible();
+      else await page.getByRole("textbox", { name: "Gravity" }).fill(gravity);
+      if (state === "a warning") await expect(page.getByRole("img", { name: "Warning" })).toHaveCount(2);
+      if (state === "an error") await expect(page.getByRole("img", { name: "Error" })).toHaveCount(1);
+      await expectErgonomic(page, `Reference A with ${state}`);
+    });
+  }
 });
 
 test.describe("the screen area", () => {
