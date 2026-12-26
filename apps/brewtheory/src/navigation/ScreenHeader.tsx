@@ -24,7 +24,7 @@ export function ScreenHeader({ title, back }: ScreenHeaderProps) {
   useLayoutEffect(() => {
     if (!moved) return;
     // The last screen may have been scrolled down.
-    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
     heading.current?.focus({ preventScroll: true });
   }, [moved]);
 

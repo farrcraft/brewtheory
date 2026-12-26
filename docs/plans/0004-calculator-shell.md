@@ -607,6 +607,17 @@ WebView 83, in the real app. An Android 7 emulator (the oldest version we suppor
   - Startup calls `load_calculators` but drops the saved inputs it returns. T14 uses them.
   - The calculator screen shows only the name and description. T10 adds the rest.
   - The spike's E2E test of numbers on a German device went with it. T13 tests that again.
+- 2026-12-25: T9b: the ergonomics checks, and T3's text-size and viewport work, are in. What to know:
+  - **`expectErgonomic(page, state)` checks whatever the page shows** (`e2e/ergonomics.ts`). New screens and states go in
+    `e2e/screens.spec.ts`. It doesn't know which result is the primary one, so T10 adds that result's size, 7 : 1 contrast, and place
+    in the viewport (AC-20 to AC-22). It enlarges text the way iOS does and the way Android does, because each breaks different layouts.
+  - One axe rule is off: `label-content-name-mismatch`, which is experimental and wants a home row's description in its name.
+  - **The `body` scrolls, not the page** (`base.css`). `src/display.ts` fits it above the keyboard, so T10's plate can be sticky in
+    it. While the keyboard is open, the root element has `--viewport-height`.
+  - **`--text-scale` is how much the webview enlarges every font size,** measured on an element of 100 px. T3 suggested the root's size
+    divided by its default, but on iOS that also counts the growth of `rem`, so dividing by it would make a `vw` cap too small.
+  - Checked on the Android 15 emulator, also at 360 × 640: at 200 % text the scale is 2 and `min(6rem, 26vw / var(--text-scale))` stays at
+    93.6 px, and the area ends at the keyboard with the focused field in view. The app has no field yet, so the test added some.
 
 ## Retro (on completion)
 n/a until the plan is done.

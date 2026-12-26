@@ -18,6 +18,12 @@ enormous, everything around it is quiet, and nothing is there only for decoratio
 - **Transitions use the motion tokens,** which become 0 ms when the system asks for reduced motion.
 - **Let boxes grow with their text:** `min-height`, never a fixed `height`, on anything that holds text. Android's text-size setting
   enlarges fonts but not `rem` lengths ([measured in PLAN-0004](../plans/0004-calculator-shell.md#text-size)).
+- **Cap a size with `--text-scale`.** On Android, divide every length that isn't in `rem` by it, as in
+  `min(var(--size-reading), 26vw / var(--text-scale))`. The webview enlarges the result afterwards, so `min()` alone caps nothing. It is
+  1 everywhere else. [`display.ts`](../../apps/brewtheory/src/display.ts) sets it.
+- **The `body` is the screen area, and it scrolls,** not the page. It ends above the on-screen keyboard and keeps out of the safe
+  areas, so `position: sticky` works while the brewer types. Only something fixed to the edge of the display, such as a sheet, has
+  to allow for `env(safe-area-inset-*)` itself.
 - **Avoid the `font` shorthand** with values. It resets the tabular figures that `base.css` sets, and digits then jump while the
   brewer types. Set the family, size, weight, and line height separately. `font: inherit` is fine.
 - **Styles for one component** go in a `.module.css` file beside it. `base.css` holds only defaults for plain elements.
@@ -112,6 +118,10 @@ run `pnpm --filter brewtheory gallery` and open <http://localhost:4174>.
 
 Every screen starts with [`ScreenHeader`](../../apps/brewtheory/src/navigation/ScreenHeader.tsx), and every sheet opens through
 `useSheet`, so that back works the same everywhere ([ADR-0011](../adr/0011-ui-architecture.md)).
+
+**Every screen and state is checked** in [`e2e/screens.spec.ts`](../../apps/brewtheory/e2e/screens.spec.ts) with `expectErgonomic`: the
+sizes and spacing of controls, text sizes, contrast, WCAG 2.2 AA, cut-off or overlapping text, and sideways scrolling. It covers each
+test size, both appearances, and 200 % text. Add a new one there.
 
 ## Motion and focus
 - A scale's marker and liquid move together, in `--motion-reading`. Hover and press change color in `--motion-press`. Nothing
