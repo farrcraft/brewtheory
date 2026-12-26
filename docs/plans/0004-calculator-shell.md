@@ -264,7 +264,7 @@ text-size and viewport work.
   capped with the text scale ([T3](#t3-results)).
 - **Verification:** component tests with delayed and reordered answers, and with a failed command; E2E typing on both
   reference calculators; the ergonomics helper
-- [ ] done (PR: #…)
+- [x] done (PR: #74)
 
 ### T11: The scale on the plate
 - **ACs:** SPEC-0002/AC-35 to AC-42
