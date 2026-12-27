@@ -164,7 +164,8 @@ test("the numbers fit, and both ends show (SPEC-0002 AC-42)", async ({ page }) =
   // Fewer when space is short, and all of them again afterwards.
   expect(shown[0]).toBe(7);
   expect(shown[5]).toBeLessThan(7);
-  expect(shown[6]).toBe(shown[2]);
+  // The few numbers of the last step fit here too, so wait until the scale has measured itself again.
+  await expect.poll(async () => (await drawn(page)).numbers.length).toBe(shown[2]);
 });
 
 test("the app's security policy allows the scale", async ({ page }) => {
