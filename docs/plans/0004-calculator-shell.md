@@ -3,7 +3,7 @@ id: PLAN-0004
 title: Calculator shell, result scale, and unit screens
 status: approved
 created: 2026-12-24
-updated: 2026-12-26
+updated: 2026-12-27
 spec: SPEC-0002
 milestone: M1
 adrs: [ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0010, ADR-0011]
