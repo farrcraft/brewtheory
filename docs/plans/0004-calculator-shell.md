@@ -283,7 +283,7 @@ text-size and viewport work.
 - **Parallel:** true
 - **Work:** the detail sheet, the model choice, "use this model by default", and "Reset to recommended model".
 - **Verification:** component tests for one and two models and for a conversion; E2E for switching, reloading, and closing with back
-- [ ] done (PR: #…)
+- [x] done (PR: #76)
 
 ### T13: Units
 - **ACs:** SPEC-0002/AC-4, AC-37; SPEC-0001/AC-21 to AC-24, AC-28, AC-31
