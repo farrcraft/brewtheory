@@ -1,4 +1,4 @@
-import type { Calculator, EvaluatedResult, Evaluation, LatestAnswer } from "../../commands";
+import type { Calculator, EvaluatedResult, Evaluation, LatestAnswer, ResultScale } from "../../commands";
 import {
   blockedText,
   CALCULATING_TEXT,
@@ -19,6 +19,8 @@ export interface ShownResult {
   /** The name of the model it uses, which is always beside it (SPEC-0002 R-18). */
   model: string | null;
   shown: Shown;
+  /** Its scale, which stays in place without a value but then has no marker (SPEC-0002 R-41). Only a primary result has one. */
+  scale: ResultScale | null;
 }
 
 function showOutcome({ outcome, unit }: EvaluatedResult, calculator: Calculator): Shown {
@@ -45,11 +47,19 @@ export function shownResults(
 ): ShownResult[] {
   return calculator.outputs.map(({ id, label }) => {
     const result = last?.outputs.find((output) => output.id === id);
+    const current = answer.status === "answered";
     const shown: Shown =
-      answer.status === "answered" && result !== undefined
+      current && result !== undefined
         ? showOutcome(result, calculator)
         : { kind: "text", text: answer.status === "failed" ? NO_RESULT_TEXT : CALCULATING_TEXT };
-    return { id, label, model: result?.model?.name ?? null, shown };
+    const scale = result?.scale ?? null;
+    return {
+      id,
+      label,
+      model: result?.model?.name ?? null,
+      shown,
+      scale: current || scale === null ? scale : { ...scale, marker: null },
+    };
   });
 }
 

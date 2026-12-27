@@ -162,6 +162,7 @@ fn us() -> Recorder {
     // A result, a warning, and an error, with everything on the way to them.
     us.type_gravity(A, &["1.050", "1.140", "1.350", "1.0.5"]);
     us.type_gravity(B, &["1.050", "1.140"]);
+    us.record("below the scale", A, gravity("0.970"), json!({}));
     us.record("gravity cleared", A, gravity(""), json!({}));
     us.record("gravity cleared", B, gravity(""), json!({}));
     us.record(
@@ -215,7 +216,11 @@ fn us_with_model() -> Recorder {
     let preferences = UnitPreferences::new(UnitSystem::Us);
     let mut us = Recorder::new("US with a default model", &preferences, ".", "en-US");
     us.set_default_model(A, "temperature", "gentle");
-    us.record("gravity \"1.050\"", A, gravity("1.050"), json!({}));
+    us.record("untouched", A, json!({}), json!({}));
+    for text in ["1.050", "1.140"] {
+        let name = format!("gravity \"{text}\"");
+        us.record(&name, A, gravity(text), json!({}));
+    }
     us
 }
 

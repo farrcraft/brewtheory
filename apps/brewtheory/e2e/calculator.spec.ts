@@ -30,7 +30,7 @@ test("results follow each key, on both reference calculators (SPEC-0002 AC-6, AC
   ] as const) {
     await page.goto(`/calculators/${id}`);
     await expect(result(page, primary)).toContainText("Enter gravity");
-    await expect(result(page, primary)).not.toContainText(/\d/);
+    await expect(result(page, primary).getByRole("paragraph").first()).not.toContainText(/\d/);
     await field(page, "Gravity").press("1");
     await expect(result(page, "Gravity in °P")).toContainText("0.0 °P");
     await field(page, "Gravity").pressSequentially(".050");
@@ -91,7 +91,8 @@ test("on a phone, the primary result is in view at once and stays while typing (
   await page.evaluate(() => {
     document.documentElement.style.setProperty("--viewport-height", "333px");
   });
-  await expect.poll(async () => (await box(page, "Test temperature")).height).toBeLessThan(120);
+  // Less than half of it, scale included.
+  await expect.poll(async () => (await box(page, "Test temperature")).height).toBeLessThan(150);
   await field(page, "Volume").focus();
   for (const name of ["Gravity", "Volume"]) {
     await page.keyboard.press(name === "Gravity" ? "Tab" : "Shift+Tab");

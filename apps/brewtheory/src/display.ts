@@ -19,6 +19,11 @@ function textScale(): number {
   return scale > 0 ? scale : 1;
 }
 
+/** Brings the field with focus into view, with its scroll margin. */
+function showField() {
+  if (document.activeElement instanceof HTMLInputElement) document.activeElement.scrollIntoView({ block: "nearest" });
+}
+
 /** Keeps the screen area (`body` in base.css) above the on-screen keyboard, which shrinks only the visual viewport. */
 function followKeyboard(viewport: VisualViewport): () => void {
   const root = document.documentElement;
@@ -38,15 +43,18 @@ function followKeyboard(viewport: VisualViewport): () => void {
   function resize() {
     place();
     // The browser brought the field into view before the area got smaller.
-    if (document.activeElement instanceof HTMLInputElement) document.activeElement.scrollIntoView({ block: "nearest" });
+    showField();
   }
 
   place();
   viewport.addEventListener("resize", resize);
   viewport.addEventListener("scroll", place);
+  // WebKit ignores the scroll margin of a field that gets focus, so a plate at the top could cover it.
+  document.addEventListener("focusin", showField);
   return () => {
     viewport.removeEventListener("resize", resize);
     viewport.removeEventListener("scroll", place);
+    document.removeEventListener("focusin", showField);
   };
 }
 
