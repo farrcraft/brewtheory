@@ -100,7 +100,7 @@ faked by the browser. Set a unit smaller and lighter than its value. Don't set l
 | `--radius-control`, `--radius-panel`, `--radius-plate`, `--radius-sheet` | Corners, which grow with the object |
 
 On a phone the plate stays at the top while the inputs scroll under it. Its warnings scroll away with them, so the plate itself
-has a warning icon. From 40 rem wide, on desktop and on a phone in landscape, the inputs are on the left and the results on the
+has a warning icon. While the keyboard is open, "How is this calculated?" on the plate is only the "more" icon, beside the number. From 40 rem wide, on desktop and on a phone in landscape, the inputs are on the left and the results on the
 right.
 
 ## The scale
@@ -125,7 +125,7 @@ run `pnpm --filter brewtheory gallery` and open <http://localhost:4174>.
 
 | Component | Use |
 |---|---|
-| `Button` | An action in words. `primary` is the one a screen or sheet is for |
+| `Button` | An action in words. `primary` is the one a screen or sheet is for, and `plate` is for the plate |
 | `IconButton` | Back and Close, whose icon stands alone |
 | `NumberField` | A number with its label, unit, help, and error. It takes the core's error and finds the text itself |
 | `UnitButton` | A unit that can be switched. It opens a sheet |

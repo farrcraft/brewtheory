@@ -91,6 +91,8 @@ test("a sheet is at the bottom of a phone and at the side of a desktop, with Clo
 });
 
 test("the components meet the ergonomics criteria, in and out of a sheet", async ({ page }) => {
+  // Each check runs axe many times, which is sometimes slow in WebKit.
+  test.slow();
   await expectErgonomic(page, "gallery");
   await unitButton(page).click();
   await expect(page.getByRole("dialog", { name: "Unit of Gravity" })).toBeVisible();

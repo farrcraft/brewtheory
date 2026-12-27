@@ -35,6 +35,22 @@
   color: var(--enamel);
 }
 
+/* The plate is cobalt in both appearances, so the usual colors don't show on it. */
+.button[data-variant="plate"] {
+  border-color: var(--on-plate-soft);
+  background: transparent;
+  color: var(--on-plate);
+}
+
+.button[data-variant="plate"]:is(:hover, :active) {
+  border-color: var(--on-plate);
+  text-decoration: underline;
+}
+
+.button[data-variant="plate"]:focus-visible {
+  outline-color: var(--on-plate);
+}
+
 .iconButton {
   padding: 0;
   background: transparent;

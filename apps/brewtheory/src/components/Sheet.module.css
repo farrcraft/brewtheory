@@ -48,6 +48,11 @@
   overscroll-behavior: contain;
 }
 
+/* Inside, because the sheet's edges would cut off a ring around it. */
+.body:focus-visible {
+  outline-offset: -3px;
+}
+
 @media (min-width: 48rem) {
   .sheet {
     inset: 0 0 0 auto;

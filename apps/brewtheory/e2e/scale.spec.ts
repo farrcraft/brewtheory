@@ -64,6 +64,20 @@ test("the marker is where the core puts it, and only the primary result has a sc
   await expect(page.locator("[data-scale]")).toHaveCount(0);
 });
 
+test("another model moves the marker, and leaves the scale's numbers (SPEC-0002 AC-36)", async ({ page }) => {
+  await page.goto("/calculators/reference_a");
+  await field(page).fill("1.050");
+  await expect(plate(page)).toContainText("158.0 °F");
+  const steep = await drawn(page);
+  await page.getByRole("button", { name: "How is this calculated? Test temperature" }).click();
+  await page.getByRole("radio", { name: "Gentle test model" }).check();
+  await expect(plate(page)).toContainText("113.0 °F");
+  const gentle = await drawn(page);
+  expect(gentle.numbers).toEqual(steep.numbers);
+  expect(gentle.marker).toBeCloseTo(46.1, 0);
+  expect(gentle.untested).toHaveLength(2);
+});
+
 test("an arrowhead at the end shows that the value is off the scale (SPEC-0002 AC-38)", async ({ page }) => {
   await page.goto("/calculators/reference_a");
   await field(page).fill("1.1");

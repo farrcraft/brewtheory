@@ -134,6 +134,18 @@ impl Recorder {
             }
         }
     }
+
+    /// Chooses each model in the formula detail, with and without a result.
+    fn switch_models(&mut self) {
+        for model in ["steep", "gentle"] {
+            let output = json!({ "temperature": { "model": model } });
+            self.record(&format!("{model} chosen"), A, json!({}), output.clone());
+            for text in ["1.050", "1.140"] {
+                let name = format!("{model} chosen, gravity \"{text}\"");
+                self.record(&name, A, gravity(text), output.clone());
+            }
+        }
+    }
 }
 
 fn gravity(text: &str) -> Value {
@@ -184,14 +196,7 @@ fn us() -> Recorder {
         gravity("1.050"),
         json!({ "temperature": { "unit": "C" } }),
     );
-    for text in ["1.050", "1.140"] {
-        us.record(
-            &format!("other model, gravity \"{text}\""),
-            A,
-            gravity(text),
-            json!({ "temperature": { "model": "gentle" } }),
-        );
-    }
+    us.switch_models();
     us.record(
         "fields switched to other units",
         A,
@@ -221,6 +226,7 @@ fn us_with_model() -> Recorder {
         let name = format!("gravity \"{text}\"");
         us.record(&name, A, gravity(text), json!({}));
     }
+    us.switch_models();
     us
 }
 

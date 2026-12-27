@@ -51,7 +51,10 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
             <h2 id={titleId}>{title}</h2>
             <IconButton label="Close" icon={<CloseIcon />} onClick={onClose} />
           </header>
-          <div className={styles.body}>{children}</div>
+          {/* It takes focus so that the keyboard can scroll it, also when it holds only text. */}
+          <div className={styles.body} role="region" aria-labelledby={titleId} tabIndex={0}>
+            {children}
+          </div>
         </>
       )}
     </dialog>

@@ -1,9 +1,10 @@
 import { useId } from "react";
+import { DetailButton } from "./DetailButton";
 import { ResultMessages } from "./ResultMessages";
 import styles from "./SecondaryResult.module.css";
 import type { ShownResult } from "./shown";
 
-export function SecondaryResult({ result: { label, model, shown } }: { result: ShownResult }) {
+export function SecondaryResult({ result: { id, label, model, shown } }: { result: ShownResult }) {
   const labelId = useId();
   return (
     <div className={styles.result} role="group" aria-labelledby={labelId}>
@@ -19,7 +20,10 @@ export function SecondaryResult({ result: { label, model, shown } }: { result: S
           <span className={styles.text}>{shown.text}</span>
         )}
       </p>
-      {model !== null && <p className={styles.model}>Model: {model}</p>}
+      <div className={styles.foot}>
+        {model !== null && <p className={styles.model}>Model: {model.name}</p>}
+        <DetailButton result={id} label={label} />
+      </div>
       <ResultMessages shown={shown} />
     </div>
   );

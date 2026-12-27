@@ -1,0 +1,14 @@
+.icon {
+  display: none;
+}
+
+/* The same height at which the plate gets smaller (Plate.module.css). */
+@container (height < 30rem) {
+  .words:not(:only-child) {
+    display: none;
+  }
+
+  .icon {
+    display: block;
+  }
+}
