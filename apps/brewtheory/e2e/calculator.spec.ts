@@ -95,7 +95,8 @@ test("on a phone, the primary result is in view at once and stays while typing (
   await expect.poll(async () => (await box(page, "Test temperature")).height).toBeLessThan(150);
   await field(page, "Volume").focus();
   for (const name of ["Gravity", "Volume"]) {
-    await page.keyboard.press(name === "Gravity" ? "Tab" : "Shift+Tab");
+    // Past the first field's unit button.
+    for (let presses = 0; presses < 2; presses++) await page.keyboard.press(name === "Gravity" ? "Tab" : "Shift+Tab");
     await expect(field(page, name)).toBeFocused();
     // WebKit doesn't scroll for the last few pixels.
     await expect(field(page, name)).toBeInViewport({ ratio: 0.9 });

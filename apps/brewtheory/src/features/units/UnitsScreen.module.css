@@ -1,0 +1,58 @@
+.screen {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+/* A grid's items are otherwise at least as wide as their longest word. */
+.screen > * {
+  min-width: 0;
+}
+
+.kinds {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Large text puts the unit on a line of its own. */
+.kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: calc(var(--field) + 2 * var(--space-2));
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+}
+
+.name {
+  display: grid;
+  margin-inline-end: auto;
+  min-width: 0;
+  font-weight: var(--weight-strong);
+  line-height: var(--line-label);
+  overflow-wrap: anywhere;
+}
+
+.mark {
+  color: var(--ink-soft);
+  font-size: var(--size-small);
+  font-weight: var(--weight-regular);
+}
+
+.unit {
+  flex: none;
+  min-width: var(--field);
+  color: var(--ink-soft);
+  font-family: var(--font-reading);
+  font-size: var(--size-heading);
+  font-weight: var(--weight-medium);
+  line-height: var(--line-heading);
+  text-align: center;
+}

@@ -1,0 +1,8 @@
+.reading {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.reading:not(:empty) {
+  margin-bottom: var(--space-4);
+}

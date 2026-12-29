@@ -6,7 +6,7 @@ import { pathOf, screenAt } from "./screen";
 
 describe("paths", () => {
   it("lead back to their screen", () => {
-    const screens: Screen[] = [{ name: "home" }, { name: "calculator", id: "reference_a" }];
+    const screens: Screen[] = [{ name: "home" }, { name: "calculator", id: "reference_a" }, { name: "units" }];
     for (const screen of [...screens, { name: "calculator", id: "a/b ü%" } as const]) {
       expect(screenAt(pathOf(screen))).toEqual(screen);
     }

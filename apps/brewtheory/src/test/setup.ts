@@ -11,6 +11,14 @@ vi.stubGlobal(
   },
 );
 
+// jsdom has no modal dialogs either. The E2E tests use the real ones.
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function () {
+  this.open = false;
+};
+
 afterEach(() => {
   cleanup();
   // The mock client keeps the preferences there.

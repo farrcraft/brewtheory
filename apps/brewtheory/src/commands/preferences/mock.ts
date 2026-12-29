@@ -25,7 +25,7 @@ export const preferencesFixtures = {
   // The JSON's inferred types are unions of every fixture's shape; the Rust tests check the shapes.
   loadPreferences: loadPreferencesJson as PreferencesFixture<{ locale: Locale }>[],
   setUnitSystem: setUnitSystemJson as PreferencesFixture<{ system: string }>[],
-  setUnitOverride: setUnitOverrideJson as PreferencesFixture<{ kind: string; unit: string }>[],
+  setUnitOverride: setUnitOverrideJson as unknown as PreferencesFixture<{ kind: string; unit: string }>[],
   clearUnitOverride: clearUnitOverrideJson as PreferencesFixture<{ kind: string }>[],
   resetUnitOverrides: resetUnitOverridesJson as PreferencesFixture<Record<string, never>>[],
 };

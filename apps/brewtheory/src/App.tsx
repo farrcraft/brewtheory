@@ -5,9 +5,10 @@ import { Message } from "./components";
 import { Home } from "./features/home";
 import { NavigationProvider, useNavigation } from "./navigation";
 import { ScreenBoundary } from "./ScreenBoundary";
-import { CalculatorFormsProvider, useStartup } from "./session";
+import { CalculatorFormsProvider, PreferencesProvider, useStartup } from "./session";
 
 const CalculatorScreen = lazy(() => import("./features/calculator"));
+const UnitsScreen = lazy(() => import("./features/units"));
 
 function CurrentScreen({ groups, version }: { groups: CalculatorGroup[]; version: string | null }) {
   const { screen } = useNavigation();
@@ -15,16 +16,20 @@ function CurrentScreen({ groups, version }: { groups: CalculatorGroup[]; version
     screen.name === "calculator"
       ? groups.flatMap((group) => group.calculators).find(({ id }) => id === screen.id)
       : undefined;
-  // A calculator that doesn't exist shows home (ADR-0011 Decision 1).
+  const shown =
+    screen.name === "units" ? (
+      <UnitsScreen />
+    ) : calculator === undefined ? (
+      // Also for a calculator that doesn't exist (ADR-0011 Decision 1).
+      <Home groups={groups} version={version} />
+    ) : (
+      <CalculatorScreen calculator={calculator} />
+    );
   return (
     // Not keyed: a new Suspense would show its fallback instead of keeping the old screen until the next one has loaded.
     <Suspense fallback={null}>
-      <ScreenBoundary key={calculator?.id ?? "home"}>
-        {calculator === undefined ? (
-          <Home groups={groups} version={version} />
-        ) : (
-          <CalculatorScreen calculator={calculator} />
-        )}
+      <ScreenBoundary key={calculator === undefined ? screen.name : `calculator ${calculator.id}`}>
+        {shown}
       </ScreenBoundary>
     </Suspense>
   );
@@ -53,9 +58,11 @@ export function App() {
             </div>
           )}
           <CalculatorFormsProvider>
-            <NavigationProvider>
-              <CurrentScreen groups={startup.groups} version={startup.version} />
-            </NavigationProvider>
+            <PreferencesProvider initial={startup.preferences} groups={startup.groups}>
+              <NavigationProvider>
+                <CurrentScreen groups={startup.groups} version={startup.version} />
+              </NavigationProvider>
+            </PreferencesProvider>
           </CalculatorFormsProvider>
         </>
       )}

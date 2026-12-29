@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { BackIcon, IconButton } from "../components";
+import { BackIcon, Button, IconButton } from "../components";
 import { useNavigation } from "./context";
 import styles from "./ScreenHeader.module.css";
 
@@ -10,11 +10,13 @@ interface ScreenHeaderProps {
   title?: string;
   /** The accessible name of the button that goes back, on every screen but home. */
   back?: string;
+  /** Whether the Units screen is one tap away, as it is from home and every calculator (SPEC-0002 R-4). */
+  opensUnits?: boolean;
 }
 
 /** The top of every screen. When the brewer comes to the screen, its heading takes focus and names the window. */
-export function ScreenHeader({ title, back }: ScreenHeaderProps) {
-  const { goBack, moved } = useNavigation();
+export function ScreenHeader({ title, back, opensUnits = false }: ScreenHeaderProps) {
+  const { goBack, moved, open } = useNavigation();
   const heading = useRef<HTMLHeadingElement>(null);
 
   useLayoutEffect(() => {
@@ -34,6 +36,15 @@ export function ScreenHeader({ title, back }: ScreenHeaderProps) {
       <h1 className={styles.title} ref={heading} tabIndex={-1}>
         {title ?? APP_NAME}
       </h1>
+      {opensUnits && (
+        <Button
+          onClick={() => {
+            open({ name: "units" });
+          }}
+        >
+          Units
+        </Button>
+      )}
     </header>
   );
 }

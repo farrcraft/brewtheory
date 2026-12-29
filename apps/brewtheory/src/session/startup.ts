@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { toCommandResult, useCommands, type CalculatorGroup, type CommandClient } from "../commands";
+import { toCommandResult, useCommands, type CalculatorGroup, type CommandClient, type Preferences } from "../commands";
 import { deviceLocale } from "../locale";
+import { PREFERENCES_FAILED_TEXT } from "../messages";
 
 export type Startup =
   | { status: "loading" }
   | {
       status: "ready";
       groups: CalculatorGroup[];
+      preferences: Preferences | null;
       version: string | null;
       /** What couldn't be loaded, as texts. The rest of the app still works. */
       problems: string[];
@@ -22,13 +24,14 @@ async function load(commands: CommandClient): Promise<Startup> {
   ]);
   const problems = [
     info.status === "error" && "Couldn't load the app information.",
-    preferences.status === "error" && "Couldn't load your unit preferences.",
+    preferences.status === "error" && PREFERENCES_FAILED_TEXT,
     saved.status === "error" && "Couldn't load your saved inputs.",
     list.status === "error" && "Couldn't load the calculators.",
   ].filter((problem) => problem !== false);
   return {
     status: "ready",
     groups: list.status === "ok" ? list.data : [],
+    preferences: preferences.status === "ok" ? preferences.data : null,
     version: info.status === "ok" ? info.data.version : null,
     problems,
   };

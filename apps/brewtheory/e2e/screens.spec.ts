@@ -59,6 +59,29 @@ test("a conversion's formula detail", async ({ page }) => {
   await expectErgonomic(page, "a conversion's formula detail");
 });
 
+test("Units, and the sheet for a quantity", async ({ page }) => {
+  test.slow();
+  await page.goto("/units");
+  await expect(heading(page, "Units")).toBeVisible();
+  await page.getByRole("button", { name: "SG, unit of Gravity" }).click();
+  await page.getByRole("radio", { name: "°P" }).click();
+  await expect(page.getByRole("button", { name: "Use the US default" })).toBeVisible();
+  await expectErgonomic(page, "the unit of a quantity");
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expectErgonomic(page, "Units, with a chosen unit");
+});
+
+test("the unit of a field", async ({ page }) => {
+  test.slow();
+  await page.goto("/calculators/reference_a");
+  await page.getByRole("textbox", { name: "Gravity" }).fill("1.050");
+  await page.getByRole("button", { name: "SG, unit of Gravity" }).click();
+  await page.getByRole("radio", { name: "°P" }).click();
+  await expect(page.getByRole("button", { name: "Use °P by default" })).toBeVisible();
+  await expectErgonomic(page, "the unit of a field");
+});
+
 test.describe("the screen area", () => {
   // Too low for all of home.
   test.use({ viewport: { width: 360, height: 240 } });
