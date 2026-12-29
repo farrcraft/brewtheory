@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { blockedText, commandErrorText, fieldErrorText, missingText, noteText, resultErrorText, warningText } from ".";
+import {
+  blockedText,
+  commandErrorText,
+  fieldErrorText,
+  missingText,
+  noteText,
+  rangeText,
+  resultErrorText,
+  warningText,
+} from ".";
 import { NO_FIXTURE_CODE } from "../commands";
 import { mockFixtures } from "../commands/mock";
 import { COMMAND_ERRORS } from "./errors";
@@ -44,6 +53,15 @@ describe("every code of the core has a text", () => {
     expect(new Set(codes.map(({ place }) => place))).toEqual(
       new Set(["field", "result", "command", "warning", "note"]),
     );
+  });
+});
+
+describe("rangeText", () => {
+  it("states each limit there is", () => {
+    expect(rangeText("1.000", "1.129")).toBe("1.000 to 1.129");
+    expect(rangeText("0.0 °C", null)).toBe("0.0 °C or more");
+    expect(rangeText(null, "40 SRM")).toBe("40 SRM or less");
+    expect(rangeText(null, null)).toBe("any value");
   });
 });
 

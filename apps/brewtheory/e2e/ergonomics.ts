@@ -33,8 +33,9 @@ function layoutProblems(): string[] {
   const MIN_TEXT = 14;
   /** Layout works in fractions of a pixel. */
   const ROUNDING = 0.1;
+  // A region takes focus only so that the keyboard can scroll it. Pressing it does nothing.
   const CONTROLS =
-    "a[href], button, input:not([type=hidden]), select, summary, textarea, [role=button], [role=link], [tabindex]:not([tabindex^='-'])";
+    "a[href], button, input:not([type=hidden]), select, summary, textarea, [role=button], [role=link], [tabindex]:not([tabindex^='-'], [role=region])";
 
   interface Box {
     left: number;
@@ -52,7 +53,8 @@ function layoutProblems(): string[] {
   // Nothing outside an open modal sheet can be used.
   const area = [...document.querySelectorAll("dialog:modal")].at(-1) ?? document.body;
   // Further down, text passes under a plate that sticks to the top. Here nothing may cover anything.
-  area.scrollTop = 0;
+  // The same goes for a sheet's body and its header.
+  for (const element of [area, ...area.querySelectorAll("*")]) element.scrollTop = 0;
   // Text for screen readers only is clipped to nothing on purpose.
   const clipped = (element: Element | null): boolean =>
     element !== null && (getComputedStyle(element).clipPath === "inset(50%)" || clipped(element.parentElement));

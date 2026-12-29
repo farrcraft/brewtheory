@@ -38,6 +38,27 @@ test("a calculator with an untested region", async ({ page }) => {
   await expectErgonomic(page, "Reference A with an untested region");
 });
 
+test("the formula detail", async ({ page }) => {
+  test.slow();
+  await page.goto("/calculators/reference_a");
+  await page.getByRole("textbox", { name: "Gravity" }).fill("1.140");
+  await page.getByRole("button", { name: "How is this calculated? Test temperature" }).click();
+  await page.getByRole("radio", { name: "Gentle test model" }).check();
+  await expect(page.getByRole("button", { name: "Use this model by default" })).toBeVisible();
+  await expectErgonomic(page, "the formula detail, with a warning and another model");
+  await page.getByRole("button", { name: "Use this model by default" }).click();
+  await expect(page.getByRole("button", { name: "Reset to recommended model" })).toBeVisible();
+  await expectErgonomic(page, "the formula detail, with a default model");
+});
+
+test("a conversion's formula detail", async ({ page }) => {
+  test.slow();
+  await page.goto("/calculators/reference_a");
+  await page.getByRole("button", { name: "How is this calculated? Gravity in °P" }).click();
+  await expect(page.getByRole("heading", { name: "Source" })).toBeVisible();
+  await expectErgonomic(page, "a conversion's formula detail");
+});
+
 test.describe("the screen area", () => {
   // Too low for all of home.
   test.use({ viewport: { width: 360, height: 240 } });

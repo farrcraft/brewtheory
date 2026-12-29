@@ -49,6 +49,17 @@ export function ChevronDownIcon(props: IconProps) {
   );
 }
 
+/** There is more to see, where words don't fit. */
+export function MoreIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="5" cy="12" r="1" />
+      <circle cx="12" cy="12" r="1" />
+      <circle cx="19" cy="12" r="1" />
+    </Icon>
+  );
+}
+
 /** A triangle, so that a warning differs from an error by shape too (SPEC-0002 R-12). */
 export function WarningIcon(props: IconProps) {
   return (

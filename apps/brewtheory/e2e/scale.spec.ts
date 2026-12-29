@@ -64,6 +64,20 @@ test("the marker is where the core puts it, and only the primary result has a sc
   await expect(page.locator("[data-scale]")).toHaveCount(0);
 });
 
+test("another model moves the marker, and leaves the scale's numbers (SPEC-0002 AC-36)", async ({ page }) => {
+  await page.goto("/calculators/reference_a");
+  await field(page).fill("1.050");
+  await expect(plate(page)).toContainText("158.0 °F");
+  const steep = await drawn(page);
+  await page.getByRole("button", { name: "How is this calculated? Test temperature" }).click();
+  await page.getByRole("radio", { name: "Gentle test model" }).check();
+  await expect(plate(page)).toContainText("113.0 °F");
+  const gentle = await drawn(page);
+  expect(gentle.numbers).toEqual(steep.numbers);
+  expect(gentle.marker).toBeCloseTo(46.1, 0);
+  expect(gentle.untested).toHaveLength(2);
+});
+
 test("an arrowhead at the end shows that the value is off the scale (SPEC-0002 AC-38)", async ({ page }) => {
   await page.goto("/calculators/reference_a");
   await field(page).fill("1.1");
@@ -150,7 +164,8 @@ test("the numbers fit, and both ends show (SPEC-0002 AC-42)", async ({ page }) =
   // Fewer when space is short, and all of them again afterwards.
   expect(shown[0]).toBe(7);
   expect(shown[5]).toBeLessThan(7);
-  expect(shown[6]).toBe(shown[2]);
+  // The few numbers of the last step fit here too, so wait until the scale has measured itself again.
+  await expect.poll(async () => (await drawn(page)).numbers.length).toBe(shown[2]);
 });
 
 test("the app's security policy allows the scale", async ({ page }) => {

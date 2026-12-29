@@ -1,0 +1,70 @@
+.detail {
+  display: grid;
+  gap: var(--space-6);
+}
+
+/* Formulas and citations can have words that are wider than a phone. */
+.detail > *,
+.section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.result {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.reading,
+.text,
+.formula {
+  margin: 0;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.section h3 {
+  font-family: var(--font-text);
+  font-size: var(--size-body);
+  line-height: var(--line-label);
+}
+
+.formula {
+  font-size: var(--size-heading);
+  line-height: var(--line-heading);
+}
+
+.variables {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.variable {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.variable dt {
+  flex: none;
+  min-width: var(--space-8);
+  font-weight: var(--weight-strong);
+}
+
+.variable dd {
+  min-width: 0;
+  margin: 0;
+}
+
+.choice {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.choice > fieldset {
+  justify-self: stretch;
+}

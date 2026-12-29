@@ -1,40 +1,12 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import CalculatorScreen from ".";
-import { CommandsProvider, type CommandClient, type CommandResult, type Evaluation } from "../../commands";
-import { createMockClient, mockFixtures } from "../../commands/mock";
-import { NavigationProvider } from "../../navigation";
-import { CalculatorFormsProvider } from "../../session";
-
-const calculators = mockFixtures.calculators.listCalculators[0]?.ok?.flatMap((group) => group.calculators) ?? [];
-type Evaluate = CommandClient["calculators"]["evaluateCalculator"];
+import type { CommandResult, Evaluation } from "../../commands";
+import { extract, field, openCalculator, temperature, type, type Evaluate } from "./testing";
 
 /** Opens a calculator. `wrap` can change how the mock evaluates. */
-async function open(id: string, wrap: (evaluate: Evaluate) => Evaluate = (evaluate) => evaluate) {
-  const mock = createMockClient();
-  await mock.preferences.loadPreferences({ decimalSeparator: ".", language: "en-US" });
-  await mock.calculators.loadCalculators();
-  const evaluateCalculator = wrap((...args) => mock.calculators.evaluateCalculator(...args));
-  const calculator = calculators.find((each) => each.id === id);
-  if (calculator === undefined) throw new Error(`no calculator ${id}`);
-  render(
-    <CommandsProvider client={{ ...mock, calculators: { ...mock.calculators, evaluateCalculator } }}>
-      <CalculatorFormsProvider>
-        <NavigationProvider>
-          <CalculatorScreen calculator={calculator} />
-        </NavigationProvider>
-      </CalculatorFormsProvider>
-    </CommandsProvider>,
-  );
-}
+const open = (id: string, wrap: (evaluate: Evaluate) => Evaluate = (evaluate) => evaluate) =>
+  openCalculator(id, (mock) => ({ evaluateCalculator: wrap((...args) => mock.evaluateCalculator(...args)) }));
 
-const field = (name: string) => screen.findByRole("textbox", { name });
-const result = (name: string) => screen.getByRole("group", { name });
-const type = async (name: string, value: string) => {
-  fireEvent.change(await field(name), { target: { value } });
-};
-const temperature = () => result("Test temperature");
-const extract = () => result("Gravity in °P");
 /** Where a result's value is, apart from its scale, which has numbers of its own. */
 const reading = (group: HTMLElement) => within(group).getAllByRole("paragraph")[0];
 

@@ -3,7 +3,7 @@ id: PLAN-0004
 title: Calculator shell, result scale, and unit screens
 status: approved
 created: 2026-12-24
-updated: 2026-12-26
+updated: 2026-12-27
 spec: SPEC-0002
 milestone: M1
 adrs: [ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0010, ADR-0011]
@@ -283,7 +283,7 @@ text-size and viewport work.
 - **Parallel:** true
 - **Work:** the detail sheet, the model choice, "use this model by default", and "Reset to recommended model".
 - **Verification:** component tests for one and two models and for a conversion; E2E for switching, reloading, and closing with back
-- [ ] done (PR: #…)
+- [x] done (PR: #76)
 
 ### T13: Units
 - **ACs:** SPEC-0002/AC-4, AC-37; SPEC-0001/AC-21 to AC-24, AC-28, AC-31
@@ -648,6 +648,20 @@ WebView 83, in the real app. An Android 7 emulator (the oldest version we suppor
   - The mock now has answers for a brewer whose default is the gentle model. `useGentleModel` in `e2e/models.ts` opens the app that
     way, which T12 can use.
   - The ergonomics checks wait two frames after each change of size, so that the numbers have been measured again.
+- 2026-12-27: T12: every result has a "How is this calculated?" button, which opens its formula detail with the choice of a model. What to know:
+  - **`useEvaluation` in the calculator feature** holds the form and its answer. `change` replaces the form and evaluates it. `evaluate` asks
+    again for the form as it is by then, for after a command. T13's unit switches and T14's Clear can use both.
+  - **"Reset to recommended model" also ends a one-off switch,** so the result uses the recommended model at once. "Use this model by default"
+    isn't offered for the recommended model, because Reset does that.
+  - **The detail repeats the result and its warnings.** On a phone the sheet covers the plate, and the screen's live region is silent behind
+    a modal sheet, so the detail has its own.
+  - **An exact conversion** has no model or source, so its detail only says that it is exact. No calculator has one yet.
+  - **With the keyboard open, the plate's button is an icon** beside the number, so that the plate stays below 150 px.
+  - **A sheet's body takes focus,** so that the keyboard can scroll one that holds only text. The ergonomics checks don't count it as a
+    control, and they scroll it to its top first.
+  - A reload keeps the sheet open, because it is in the history entry.
+  - `testing.tsx` in the calculator feature opens a calculator in component tests, and T13 and T14 can use it. The evaluation fixtures
+    take 149 KB now.
 
 ## Retro (on completion)
 n/a until the plan is done.

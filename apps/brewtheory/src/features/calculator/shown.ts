@@ -1,4 +1,4 @@
-import type { Calculator, EvaluatedResult, Evaluation, LatestAnswer, ResultScale } from "../../commands";
+import type { Calculator, EvaluatedResult, Evaluation, LatestAnswer, ResultModel, ResultScale } from "../../commands";
 import {
   blockedText,
   CALCULATING_TEXT,
@@ -16,8 +16,8 @@ export type Shown =
 export interface ShownResult {
   id: string;
   label: string;
-  /** The name of the model it uses, which is always beside it (SPEC-0002 R-18). */
-  model: string | null;
+  /** The model it uses, whose name is always beside it (SPEC-0002 R-18). An exact conversion has none. */
+  model: ResultModel | null;
   shown: Shown;
   /** Its scale, which stays in place without a value but then has no marker (SPEC-0002 R-41). Only a primary result has one. */
   scale: ResultScale | null;
@@ -56,7 +56,7 @@ export function shownResults(
     return {
       id,
       label,
-      model: result?.model?.name ?? null,
+      model: result?.model ?? null,
       shown,
       scale: current || scale === null ? scale : { ...scale, marker: null },
     };

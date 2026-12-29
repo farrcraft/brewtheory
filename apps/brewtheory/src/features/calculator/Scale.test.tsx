@@ -34,7 +34,7 @@ describe("the scale", () => {
   });
 
   it("keeps its numbers when the model changes, and marks what that model wasn't tested on (SPEC-0002 AC-36, AC-39)", () => {
-    const { text, marker, untested } = draw('US: other model, gravity "1.050"');
+    const { text, marker, untested } = draw('US: gentle chosen, gravity "1.050"');
     expect(text).toEqual(FAHRENHEIT);
     expect(marker?.at).toMatch(/^46\.1\d*%$/);
     expect(untested).toBe(2);
