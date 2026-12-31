@@ -29,6 +29,15 @@ test.describe("a calculator", () => {
   }
 });
 
+test("a calculator after Clear", async ({ page }) => {
+  test.slow();
+  await page.goto("/calculators/reference_a");
+  await page.getByRole("textbox", { name: "Gravity" }).fill("1.050");
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
+  await expectErgonomic(page, "Reference A after Clear");
+});
+
 test("a calculator with an untested region", async ({ page }) => {
   test.slow();
   await useGentleModel(page);

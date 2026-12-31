@@ -11,6 +11,9 @@ vi.stubGlobal(
   },
 );
 
+// Nor does it scroll.
+Element.prototype.scrollIntoView = () => undefined;
+
 // jsdom has no modal dialogs either. The E2E tests use the real ones.
 HTMLDialogElement.prototype.showModal = function () {
   this.open = true;

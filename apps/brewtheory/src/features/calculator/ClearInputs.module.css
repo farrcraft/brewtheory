@@ -1,0 +1,23 @@
+/* Apart from the fields, so that a touch on the last one can't clear them (SPEC-0002 R-25). */
+.clear {
+  display: grid;
+  justify-items: start;
+  margin-top: var(--space-6);
+}
+
+.message[data-shown="true"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  box-shadow: var(--shadow-lift);
+  scroll-margin-bottom: var(--space-4);
+}
+
+.text {
+  margin: 0;
+}

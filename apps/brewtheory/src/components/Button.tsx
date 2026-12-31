@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { BaseButton } from "./BaseButton";
 import styles from "./Button.module.css";
 
@@ -10,12 +10,15 @@ interface ButtonProps {
   /** Whether it opens a sheet. */
   opensSheet?: boolean;
   onClick: () => void;
+  /** For moving focus to it. */
+  ref?: Ref<HTMLButtonElement>;
   children: ReactNode;
 }
 
-export function Button({ variant = "secondary", label, opensSheet = false, onClick, children }: ButtonProps) {
+export function Button({ variant = "secondary", label, opensSheet = false, onClick, ref, children }: ButtonProps) {
   return (
     <BaseButton
+      ref={ref}
       className={styles.button}
       data-variant={variant}
       aria-label={label}

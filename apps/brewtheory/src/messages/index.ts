@@ -3,7 +3,7 @@
  * which `just fixtures` generates, lists every code, and `messages.test.ts` requires a text for each.
  */
 export { EXACT_CONVERSION_TEXT, modelStatusText, NO_RANGE_TEXT, rangeText } from "./detail";
-export { commandErrorText, fieldErrorText, resultErrorText } from "./errors";
+export { commandErrorText, fieldErrorText, INPUTS_NOT_SAVED_TEXT, resultErrorText } from "./errors";
 export { noteText } from "./notes";
 export { blockedText, CALCULATING_TEXT, missingText, NO_RESULT_TEXT } from "./results";
 export {

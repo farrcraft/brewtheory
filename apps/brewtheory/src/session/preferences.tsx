@@ -9,7 +9,7 @@ import {
   type Preferences,
   type PreferencesClient,
 } from "../commands";
-import { useForms } from "./forms";
+import { useForms, type Forms } from "./forms";
 import { afterPreferenceChange } from "./units";
 
 interface UnitPreferences {
@@ -18,6 +18,9 @@ interface UnitPreferences {
   /** Runs a command that changes them, and redisplays every calculator. Answers with the error, if there is one. */
   change: (command: (client: PreferencesClient) => Promise<CommandResult<Preferences>>) => Promise<ErrorDto | null>;
 }
+
+/** The core's answers to calculators' forms, by calculator id. */
+type Answers = ReadonlyMap<string, { form: CalculatorForm; evaluation: Evaluation }>;
 
 const PreferencesContext = createContext<UnitPreferences | null>(null);
 
@@ -39,10 +42,10 @@ export function PreferencesProvider({ initial, groups, children }: PreferencesPr
   const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   /** What each form holds, read while the units that its texts were typed in are still the preferred ones. */
-  async function answerForms() {
+  async function answersTo(forms: Forms): Promise<Answers> {
     const answers = new Map<string, { form: CalculatorForm; evaluation: Evaluation }>();
     await Promise.all(
-      Object.entries(current()).map(async ([id, form]) => {
+      Object.entries(forms).map(async ([id, form]) => {
         const answer = await commands.calculators.evaluateCalculator(id, form);
         if (answer.status === "ok") answers.set(id, { form, evaluation: answer.data });
       }),
@@ -50,22 +53,30 @@ export function PreferencesProvider({ initial, groups, children }: PreferencesPr
     return answers;
   }
 
+  /** The forms, shown in the units of `after`. */
+  const redisplayed = (forms: Forms, answers: Answers, after: Preferences): Forms => {
+    const calculators = groups.flatMap((group) => group.calculators);
+    return Object.fromEntries(
+      Object.entries(forms).map(([id, form]) => {
+        const calculator = calculators.find((each) => each.id === id);
+        const next =
+          calculator === undefined
+            ? form
+            : afterPreferenceChange(form, calculator, answers.get(id) ?? null, latest.current, after);
+        return [id, next];
+      }),
+    );
+  };
+
   const run = async (command: Parameters<UnitPreferences["change"]>[0]) => {
-    const answers = await answerForms();
+    // What Clear removed too, because Undo can still bring it back.
+    const [answers, clearedAnswers] = await Promise.all([answersTo(current().forms), answersTo(current().cleared)]);
     const result = await command(commands.preferences);
     if (result.status === "error") return result.error;
-    const [before, after] = [latest.current, result.data];
-    const calculators = groups.flatMap((group) => group.calculators);
-    const forms = Object.entries(current()).map(([id, form]) => {
-      const calculator = calculators.find((each) => each.id === id);
-      const next =
-        calculator === undefined
-          ? form
-          : afterPreferenceChange(form, calculator, answers.get(id) ?? null, before, after);
-      return [id, next] as const;
-    });
+    const after = result.data;
+    const { forms, cleared } = current();
+    replace({ forms: redisplayed(forms, answers, after), cleared: redisplayed(cleared, clearedAnswers, after) });
     latest.current = after;
-    replace(Object.fromEntries(forms));
     setPreferences(after);
     return null;
   };
