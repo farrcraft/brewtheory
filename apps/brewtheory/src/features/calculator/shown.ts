@@ -1,4 +1,12 @@
-import type { Calculator, EvaluatedResult, Evaluation, LatestAnswer, ResultModel, ResultScale } from "../../commands";
+import type {
+  Calculator,
+  EvaluatedResult,
+  Evaluation,
+  LatestAnswer,
+  ResultModel,
+  ResultScale,
+  UnitOption,
+} from "../../commands";
 import {
   blockedText,
   CALCULATING_TEXT,
@@ -16,6 +24,12 @@ export type Shown =
 export interface ShownResult {
   id: string;
   label: string;
+  /** The code of its quantity kind. */
+  kind: string;
+  /** The unit it is in, which it has without a value too. */
+  unit: UnitOption | null;
+  /** The units to choose from. */
+  units: readonly UnitOption[];
   /** The model it uses, whose name is always beside it (SPEC-0002 R-18). An exact conversion has none. */
   model: ResultModel | null;
   shown: Shown;
@@ -45,7 +59,7 @@ export function shownResults(
   last: Evaluation | null,
   calculator: Calculator,
 ): ShownResult[] {
-  return calculator.outputs.map(({ id, label }) => {
+  return calculator.outputs.map(({ id, label, kind, units }) => {
     const result = last?.outputs.find((output) => output.id === id);
     const current = answer.status === "answered";
     const shown: Shown =
@@ -56,6 +70,9 @@ export function shownResults(
     return {
       id,
       label,
+      kind,
+      unit: result?.unit ?? null,
+      units,
       model: result?.model ?? null,
       shown,
       scale: current || scale === null ? scale : { ...scale, marker: null },

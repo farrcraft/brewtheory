@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef } from "react";
 import { WarningIcon } from "../../components";
 import { DetailButton } from "./DetailButton";
 import styles from "./Plate.module.css";
+import { ResultUnit } from "./ResultUnit";
 import { Scale } from "./Scale";
 import type { ShownResult } from "./shown";
 
@@ -25,7 +26,8 @@ function usePlateHeight() {
 }
 
 /** The primary result, on the screen's one plate. On a phone it stays in view while the inputs scroll (SPEC-0002 R-26). */
-export function Plate({ result: { id, label, model, shown, scale } }: { result: ShownResult }) {
+export function Plate({ result }: { result: ShownResult }) {
+  const { id, label, model, shown, scale } = result;
   const area = usePlateHeight();
   const labelId = useId();
   return (
@@ -40,12 +42,11 @@ export function Plate({ result: { id, label, model, shown, scale } }: { result: 
         </div>
         <p className={styles.reading} data-primary-result={shown.kind}>
           {shown.kind === "value" ? (
-            <>
-              <span className={styles.number}>{shown.number}</span> <span className={styles.unit}>{shown.unit}</span>
-            </>
+            <span className={styles.number}>{shown.number}</span>
           ) : (
             <span className={styles.text}>{shown.text}</span>
-          )}
+          )}{" "}
+          <ResultUnit result={result} className={styles.unit} onPlate />
         </p>
         {scale !== null && <Scale scale={scale} />}
         <div className={styles.foot}>

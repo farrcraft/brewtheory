@@ -143,13 +143,26 @@ fn change<Args: Serialize>(
     }
 }
 
-pub(super) fn with_plato(system: UnitSystem) -> UnitPreferences {
+pub(super) fn with_overrides(
+    system: UnitSystem,
+    overrides: &[(QuantityKind, Unit)],
+) -> UnitPreferences {
     let mut preferences = UnitPreferences::new(system);
-    preferences
-        .set_override(QuantityKind::Gravity, Unit::Plato)
-        .expect("gravity can be in °P");
+    for (kind, unit) in overrides {
+        preferences
+            .set_override(*kind, *unit)
+            .expect("the kind can be in this unit");
+    }
     preferences
 }
+
+pub(super) fn with_plato(system: UnitSystem) -> UnitPreferences {
+    with_overrides(system, &[PLATO])
+}
+
+const PLATO: (QuantityKind, Unit) = (QuantityKind::Gravity, Unit::Plato);
+const EBC: (QuantityKind, Unit) = (QuantityKind::Color, Unit::Ebc);
+pub(super) const GALLONS: (QuantityKind, Unit) = (QuantityKind::VolumeLarge, Unit::UsGallon);
 
 pub fn files() -> Vec<FixtureFile> {
     vec![
@@ -164,7 +177,10 @@ pub fn files() -> Vec<FixtureFile> {
 fn load_preferences() -> FixtureFile {
     let us = UnitPreferences::new(UnitSystem::Us);
     let us_plato = with_plato(UnitSystem::Us);
+    let us_two = with_overrides(UnitSystem::Us, &[PLATO, EBC]);
+    let metric = UnitPreferences::new(UnitSystem::Metric);
     let metric_plato = with_plato(UnitSystem::Metric);
+    let metric_gallons = with_overrides(UnitSystem::Metric, &[GALLONS]);
     let fixtures = [
         load("first launch in the US", None, ".", "en-US"),
         load("first launch in Germany", None, ",", "de-DE"),
@@ -173,6 +189,14 @@ fn load_preferences() -> FixtureFile {
         load(
             "stored metric and override",
             Some(&metric_plato),
+            ".",
+            "en-US",
+        ),
+        load("stored overrides", Some(&us_two), ".", "en-US"),
+        load("stored metric", Some(&metric), ".", "en-US"),
+        load(
+            "stored metric and gallons",
+            Some(&metric_gallons),
             ".",
             "en-US",
         ),
@@ -195,8 +219,15 @@ fn set_unit_system() -> FixtureFile {
     };
     let us_plato = with_plato(UnitSystem::Us);
     let metric_plato = with_plato(UnitSystem::Metric);
+    let us_two = with_overrides(UnitSystem::Us, &[PLATO, EBC]);
+    let metric_two = with_overrides(UnitSystem::Metric, &[PLATO, EBC]);
     let us = UnitPreferences::new(UnitSystem::Us);
+    let metric = UnitPreferences::new(UnitSystem::Metric);
     let fixtures = [
+        set("US to metric", &us, "metric"),
+        set("metric to US", &metric, "us"),
+        set("US to metric keeps two overrides", &us_two, "metric"),
+        set("metric to US keeps two overrides", &metric_two, "us"),
         set("US to metric keeps the override", &us_plato, "metric"),
         set("metric to US keeps the override", &metric_plato, "us"),
         set("unknown system", &us, "imperial"),
@@ -214,14 +245,19 @@ fn set_unit_override() -> FixtureFile {
         unit: &'static str,
     }
     let us = UnitPreferences::new(UnitSystem::Us);
-    let set = |name, kind, unit| {
-        change(name, &us, Args { kind, unit }, |session, store, args| {
+    let metric = UnitPreferences::new(UnitSystem::Metric);
+    let us_plato = with_plato(UnitSystem::Us);
+    let set = |name, stored: &UnitPreferences, kind, unit| {
+        change(name, stored, Args { kind, unit }, |session, store, args| {
             preferences::set_unit_override(session, store, args.kind, args.unit)
         })
     };
     let fixtures = [
-        set("gravity in °P", "gravity", "plato"),
-        set("a unit of another kind", "gravity", "SRM"),
+        set("gravity in °P", &us, "gravity", "plato"),
+        set("color in EBC too", &us_plato, "color", "EBC"),
+        set("temperature in °C", &us, "temperature", "C"),
+        set("batch volume in gallons", &metric, "volume_large", "gal"),
+        set("a unit of another kind", &us, "gravity", "SRM"),
     ];
     FixtureFile::new(
         "commands/preferences/fixtures/set-unit-override.json",
@@ -249,14 +285,20 @@ fn clear_unit_override() -> FixtureFile {
 fn reset_unit_overrides() -> FixtureFile {
     #[derive(Serialize)]
     struct Args {}
-    let fixture = change(
-        "with an override",
-        &with_plato(UnitSystem::Us),
-        Args {},
-        |session, store, Args {}| preferences::reset_unit_overrides(session, store),
-    );
+    let reset = |name, stored: &UnitPreferences| {
+        change(name, stored, Args {}, |session, store, Args {}| {
+            preferences::reset_unit_overrides(session, store)
+        })
+    };
+    let fixtures = [
+        reset("with an override", &with_plato(UnitSystem::Us)),
+        reset(
+            "with two overrides",
+            &with_overrides(UnitSystem::Us, &[PLATO, EBC]),
+        ),
+    ];
     FixtureFile::new(
         "commands/preferences/fixtures/reset-unit-overrides.json",
-        &[fixture],
+        &fixtures,
     )
 }

@@ -1,8 +1,6 @@
-import { useRef, useState } from "react";
-import { useCommands, type CommandResult, type ErrorDto } from "../../commands";
-import { Button, Message, RadioRows } from "../../components";
-import { commandErrorText, modelStatusText } from "../../messages";
-import styles from "./FormulaDetail.module.css";
+import { useCommands, type CommandResult } from "../../commands";
+import { Choice } from "../../components";
+import { modelStatusText } from "../../messages";
 
 interface ModelChoiceProps {
   calculator: string;
@@ -23,63 +21,44 @@ interface ModelChoiceProps {
 export function ModelChoice(props: ModelChoiceProps) {
   const { calculator, result, models, chosen, brewersDefault, onChoose, onDefaultChange } = props;
   const { calculators } = useCommands();
-  const [error, setError] = useState<ErrorDto | null>(null);
-  const status = useRef<HTMLParagraphElement>(null);
 
   const nameOf = (id: string | null) => models.find((model) => model.id === id)?.name ?? null;
   const recommended = models[0]?.id;
   if (recommended === undefined || models.length < 2) return null;
 
-  const choose = (model: string) => {
-    setError(null);
-    onChoose(model);
-  };
   const changeDefault = async (command: Promise<CommandResult<null>>) => {
     const answer = await command;
-    if (answer.status === "error") {
-      setError(answer.error);
-      return;
-    }
-    setError(null);
-    // The button that was pressed goes away, and focus would go with it.
-    status.current?.focus();
+    if (answer.status === "error") return answer.error;
     onDefaultChange();
+    return null;
+  };
+  const use = {
+    label: "Use this model by default",
+    run: () => changeDefault(calculators.setDefaultModel(calculator, result, chosen)),
+  };
+  const reset = {
+    label: "Reset to recommended model",
+    run: () => {
+      // Also for the current calculation, whatever was chosen for it.
+      onChoose(recommended);
+      return changeDefault(calculators.resetDefaultModel(calculator, result));
+    },
   };
 
   return (
-    <div className={styles.choice}>
-      <RadioRows
-        legend="Choose a model"
-        options={models.map(({ id, name }) => ({ id, label: name }))}
-        value={chosen}
-        onChange={choose}
-      />
-      <p className={styles.text} ref={status} tabIndex={-1} role="status">
-        {modelStatusText(nameOf(chosen) ?? "", chosen === recommended, nameOf(brewersDefault))}
-      </p>
-      {error !== null && <Message kind="error">{commandErrorText(error)}</Message>}
-      {chosen !== recommended && chosen !== brewersDefault && (
-        <Button
-          key="use"
-          onClick={() => {
-            void changeDefault(calculators.setDefaultModel(calculator, result, chosen));
-          }}
-        >
-          Use this model by default
-        </Button>
-      )}
-      {brewersDefault !== null && brewersDefault !== recommended && (
-        <Button
-          key="reset"
-          onClick={() => {
-            // Also for the current calculation, whatever was chosen for it.
-            choose(recommended);
-            void changeDefault(calculators.resetDefaultModel(calculator, result));
-          }}
-        >
-          Reset to recommended model
-        </Button>
-      )}
-    </div>
+    <Choice
+      legend="Choose a model"
+      options={models.map(({ id, name }) => ({ id, label: name }))}
+      value={chosen}
+      onChoose={(model) => {
+        onChoose(model);
+        return Promise.resolve(null);
+      }}
+      status={modelStatusText(nameOf(chosen) ?? "", chosen === recommended, nameOf(brewersDefault))}
+      actions={[
+        ...(chosen !== recommended && chosen !== brewersDefault ? [use] : []),
+        ...(brewersDefault !== null && brewersDefault !== recommended ? [reset] : []),
+      ]}
+    />
   );
 }

@@ -58,13 +58,3 @@
   min-width: 0;
   margin: 0;
 }
-
-.choice {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-3);
-}
-
-.choice > fieldset {
-  justify-self: stretch;
-}

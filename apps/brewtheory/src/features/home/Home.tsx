@@ -14,7 +14,7 @@ export function Home({ groups, version }: HomeProps) {
   const { open } = useNavigation();
   return (
     <div className={styles.home}>
-      <ScreenHeader />
+      <ScreenHeader opensUnits />
       {groups.map((group) => (
         <section key={group.name}>
           <h2>{group.name}</h2>

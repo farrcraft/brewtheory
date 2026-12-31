@@ -114,6 +114,18 @@
   }
 }
 
+/* With large text on a phone, the unit and the button don't fit beside each other. This is the plate's own width. */
+@container (width < 12rem) {
+  .plate > .reading {
+    grid-column: 1 / -1;
+  }
+
+  .detail {
+    grid-area: auto / 1 / auto / -1;
+    justify-self: start;
+  }
+}
+
 /* Beside the inputs, the whole column of results sticks instead (CalculatorScreen.module.css). */
 @container (width >= 40rem) {
   .area {

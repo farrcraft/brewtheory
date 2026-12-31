@@ -3,7 +3,7 @@ id: PLAN-0004
 title: Calculator shell, result scale, and unit screens
 status: approved
 created: 2026-12-24
-updated: 2026-12-27
+updated: 2026-12-29
 spec: SPEC-0002
 milestone: M1
 adrs: [ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0010, ADR-0011]
@@ -293,7 +293,7 @@ text-size and viewport work.
   calculator redisplays after a preference change.
 - **Verification:** component tests; E2E for the switch there and back, overrides, the way back to the same inputs, and a German
   locale, with the network blocked; the ergonomics helper
-- [ ] done (PR: #…)
+- [x] done (PR: #77)
 
 ### T14: Restore and Clear
 - **ACs:** SPEC-0002/AC-12, AC-13, AC-31, AC-32
@@ -662,6 +662,22 @@ WebView 83, in the real app. An Android 7 emulator (the oldest version we suppor
   - A reload keeps the sheet open, because it is in the history entry.
   - `testing.tsx` in the calculator feature opens a calculator in component tests, and T13 and T14 can use it. The evaluation fixtures
     take 149 KB now.
+- 2026-12-29: T13: the Units screen, and a unit switch on every field and result that has more than one unit. What to know:
+  - **`usePreferences` in `src/session/`** holds the preferences, and its `change` runs a command that changes them. It first asks the core
+    what each open form holds, because a typed text is read in the preferred unit, which is about to change. Every calculator
+    screen evaluates again when the preferences change.
+  - **Only quantities whose preferred unit changes are touched.** What was typed is then held, so "1.050" SG shows as "12.4" °P. One-off
+    switches of those quantities end, so that every such field shows the new unit (SPEC-0001 AC-31).
+  - **A text without a valid value is read in the new unit** after a change of the preferences too, as open question 4 decides for a switch.
+  - **`withFieldUnit` ignores a switch while the core's last answer is about an earlier text.** Otherwise the number would be read in the wrong
+    unit. A brewer can't be that quick, because the switch is in a sheet.
+  - **A result keeps its unit button without a value,** because the numbers on its scale are in that unit.
+  - **Choosing a unit on the Units screen always counts as the brewer's own choice,** also if it is the system's default. "Use the US default"
+    in the same sheet ends that.
+  - `Choice` in `src/components/` is the radio rows with a status, an error, and actions. The model choice uses it too.
+  - For T14: a restored input can be held with an error. A unit switch then reads its text in the new unit.
+  - For T15: home's header has only Units so far.
+  - The evaluation fixtures take 187 KB now.
 
 ## Retro (on completion)
 n/a until the plan is done.

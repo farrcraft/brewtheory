@@ -1,20 +1,10 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { CommandClient } from "../../commands";
 import { NavigationProvider } from "../../navigation";
 import { extract, field, openCalculator, temperature, type } from "./testing";
 import { DetailButton } from "./DetailButton";
 import { FormulaDetail } from "./FormulaDetail";
-
-// jsdom has no modal dialogs. e2e/formula.spec.ts tests the real ones.
-beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = function () {
-    this.open = true;
-  };
-  HTMLDialogElement.prototype.close = function () {
-    this.open = false;
-  };
-});
 
 const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 const sheet = () => screen.getByRole("dialog", { name: "How is this calculated?" });
@@ -80,7 +70,16 @@ describe("the formula detail", () => {
 
   it("says that a conversion is exact when it has no model", () => {
     const shown = { kind: "value", number: "5.28", unit: "gal", warnings: [] } as const;
-    const result = { id: "volume", label: "Volume", model: null, shown: { ...shown, warnings: [] }, scale: null };
+    const result = {
+      id: "volume",
+      label: "Volume",
+      model: null,
+      shown: { ...shown, warnings: [] },
+      kind: "volume_large",
+      unit: null,
+      units: [],
+      scale: null,
+    };
     render(
       <NavigationProvider>
         <DetailButton result="volume" label="Volume" />

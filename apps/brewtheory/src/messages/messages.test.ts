@@ -3,10 +3,13 @@ import {
   blockedText,
   commandErrorText,
   fieldErrorText,
+  kindLabel,
   missingText,
   noteText,
   rangeText,
   resultErrorText,
+  systemStatusText,
+  UNIT_SYSTEMS,
   warningText,
 } from ".";
 import { NO_FIXTURE_CODE } from "../commands";
@@ -52,6 +55,25 @@ describe("every code of the core has a text", () => {
   it("covers every place", () => {
     expect(new Set(codes.map(({ place }) => place))).toEqual(
       new Set(["field", "result", "command", "warning", "note"]),
+    );
+  });
+});
+
+describe("the unit choices", () => {
+  const recorded = mockFixtures.preferences.loadPreferences.flatMap(({ ok }) => ok ?? []);
+
+  it("name every quantity kind and unit system of the core", () => {
+    const kinds = new Set(recorded.flatMap((preferences) => preferences.kinds.map(({ kind }) => kind)));
+    expect(kinds.size).toBeGreaterThan(0);
+    for (const kind of kinds) expect(kindLabel(kind)).not.toBe(kind);
+    const systems = new Set(recorded.map(({ system }) => system));
+    expect(new Set(UNIT_SYSTEMS.map(({ id }) => id))).toEqual(systems);
+  });
+
+  it("say which quantities don't follow the system", () => {
+    expect(systemStatusText("us", [])).toBe("Everything is in its usual US unit.");
+    expect(systemStatusText("us", ["gravity", "color"])).toBe(
+      "You chose the unit for gravity and color. That stays when you switch between Metric and US.",
     );
   });
 });

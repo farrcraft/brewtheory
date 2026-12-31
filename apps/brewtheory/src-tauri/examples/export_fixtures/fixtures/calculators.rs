@@ -7,12 +7,12 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use brewtheory_lib::calculators::{self, CalculatorsStore, EvaluationDto, FormDto};
 use brewtheory_lib::registry;
-use bt_units::{UnitPreferences, UnitSystem};
+use bt_units::{QuantityKind, Unit, UnitPreferences, UnitSystem};
 use serde::Serialize;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
-use super::preferences::{Bench, Document, with_plato};
+use super::preferences::{Bench, Document, GALLONS, with_overrides, with_plato};
 use super::{Answer, FixtureFile};
 
 pub fn files() -> Vec<FixtureFile> {
@@ -135,6 +135,16 @@ impl Recorder {
         }
     }
 
+    /// Switches the fields' units, with a valid number and with one that is only valid in the new unit.
+    fn switch_units(&mut self) {
+        self.record("volume \"5\"", A, volume("5"), json!({}));
+        let switched = held("gravity", 1.05, "sg", Some("plato"));
+        self.record("gravity switched to °P", A, switched, json!({}));
+        self.record("gravity \"12\"", A, gravity("12"), json!({}));
+        let read_again = json!({ "gravity": { "entry": { "typed": "12" }, "unit": "plato" } });
+        self.record("gravity \"12\" in °P", A, read_again, json!({}));
+    }
+
     /// Chooses each model in the formula detail, with and without a result.
     fn switch_models(&mut self) {
         for model in ["steep", "gentle"] {
@@ -152,14 +162,31 @@ fn gravity(text: &str) -> Value {
     json!({ "gravity": { "entry": { "typed": text } } })
 }
 
+fn volume(text: &str) -> Value {
+    json!({ "volume": { "entry": { "typed": text } } })
+}
+
+/// The one input `id`, holding a quantity, and switched to `shown_in` or else in its preferred unit.
+fn held(id: &str, value: f64, unit: &str, shown_in: Option<&str>) -> Value {
+    json!({ id: { "entry": { "held": { "value": value, "unit": unit } }, "unit": shown_in } })
+}
+
 const A: &str = "reference_a";
 const B: &str = "reference_b";
 
 fn evaluate_calculator() -> FixtureFile {
-    let fixtures: Vec<Fixture> = [us(), us_with_model(), us_with_plato(), metric(), german()]
-        .into_iter()
-        .flat_map(|recorder| recorder.fixtures)
-        .collect();
+    let fixtures: Vec<Fixture> = [
+        us(),
+        us_with_model(),
+        us_with_plato(),
+        us_with_celsius(),
+        metric(),
+        metric_with_gallons(),
+        german(),
+    ]
+    .into_iter()
+    .flat_map(|recorder| recorder.fixtures)
+    .collect();
     FixtureFile::new(
         "commands/calculators/fixtures/evaluate-calculator.json",
         &fixtures,
@@ -190,12 +217,11 @@ fn us() -> Recorder {
         json!({ "volume": { "entry": { "typed": "-1" } }, "gravity": { "entry": { "typed": "1.050" } } }),
         json!({}),
     );
-    us.record(
-        "result in °C",
-        A,
-        gravity("1.050"),
-        json!({ "temperature": { "unit": "C" } }),
-    );
+    for unit in ["C", "F"] {
+        let output = json!({ "temperature": { "unit": unit } });
+        us.record(&format!("result in °{unit}"), A, gravity("1.050"), output);
+    }
+    us.switch_units();
     us.switch_models();
     us.record(
         "fields switched to other units",
@@ -213,6 +239,15 @@ fn us() -> Recorder {
         json!({ "gravity": { "entry": { "typed": "1.050" }, "unit": "xyz" } }),
         json!({}),
     );
+    us
+}
+
+/// A brewer who has chosen °C for temperatures.
+fn us_with_celsius() -> Recorder {
+    let celsius = (QuantityKind::Temperature, Unit::Celsius);
+    let preferences = with_overrides(UnitSystem::Us, &[celsius]);
+    let mut us = Recorder::new("US with °C", &preferences, ".", "en-US");
+    us.record("gravity \"1.050\"", A, gravity("1.050"), json!({}));
     us
 }
 
@@ -243,6 +278,25 @@ fn metric() -> Recorder {
     let mut metric = Recorder::new("Metric", &preferences, ".", "en-US");
     metric.record("untouched", A, json!({}), json!({}));
     metric.record("held gravity", A, held_gravity(), json!({}));
+    metric.record("gravity \"1.050\"", A, gravity("1.050"), json!({}));
+    let gallons = held("volume", 5.0, "gal", None);
+    metric.record("volume held in gallons", A, gallons, json!({}));
+    metric.record("volume \"18.93\"", A, volume("18.93"), json!({}));
+    for unit in ["gal", "l"] {
+        let name = format!("volume switched to {unit}");
+        let switched = held("volume", 18.93, "l", Some(unit));
+        metric.record(&name, A, switched, json!({}));
+    }
+    metric
+}
+
+/// A brewer who has chosen gallons for batch volumes.
+fn metric_with_gallons() -> Recorder {
+    let preferences = with_overrides(UnitSystem::Metric, &[GALLONS]);
+    let mut metric = Recorder::new("Metric with gallons", &preferences, ".", "en-US");
+    metric.record("untouched", A, json!({}), json!({}));
+    let volume = held("volume", 18.93, "l", None);
+    metric.record("held volume", A, volume, json!({}));
     metric
 }
 
@@ -251,10 +305,12 @@ fn german() -> Recorder {
     let mut german = Recorder::new("Germany", &preferences, ",", "de-DE");
     german.record("untouched", A, json!({}), json!({}));
     german.type_gravity(A, &["1,050"]);
+    let switched = held("gravity", 1.05, "sg", Some("plato"));
+    german.record("gravity switched to °P", A, switched, json!({}));
     german
 }
 
 /// The same quantity on every device, which each one shows in its own unit.
 fn held_gravity() -> Value {
-    json!({ "gravity": { "entry": { "held": { "value": 1.05, "unit": "sg" } } } })
+    held("gravity", 1.05, "sg", None)
 }

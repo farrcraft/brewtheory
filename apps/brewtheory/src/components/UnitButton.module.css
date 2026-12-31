@@ -1,5 +1,6 @@
 .unitButton {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
@@ -21,4 +22,25 @@
 
 .unitButton:is(:hover, :active) {
   border-color: var(--enamel-deep);
+}
+
+/* The plate is cobalt in both appearances. Its height matters, so the button is no higher than it has to be, and ends where the
+   number's line does instead of making the line higher. */
+.unitButton[data-on-plate] {
+  align-self: flex-end;
+  min-width: var(--target);
+  min-height: var(--target);
+  padding-block: var(--space-1);
+  border-color: var(--on-plate-soft);
+  background: transparent;
+  color: var(--on-plate);
+}
+
+.unitButton[data-on-plate]:is(:hover, :active) {
+  border-color: var(--on-plate);
+  text-decoration: underline;
+}
+
+.unitButton[data-on-plate]:focus-visible {
+  outline-color: var(--on-plate);
 }

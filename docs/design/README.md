@@ -128,9 +128,10 @@ run `pnpm --filter brewtheory gallery` and open <http://localhost:4174>.
 | `Button` | An action in words. `primary` is the one a screen or sheet is for, and `plate` is for the plate |
 | `IconButton` | Back and Close, whose icon stands alone |
 | `NumberField` | A number with its label, unit, help, and error. It takes the core's error and finds the text itself |
-| `UnitButton` | A unit that can be switched. It opens a sheet |
+| `UnitButton` | A unit that can be switched. It opens a sheet. `onPlate` is for the plate |
 | `NavRow` | A row that opens a screen, such as a calculator on home |
 | `RadioRows` | Picking one of a few, such as a unit or a model. The arrow keys choose too, so a choice never closes the sheet |
+| `Choice` | `RadioRows` in a sheet or on a screen, with a line that says what the choice amounts to, and actions such as making it the default |
 | `Sheet` | A formula detail or a choice. Its owner decides whether it is open |
 | `Message` | A warning or an error, with its icon |
 

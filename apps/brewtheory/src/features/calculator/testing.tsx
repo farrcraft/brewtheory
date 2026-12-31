@@ -3,9 +3,10 @@ import { CommandsProvider, type CommandClient } from "../../commands";
 import { createMockClient, mockFixtures } from "../../commands/mock";
 import { CalculatorScreen } from "./CalculatorScreen";
 import { NavigationProvider } from "../../navigation";
-import { CalculatorFormsProvider } from "../../session";
+import { CalculatorFormsProvider, PreferencesProvider } from "../../session";
 
-const calculators = mockFixtures.calculators.listCalculators[0]?.ok?.flatMap((group) => group.calculators) ?? [];
+const groups = mockFixtures.calculators.listCalculators[0]?.ok ?? [];
+const calculators = groups.flatMap((group) => group.calculators);
 
 type CalculatorsClient = CommandClient["calculators"];
 export type Evaluate = CalculatorsClient["evaluateCalculator"];
@@ -16,16 +17,19 @@ export async function openCalculator(
   replace: (mock: CalculatorsClient) => Partial<CalculatorsClient> = () => ({}),
 ) {
   const mock = createMockClient();
-  await mock.preferences.loadPreferences({ decimalSeparator: ".", language: "en-US" });
+  const preferences = await mock.preferences.loadPreferences({ decimalSeparator: ".", language: "en-US" });
   await mock.calculators.loadCalculators();
+  if (preferences.status === "error") throw new Error(preferences.error.code);
   const calculator = calculators.find((each) => each.id === id);
   if (calculator === undefined) throw new Error(`no calculator ${id}`);
   render(
     <CommandsProvider client={{ ...mock, calculators: { ...mock.calculators, ...replace(mock.calculators) } }}>
       <CalculatorFormsProvider>
-        <NavigationProvider>
-          <CalculatorScreen calculator={calculator} />
-        </NavigationProvider>
+        <PreferencesProvider initial={preferences.data} groups={groups}>
+          <NavigationProvider>
+            <CalculatorScreen calculator={calculator} />
+          </NavigationProvider>
+        </PreferencesProvider>
       </CalculatorFormsProvider>
     </CommandsProvider>,
   );

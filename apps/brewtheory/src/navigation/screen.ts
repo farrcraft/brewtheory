@@ -1,7 +1,8 @@
 /** The app's screens. A new one is added here, with its path below. */
-export type Screen = { name: "home" } | { name: "calculator"; id: string };
+export type Screen = { name: "home" } | { name: "calculator"; id: string } | { name: "units" };
 
 const HOME: Screen = { name: "home" };
+const UNITS_PATH = "/units";
 
 /** The path of a screen (ADR-0011 Decision 1). Only this module knows what paths look like. */
 export function pathOf(screen: Screen): string {
@@ -10,11 +11,14 @@ export function pathOf(screen: Screen): string {
       return "/";
     case "calculator":
       return `/calculators/${encodeURIComponent(screen.id)}`;
+    case "units":
+      return UNITS_PATH;
   }
 }
 
 /** The screen at a path. An unknown path shows home. */
 export function screenAt(path: string): Screen {
+  if (path === UNITS_PATH) return { name: "units" };
   const encoded = /^\/calculators\/([^/]+)$/.exec(path)?.[1];
   if (encoded === undefined) return HOME;
   try {
