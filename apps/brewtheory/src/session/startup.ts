@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { toCommandResult, useCommands, type CalculatorGroup, type CommandClient, type Preferences } from "../commands";
+import {
+  toCommandResult,
+  useCommands,
+  type CalculatorGroup,
+  type CommandClient,
+  type Preferences,
+  type SavedInputs,
+} from "../commands";
 import { deviceLocale } from "../locale";
 import { PREFERENCES_FAILED_TEXT } from "../messages";
 
@@ -9,6 +16,8 @@ export type Startup =
       status: "ready";
       groups: CalculatorGroup[];
       preferences: Preferences | null;
+      /** The inputs saved before, by calculator id. */
+      saved: Record<string, SavedInputs>;
       version: string | null;
       /** What couldn't be loaded, as texts. The rest of the app still works. */
       problems: string[];
@@ -32,6 +41,7 @@ async function load(commands: CommandClient): Promise<Startup> {
     status: "ready",
     groups: list.status === "ok" ? list.data : [],
     preferences: preferences.status === "ok" ? preferences.data : null,
+    saved: saved.status === "ok" ? saved.data : {},
     version: info.status === "ok" ? info.data.version : null,
     problems,
   };

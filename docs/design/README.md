@@ -135,6 +135,10 @@ run `pnpm --filter brewtheory gallery` and open <http://localhost:4174>.
 | `Sheet` | A formula detail or a choice. Its owner decides whether it is open |
 | `Message` | A warning or an error, with its icon |
 
+**Clear** is the last thing under the inputs, apart from the last field. The undo message appears under it and is scrolled into view. It has no
+timer: it stays until the next edit. Only the calculator needs one so far, so it isn't a shared component
+([`ClearInputs.tsx`](../../apps/brewtheory/src/features/calculator/ClearInputs.tsx)).
+
 Every screen starts with [`ScreenHeader`](../../apps/brewtheory/src/navigation/ScreenHeader.tsx), and every sheet opens through
 `useSheet`, so that back works the same everywhere ([ADR-0011](../adr/0011-ui-architecture.md)).
 

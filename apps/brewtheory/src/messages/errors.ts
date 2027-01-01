@@ -24,6 +24,9 @@ export const RESULT_ERRORS: Texts<[]> = {
   [INTERNAL_ERROR_CODE]: () => "Something went wrong with this result.",
 };
 
+/** The app keeps working without the save, so this says what it means instead of asking for something. */
+export const INPUTS_NOT_SAVED_TEXT = "Couldn't save your inputs on this device. They will be gone after a restart.";
+
 const SOMETHING_WENT_WRONG = "Something went wrong. Try again.";
 
 export const COMMAND_ERRORS: Texts<[]> = {

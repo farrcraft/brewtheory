@@ -18,13 +18,14 @@ export async function openCalculator(
 ) {
   const mock = createMockClient();
   const preferences = await mock.preferences.loadPreferences({ decimalSeparator: ".", language: "en-US" });
-  await mock.calculators.loadCalculators();
+  const saved = await mock.calculators.loadCalculators();
+  if (saved.status === "error") throw new Error(saved.error.code);
   if (preferences.status === "error") throw new Error(preferences.error.code);
   const calculator = calculators.find((each) => each.id === id);
   if (calculator === undefined) throw new Error(`no calculator ${id}`);
   render(
     <CommandsProvider client={{ ...mock, calculators: { ...mock.calculators, ...replace(mock.calculators) } }}>
-      <CalculatorFormsProvider>
+      <CalculatorFormsProvider saved={saved.data}>
         <PreferencesProvider initial={preferences.data} groups={groups}>
           <NavigationProvider>
             <CalculatorScreen calculator={calculator} />

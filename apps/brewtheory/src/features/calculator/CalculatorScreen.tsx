@@ -1,10 +1,11 @@
 import { lastAnswer, type Calculator, type CalculatorForm } from "../../commands";
 import { Message } from "../../components";
-import { commandErrorText } from "../../messages";
+import { commandErrorText, INPUTS_NOT_SAVED_TEXT } from "../../messages";
 import { ScreenHeader } from "../../navigation";
 import { withFieldUnit } from "../../session";
 import { Announcement } from "./Announcement";
 import styles from "./CalculatorScreen.module.css";
+import { ClearInputs } from "./ClearInputs";
 import { FormulaDetail } from "./FormulaDetail";
 import { InputField } from "./InputField";
 import { ModelChoice } from "./ModelChoice";
@@ -27,7 +28,7 @@ function withResultUnit(form: CalculatorForm, output: string, unit: string): Cal
 
 /** A calculator's results and inputs. The results follow every change of an input (SPEC-0002 R-7, R-9). */
 export function CalculatorScreen({ calculator }: { calculator: Calculator }) {
-  const { form, answer, change, evaluate } = useEvaluation(calculator.id);
+  const { form, answer, change, clear, undoClear, saveFailed, evaluate } = useEvaluation(calculator.id);
   const last = lastAnswer(answer);
   const [primary, ...secondary] = shownResults(answer, last, calculator);
   // Only the core knows a field's unit, so there is no field before its first answer.
@@ -59,6 +60,8 @@ export function CalculatorScreen({ calculator }: { calculator: Calculator }) {
                 onChange={change}
               />
             ))}
+            {saveFailed && <Message kind="error">{INPUTS_NOT_SAVED_TEXT}</Message>}
+            <ClearInputs onClear={clear} onUndo={undoClear} />
           </div>
           {[primary, ...secondary].map((result) => (
             <FormulaDetail key={result.id} result={result} inputs={calculator.inputs}>

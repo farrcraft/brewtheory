@@ -13,7 +13,7 @@ async function openUnits(replace: Partial<PreferencesClient> = {}, loads = true)
   const loaded = await mock.preferences.loadPreferences({ decimalSeparator: ".", language: "en-US" });
   render(
     <CommandsProvider client={{ ...mock, preferences: { ...mock.preferences, ...replace } }}>
-      <CalculatorFormsProvider>
+      <CalculatorFormsProvider saved={{}}>
         <PreferencesProvider initial={loads && loaded.status === "ok" ? loaded.data : null} groups={[]}>
           <NavigationProvider>
             <UnitsScreen />

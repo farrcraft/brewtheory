@@ -57,7 +57,7 @@ export function App() {
               ))}
             </div>
           )}
-          <CalculatorFormsProvider>
+          <CalculatorFormsProvider saved={startup.saved}>
             <PreferencesProvider initial={startup.preferences} groups={startup.groups}>
               <NavigationProvider>
                 <CurrentScreen groups={startup.groups} version={startup.version} />

@@ -55,7 +55,7 @@ test("an invalid input removes only the results that need it (SPEC-0002 AC-8, SP
   await expect(result(page, "Test temperature")).not.toContainText("158");
   await expect(result(page, "Gravity in °P")).toContainText("12.4 °P");
 
-  await page.reload();
+  await page.getByRole("button", { name: "Clear" }).click();
   await field(page, "Gravity").fill("1.05");
   await expect(result(page, "Gravity in °P")).toContainText("12.4 °P");
   await field(page, "Gravity").fill("1.0.5");

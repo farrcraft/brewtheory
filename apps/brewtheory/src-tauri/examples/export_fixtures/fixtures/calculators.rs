@@ -145,6 +145,26 @@ impl Recorder {
         self.record("gravity \"12\" in °P", A, read_again, json!({}));
     }
 
+    /// Starts again with what was saved of a form, and leaves a form that has both one-off switches (SPEC-0002 AC-13, AC-32).
+    fn restore(&mut self) {
+        self.record("held gravity", A, held_gravity(), json!({}));
+        let invalid = held("gravity", 1.35, "sg", None);
+        self.record("held gravity out of range", A, invalid, json!({}));
+        let switched = held("gravity", 1.05, "sg", Some("plato"));
+        let gentle = json!({ "temperature": { "model": "gentle" } });
+        self.record("gravity in °P, gentle chosen", A, switched, gentle);
+        let both = json!({
+            "volume": { "entry": { "typed": "" } },
+            "gravity": { "entry": { "held": { "value": 1.05, "unit": "sg" } } },
+        });
+        self.record("held gravity, volume cleared", A, both, json!({}));
+        let typed = json!({
+            "volume": { "entry": { "typed": "" } },
+            "gravity": { "entry": { "typed": "1.050" } },
+        });
+        self.record("gravity \"1.050\", volume cleared", A, typed, json!({}));
+    }
+
     /// Chooses each model in the formula detail, with and without a result.
     fn switch_models(&mut self) {
         for model in ["steep", "gentle"] {
@@ -154,6 +174,8 @@ impl Recorder {
                 let name = format!("{model} chosen, gravity \"{text}\"");
                 self.record(&name, A, gravity(text), output.clone());
             }
+            let name = format!("{model} chosen, held gravity");
+            self.record(&name, A, held_gravity(), output);
         }
     }
 }
@@ -223,6 +245,7 @@ fn us() -> Recorder {
     }
     us.switch_units();
     us.switch_models();
+    us.restore();
     us.record(
         "fields switched to other units",
         A,
@@ -257,6 +280,7 @@ fn us_with_model() -> Recorder {
     let mut us = Recorder::new("US with a default model", &preferences, ".", "en-US");
     us.set_default_model(A, "temperature", "gentle");
     us.record("untouched", A, json!({}), json!({}));
+    us.record("held gravity", A, held_gravity(), json!({}));
     for text in ["1.050", "1.140"] {
         let name = format!("gravity \"{text}\"");
         us.record(&name, A, gravity(text), json!({}));
@@ -281,6 +305,8 @@ fn metric() -> Recorder {
     metric.record("gravity \"1.050\"", A, gravity("1.050"), json!({}));
     let gallons = held("volume", 5.0, "gal", None);
     metric.record("volume held in gallons", A, gallons, json!({}));
+    let liters = held("volume", 18.93, "l", None);
+    metric.record("held volume", A, liters, json!({}));
     metric.record("volume \"18.93\"", A, volume("18.93"), json!({}));
     for unit in ["gal", "l"] {
         let name = format!("volume switched to {unit}");

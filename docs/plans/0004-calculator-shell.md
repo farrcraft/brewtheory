@@ -3,7 +3,7 @@ id: PLAN-0004
 title: Calculator shell, result scale, and unit screens
 status: approved
 created: 2026-12-24
-updated: 2026-12-29
+updated: 2026-12-31
 spec: SPEC-0002
 milestone: M1
 adrs: [ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0010, ADR-0011]
@@ -302,7 +302,7 @@ text-size and viewport work.
 - **Work:** load and save inputs, keep one-off switches in memory, and Clear with Undo for at least 10 seconds or until the next edit.
 - **Verification:** component tests with fake timers; E2E that reloads without warning, right after a keystroke; E2E with corrupt
   stored state; a restart of the real app on Windows and the Android emulator
-- [ ] done (PR: #…)
+- [x] done (PR: #78)
 
 ### T15: About and third-party licenses
 - **ACs:** SPEC-0002/AC-5
@@ -678,6 +678,19 @@ WebView 83, in the real app. An Android 7 emulator (the oldest version we suppor
   - For T14: a restored input can be held with an error. A unit switch then reads its text in the new unit.
   - For T15: home's header has only Units so far.
   - The evaluation fixtures take 187 KB now.
+- 2026-12-31: T14: inputs are saved as they are typed and restored after a restart, and every calculator has Clear with Undo. What to know:
+  - **`src/session/saved.ts`** decides what to save and when. Each answer to the form as it is now is saved, unless the same inputs are
+    saved already. If the brewer leaves the screen before the answer comes, it is still saved.
+  - **Clear also ends one-off switches of units and models,** because an untouched form is how a calculator starts. Undo brings them back.
+    R-15 says that switches last until a restart, but it also calls Clear the way to start afresh.
+  - **Undo has no timer.** It stays until the next edit, also after a visit to another screen, which R-14 allows ("at least 10 seconds").
+    A brewer who needs longer isn't cut off. It doesn't survive a restart.
+  - **A change of the preferences redisplays what was cleared too.** Otherwise Undo would read an old "1.050" in the new unit.
+  - **If saving fails, the calculator says so** and keeps working. The next answer tries again.
+  - Checked in the real app, a debug build: on Windows and on the Android 15 emulator, both inputs came back after the app was killed
+    right after the last key, and on Android also after the system's own way of ending a background app (`am kill`).
+  - A test that reloads a calculator now finds its inputs there, held instead of typed. The mock needs a fixture for that form.
+  - The evaluation fixtures take 215 KB now.
 
 ## Retro (on completion)
 n/a until the plan is done.
