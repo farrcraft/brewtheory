@@ -83,7 +83,8 @@ sentence.
 | Small | `--font-text` | `--size-small` | `--line-body` | `--weight-regular` | Help text and sources. Nothing is smaller |
 
 Only these weights are bundled: Barlow 400 and 600, and Barlow Condensed 500 and 600. Another weight or an italic would be
-faked by the browser. Set a unit smaller and lighter than its value. Don't set labels in capitals.
+faked by the browser. New font files need their version and license in
+[`third-party.json`](../../tools/repo-tools/third-party.json), which the About screen lists. Set a unit smaller and lighter than its value. Don't set labels in capitals.
 
 ## Space, size, and shape
 
@@ -129,7 +130,7 @@ run `pnpm --filter brewtheory gallery` and open <http://localhost:4174>.
 | `IconButton` | Back and Close, whose icon stands alone |
 | `NumberField` | A number with its label, unit, help, and error. It takes the core's error and finds the text itself |
 | `UnitButton` | A unit that can be switched. It opens a sheet. `onPlate` is for the plate |
-| `NavRow` | A row that opens a screen, such as a calculator on home |
+| `NavRow` | A row that opens a screen, such as a calculator on home, or a sheet, such as a license on About |
 | `RadioRows` | Picking one of a few, such as a unit or a model. The arrow keys choose too, so a choice never closes the sheet |
 | `Choice` | `RadioRows` in a sheet or on a screen, with a line that says what the choice amounts to, and actions such as making it the default |
 | `Sheet` | A formula detail or a choice. Its owner decides whether it is open |
@@ -139,7 +140,8 @@ run `pnpm --filter brewtheory gallery` and open <http://localhost:4174>.
 timer: it stays until the next edit. Only the calculator needs one so far, so it isn't a shared component
 ([`ClearInputs.tsx`](../../apps/brewtheory/src/features/calculator/ClearInputs.tsx)).
 
-Every screen starts with [`ScreenHeader`](../../apps/brewtheory/src/navigation/ScreenHeader.tsx), and every sheet opens through
+Every screen starts with [`ScreenHeader`](../../apps/brewtheory/src/navigation/ScreenHeader.tsx), whose buttons wrap under the title when
+the text is large, and every sheet opens through
 `useSheet`, so that back works the same everywhere ([ADR-0011](../adr/0011-ui-architecture.md)).
 
 **Every screen and state is checked** in [`e2e/screens.spec.ts`](../../apps/brewtheory/e2e/screens.spec.ts) with `expectErgonomic`: the

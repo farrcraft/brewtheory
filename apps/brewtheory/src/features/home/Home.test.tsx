@@ -18,7 +18,7 @@ it("lists every calculator under its group, in the given order (SPEC-0002 AC-1)"
   }));
   render(
     <NavigationProvider>
-      <Home groups={groups} version="1.2.3" />
+      <Home groups={groups} />
     </NavigationProvider>,
   );
 
@@ -31,5 +31,4 @@ it("lists every calculator under its group, in the given order (SPEC-0002 AC-1)"
     expect(rows[0]).toHaveAccessibleName(`${names[index] ?? ""} first`);
     expect(rows[1]).toHaveAccessibleDescription(`What ${names[index] ?? ""} second is for`);
   });
-  expect(screen.getByText("Version 1.2.3")).toBeInTheDocument();
 });

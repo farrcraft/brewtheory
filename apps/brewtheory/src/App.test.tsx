@@ -4,6 +4,9 @@ import { App } from "./App";
 import { CommandsProvider, type CommandClient, type CommandResult, type Locale } from "./commands";
 import { createMockClient, mockFixtures } from "./commands/mock";
 
+// The real list takes seconds to put together. The E2E tests cover it.
+vi.mock("virtual:third-party", () => ({ default: { packages: [], texts: [] } }));
+
 function renderWith(client: CommandClient) {
   return render(
     <CommandsProvider client={client}>
@@ -25,7 +28,6 @@ describe("App", () => {
     for (const { name } of calculators) {
       expect(screen.getByRole("button", { name })).toBeInTheDocument();
     }
-    expect(screen.getByText(`Version ${mockFixtures.appInfo.version}`)).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -42,6 +44,14 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { name: "Reference A" })).toHaveFocus();
     fireEvent.click(screen.getByRole("button", { name: "Home" }));
     expect(await screen.findByRole("heading", { name: "BrewTheory" })).toHaveFocus();
+  });
+
+  it("shows the core's version on the About screen", async () => {
+    renderWith(createMockClient());
+
+    fireEvent.click(await screen.findByRole("button", { name: "About" }));
+    expect(await screen.findByRole("heading", { name: "About" })).toHaveFocus();
+    expect(screen.getByText(`Version ${mockFixtures.appInfo.version}`)).toBeInTheDocument();
   });
 
   it("shows home for a calculator that doesn't exist", async () => {

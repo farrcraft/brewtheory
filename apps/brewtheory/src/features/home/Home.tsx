@@ -3,18 +3,12 @@ import { NavRow } from "../../components";
 import { ScreenHeader, useNavigation } from "../../navigation";
 import styles from "./Home.module.css";
 
-interface HomeProps {
-  groups: readonly CalculatorGroup[];
-  /** The app's version, if it is known. */
-  version: string | null;
-}
-
 /** Every calculator, by group (SPEC-0002 R-1). */
-export function Home({ groups, version }: HomeProps) {
+export function Home({ groups }: { groups: readonly CalculatorGroup[] }) {
   const { open } = useNavigation();
   return (
     <div className={styles.home}>
-      <ScreenHeader opensUnits />
+      <ScreenHeader opens={["units", "about"]} />
       {groups.map((group) => (
         <section key={group.name}>
           <h2>{group.name}</h2>
@@ -33,7 +27,6 @@ export function Home({ groups, version }: HomeProps) {
           </ul>
         </section>
       ))}
-      {version !== null && <p className={styles.version}>Version {version}</p>}
     </div>
   );
 }

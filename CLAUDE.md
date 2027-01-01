@@ -57,7 +57,8 @@ Each session plays **one role on one artifact** (draft a spec, draft an ADR, wri
 - **Docs change with the code.** Update the spec, plan checklist, and indexes in the same PR.
 - **Dependencies:** licenses must be MIT-compatible and permissive (no GPL, LGPL, or AGPL). JS versions are exact
   (`save-exact`); Rust resolves exactly through `Cargo.lock`. Lockfiles are committed. `just deps` checks licenses
-  (`deny.toml`, `tools/repo-tools/js-licenses.json`) and advisories.
+  (`deny.toml`, `tools/repo-tools/js-licenses.json`) and advisories. The About screen lists every license that ships, and the UI
+  build fails if a package has no license text: add it to `tools/repo-tools/third-party.json`.
 - **Agents push only task branches.** Commit on a task branch, then push it. Never push to `main` and never force-push;
   the owner merges.
 
@@ -78,7 +79,7 @@ PR (only Markdown, none under `.github/`) runs just its docs lint in CI, and `ma
 | `just e2e` | Playwright on Chromium and WebKit against the browser build with mocks (not part of `check`; CI runs it) |
 | `just bindings` / `just bindings-check` | Regenerate the TS bindings / fail if the committed ones are stale |
 | `just fixtures` | Regenerate the mock client's fixtures from the real commands (`just test` fails if they are stale) |
-| `just deps` | cargo-deny, core-purity bans, `pnpm audit`, JS license check |
+| `just deps` | cargo-deny, core-purity bans, `pnpm audit`, JS license check, a license text for everything that ships |
 | `just docs-lint` | Front matter, statuses, indexes, and links in `docs/` |
 | `just check` | `fmt-check` + `lint` + `test` + `bindings-check` + `deps` + `docs-lint` |
 | `just build-desktop` | Unsigned desktop build |

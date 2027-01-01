@@ -21,6 +21,11 @@ export interface InstalledPackage {
   license: string;
 }
 
+/** An installed package, and the folder of each version. */
+export interface PackageFiles extends InstalledPackage {
+  paths: string[];
+}
+
 /**
  * Whether an SPDX license expression is satisfied by the allowlist: `OR` needs one allowed side, `AND` needs both.
  * `WITH` clauses and unknown or malformed expressions must match an allowed entry exactly.
@@ -106,9 +111,10 @@ export function checkLicenses(packages: InstalledPackage[], policy: Policy): str
   return problems;
 }
 
-function installedPackages(root: string): InstalledPackage[] {
-  // pnpm is a .cmd shim on Windows, which only a shell can run. The command is a fixed string, so the shell is safe.
-  const result = spawnSync("pnpm licenses list --json", {
+/** Every installed package, or those that `filter` and `scope` select. Callers pass fixed options only, never input. */
+export function installedPackages(root: string, filter = "", scope = ""): PackageFiles[] {
+  // pnpm is a .cmd shim on Windows, which only a shell can run. The command has no input in it, so the shell is safe.
+  const result = spawnSync(`pnpm ${filter} licenses list --json ${scope}`, {
     cwd: root,
     encoding: "utf8",
     shell: true,
@@ -117,9 +123,9 @@ function installedPackages(root: string): InstalledPackage[] {
   if (result.status !== 0) {
     throw new Error(`\`pnpm licenses list\` failed:\n${result.stderr}`);
   }
-  const byLicense = JSON.parse(result.stdout) as Record<string, { name: string; versions: string[] }[]>;
+  const byLicense = JSON.parse(result.stdout) as Record<string, Omit<PackageFiles, "license">[]>;
   return Object.entries(byLicense).flatMap(([license, packages]) =>
-    packages.map(({ name, versions }) => ({ name, versions, license })),
+    packages.map(({ name, versions, paths }) => ({ name, versions, paths, license })),
   );
 }
 

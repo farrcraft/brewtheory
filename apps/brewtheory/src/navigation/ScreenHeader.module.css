@@ -1,12 +1,14 @@
+/* With large text, the buttons that don't fit beside the title go on the next line. */
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   min-height: var(--target);
 }
 
 .title {
-  flex: 1;
+  flex: 1 1 8ch;
   min-width: 0;
   overflow-wrap: anywhere;
 }

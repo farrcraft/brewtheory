@@ -68,12 +68,13 @@ bindings-check:
 fixtures:
     cargo run --quiet --locked -p {{ app }} --example export_fixtures
 
-# cargo-deny (licenses, advisories, sources, bans), core-purity bans, JS audit, JS licenses
+# cargo-deny (licenses, advisories, sources, bans), core-purity bans, JS audit, JS licenses, a license text for everything that ships
 deps:
     cargo deny check
     cargo xtask deny-core
     pnpm audit
     node tools/repo-tools/src/js-licenses.ts
+    node tools/repo-tools/src/third-party.ts
 
 # Front matter, statuses, indexes, and links in docs/
 docs-lint:

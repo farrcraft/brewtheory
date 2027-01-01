@@ -79,6 +79,8 @@ test("Undo keeps the quantity after a change of units (SPEC-0002 AC-12, SPEC-000
   await expect(plate(page)).toContainText("158.0 °F");
   await button(page, "Clear").click();
   await button(page, "Units").click();
+  // The calculator has a button of the same name, and stays until Units has loaded.
+  await expect(page.getByRole("heading", { name: "Units", level: 1 })).toBeVisible();
   await button(page, "SG, unit of Gravity").click();
   await radio(page, "°P").click();
   await expect(radio(page, "°P")).toBeChecked();

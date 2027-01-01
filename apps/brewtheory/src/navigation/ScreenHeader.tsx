@@ -4,18 +4,19 @@ import { useNavigation } from "./context";
 import styles from "./ScreenHeader.module.css";
 
 const APP_NAME = "BrewTheory";
+const LABELS = { units: "Units", about: "About" };
 
 interface ScreenHeaderProps {
   /** The screen's name, or nothing on the home screen, which has the app's. */
   title?: string;
   /** The accessible name of the button that goes back, on every screen but home. */
   back?: string;
-  /** Whether the Units screen is one tap away, as it is from home and every calculator (SPEC-0002 R-4). */
-  opensUnits?: boolean;
+  /** The screens that are one tap away: Units from home and every calculator (SPEC-0002 R-4), and About from home. */
+  opens?: readonly (keyof typeof LABELS)[];
 }
 
 /** The top of every screen. When the brewer comes to the screen, its heading takes focus and names the window. */
-export function ScreenHeader({ title, back, opensUnits = false }: ScreenHeaderProps) {
+export function ScreenHeader({ title, back, opens = [] }: ScreenHeaderProps) {
   const { goBack, moved, open } = useNavigation();
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -36,15 +37,16 @@ export function ScreenHeader({ title, back, opensUnits = false }: ScreenHeaderPr
       <h1 className={styles.title} ref={heading} tabIndex={-1}>
         {title ?? APP_NAME}
       </h1>
-      {opensUnits && (
+      {opens.map((name) => (
         <Button
+          key={name}
           onClick={() => {
-            open({ name: "units" });
+            open({ name });
           }}
         >
-          Units
+          {LABELS[name]}
         </Button>
-      )}
+      ))}
     </header>
   );
 }
