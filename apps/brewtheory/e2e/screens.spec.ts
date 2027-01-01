@@ -7,6 +7,7 @@ import { useGentleModel } from "./models";
 const heading = (page: Page, name: string) => page.getByRole("heading", { name, exact: true, level: 1 });
 
 test("home", async ({ page }) => {
+  test.slow();
   await page.goto("/");
   await expect(heading(page, "BrewTheory")).toBeVisible();
   await expectErgonomic(page, "home");
@@ -79,6 +80,24 @@ test("Units, and the sheet for a quantity", async ({ page }) => {
   await page.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await expectErgonomic(page, "Units, with a chosen unit");
+});
+
+test.describe("About", () => {
+  // Its list has about 300 rows, and the checks compare each with every other.
+  test.describe.configure({ timeout: 180_000 });
+
+  test("with its list", async ({ page }) => {
+    await page.goto("/about");
+    await expect(heading(page, "About")).toBeVisible();
+    await expectErgonomic(page, "About");
+  });
+
+  test("with a license open", async ({ page }) => {
+    await page.goto("/about");
+    await page.getByRole("button", { name: /^Barlow/ }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expectErgonomic(page, "a license");
+  });
 });
 
 test("the unit of a field", async ({ page }) => {

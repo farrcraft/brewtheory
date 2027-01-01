@@ -38,7 +38,7 @@ export function CalculatorScreen({ calculator }: { calculator: Calculator }) {
   });
   return (
     <>
-      <ScreenHeader title={calculator.name} back="Home" opensUnits />
+      <ScreenHeader title={calculator.name} back="Home" opens={["units"]} />
       {answer.status !== "loading" && primary !== undefined && (
         <div className={styles.screen}>
           <div className={styles.results}>

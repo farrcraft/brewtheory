@@ -139,6 +139,10 @@ jobs:
         with:
           tool: just@${{ env.JUST_VERSION }}
 
+      # The UI build lists the licenses of the crates in the app, which takes `cargo metadata` but compiles nothing.
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+
       - name: Install JS dependencies
         run: pnpm install --frozen-lockfile
 

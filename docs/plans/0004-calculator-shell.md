@@ -312,7 +312,7 @@ text-size and viewport work.
   fonts that ship. It runs as part of the UI build, so dependency updates don't leave a committed list stale.
 - **Verification:** tool tests, including a failure when a shipped package has no license text; component test; E2E; the
   ergonomics helper
-- [ ] done (PR: #…)
+- [x] done (PR: #79)
 
 ### Phase 4: finish
 
@@ -396,8 +396,8 @@ so reverting T7 leaves at most an unread file behind and doesn't touch the unit 
 lowered again, because no release has shipped.
 
 ## Open questions
-The owner answered 1 to 6 on 2026-12-24, when they approved the plan: each takes the recommended option. T3 added 7, which
-is open.
+The owner answered 1 to 6 on 2026-12-24, when they approved the plan: each takes the recommended option. T3 added 7 and
+T15 added 8, which are open.
 
 1. [x] **The specs disagree about one-off unit switches.** SPEC-0001 AC-31 says a switched field is back in the preferred unit
    "when the calculator is reopened or the app restarts". SPEC-0002 R-15 and AC-13 keep the switch until the app restarts.
@@ -429,6 +429,11 @@ is open.
    fault. Keeping it takes `unsafe` code in the app crate, a direct dependency on `objc2`, and a check by hand.
    **Recommended:** move the swipe to SPEC-0002's **Later** and the backlog. The home control still goes back in one tap.
    **Alternative:** try it by hand on the Mac first, and keep it if it works. This must be settled before T17.
+8. [ ] **Android's own libraries on the About screen.** The APK also contains AndroidX, Material Components, and the Kotlin libraries
+   that Gradle adds. SPEC-0002 R-5 covers them, but T15 lists only crates, npm packages, and fonts, and only Gradle knows the full
+   set. **Recommended:** before the first APK goes to anyone else, add a step to the Android build that lists them, as part of the
+   release work. **Alternative:** name the five direct dependencies by hand in `third-party.json` now, which leaves out what
+   they bring along. This must be settled before SPEC-0002 becomes `implemented` in T17.
 
 ## T3 results
 Measured on 2026-12-24 with a throwaway build. **Android:** the Pixel 9 emulator, Android 15, WebView 159, also set to
@@ -691,6 +696,17 @@ WebView 83, in the real app. An Android 7 emulator (the oldest version we suppor
     right after the last key, and on Android also after the system's own way of ending a background app (`am kill`).
   - A test that reloads a calculator now finds its inputs there, held instead of typed. The mock needs a fixture for that form.
   - The evaluation fixtures take 215 KB now.
+- 2026-12-31: T15: the About screen is in, with the licenses of 292 crates, 4 npm packages, the fonts, and Rust's standard library. What to know:
+  - **`tools/repo-tools/src/third-party.ts` makes the list during the UI build,** through a plugin in `vite.config.ts`. Every UI build now
+    needs `cargo`, also in CI's E2E job, but compiles no Rust for it. `just deps` checks the list too, so a gap shows up in `just check`.
+  - **32 crates are published without a license text.** `third-party.json` has those texts, mostly from the crates' repositories. An update that
+    adds such a crate fails the build until its text is added there. So does an entry that is no longer needed.
+  - **It is one list for all systems.** It leaves out procedural macros and build tools, which aren't in the app. Android's
+    own libraries are missing ([open question 8](#open-questions)).
+  - **The list is in About's own chunk,** 614 KB or 81 KB compressed, and isn't loaded before About is opened.
+  - **The version moved from home to About.** The Android smoke test now waits for home's About button and fails if the app says that
+    something couldn't be loaded.
+  - **The header of a screen wraps.** With text at 200 %, two buttons left no room for the title on home.
 
 ## Retro (on completion)
 n/a until the plan is done.

@@ -1,0 +1,90 @@
+{
+  "$comment": "What the About screen's license list (SPEC-0002 R-5) can't find in the packages themselves. `targets` are the systems we build for. `missingTexts` has the license texts of packages that are published without one, by repository or package name: `license` is the one we use them under, and the text comes from `source`. `bundled` is what isn't a package. Text paths are from the repository's root.",
+  "targets": [
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-apple-darwin",
+    "aarch64-apple-ios",
+    "aarch64-linux-android",
+    "armv7-linux-androideabi",
+    "i686-linux-android",
+    "x86_64-linux-android"
+  ],
+  "missingTexts": [
+    {
+      "repository": "https://github.com/madsmtm/objc2",
+      "license": "MIT",
+      "texts": ["tools/repo-tools/third-party/objc2.txt"],
+      "source": "https://github.com/madsmtm/objc2/blob/main/LICENSE-MIT.txt"
+    },
+    {
+      "repository": "https://github.com/specta-rs/specta",
+      "license": "MIT",
+      "texts": ["tools/repo-tools/third-party/specta.txt"],
+      "source": "https://github.com/specta-rs/specta/blob/main/LICENSE"
+    },
+    {
+      "repository": "https://github.com/specta-rs/tauri-specta",
+      "license": "MIT",
+      "texts": ["tools/repo-tools/third-party/tauri-specta.txt"],
+      "source": "https://github.com/specta-rs/tauri-specta/blob/main/LICENSE"
+    },
+    {
+      "repository": "https://github.com/wravery/webview2-rs",
+      "license": "MIT",
+      "texts": ["tools/repo-tools/third-party/webview2-rs.txt", "tools/repo-tools/third-party/webview2-loader.txt"],
+      "source": "https://github.com/wravery/webview2-rs/blob/main/LICENSE, and LICENSE.txt in the NuGet package Microsoft.Web.WebView2 1.0.3650.58, whose loader the crate links into the app"
+    },
+    {
+      "package": "libappindicator-sys",
+      "license": "MIT",
+      "texts": ["tools/repo-tools/third-party/libappindicator-rs.txt"],
+      "source": "https://github.com/tauri-apps/libappindicator-rs/blob/dev/LICENSE-MIT"
+    },
+    {
+      "repository": "https://github.com/servo/stylo",
+      "license": "MPL-2.0",
+      "texts": ["tools/repo-tools/third-party/mpl-2.0.txt"],
+      "source": "https://www.mozilla.org/en-US/MPL/2.0/"
+    },
+    {
+      "repository": "https://github.com/dropbox/rust-alloc-no-stdlib",
+      "license": "BSD-3-Clause",
+      "texts": ["tools/repo-tools/third-party/alloc-no-stdlib.txt"],
+      "source": "https://github.com/dropbox/rust-alloc-no-stdlib/blob/master/LICENSE"
+    },
+    {
+      "repository": "https://github.com/rust-mobile/ndk",
+      "license": "MIT",
+      "texts": ["tools/repo-tools/third-party/ndk.txt"],
+      "source": "https://github.com/rust-mobile/ndk/blob/master/LICENSE-MIT"
+    },
+    {
+      "repository": "https://github.com/rust-windowing/android-ndk-rs",
+      "license": "MIT",
+      "texts": ["tools/repo-tools/third-party/ndk.txt"],
+      "source": "https://github.com/rust-windowing/android-ndk-rs/blob/master/LICENSE-MIT"
+    },
+    {
+      "repository": "https://github.com/OpenByteDev/dlopen2",
+      "license": "MIT",
+      "texts": ["tools/repo-tools/third-party/dlopen2.txt"],
+      "source": "https://github.com/OpenByteDev/dlopen2/blob/master/LICENSE"
+    }
+  ],
+  "bundled": [
+    {
+      "name": "Barlow and Barlow Condensed (fonts)",
+      "version": "13",
+      "license": "OFL-1.1",
+      "texts": ["apps/brewtheory/src/styles/fonts/OFL.txt"],
+      "source": "https://github.com/jpt/barlow"
+    },
+    {
+      "name": "Rust standard library",
+      "license": "MIT OR Apache-2.0",
+      "texts": ["tools/repo-tools/third-party/rust.txt"],
+      "source": "https://github.com/rust-lang/rust"
+    }
+  ]
+}

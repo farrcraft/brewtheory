@@ -4,8 +4,8 @@
  * It checks that the app starts, not how it behaves. The UI checks are SPEC-0002 AC-34's.
  *
  * "The UI loaded" means the UI has called the `app_info` command and Rust has answered:
- * - Android: the UI hierarchy (`uiautomator dump`, which includes the WebView's accessibility tree) shows the
- *   "Version …" line that the UI renders from `app_info`'s answer;
+ * - Android: the UI hierarchy (`uiautomator dump`, which includes the WebView's accessibility tree) shows home's
+ *   About button, which the UI renders once its startup commands have answered, and no message that one of them failed;
  * - iOS: the unified log has the line that a debug build prints to stdout when it serves `app_info`
  *   (`UI_READY_MARKER` in the app crate). Tauri's iOS entry point forwards stdout to the unified log, so `simctl
  *   launch --stdout` sees nothing. WKWebView exposes neither its console nor its accessibility tree to a command-line
@@ -36,9 +36,9 @@ const POLL_MS = 2_000;
 /** How long the app must keep running after the UI appears. */
 const SETTLE_MS = 10_000;
 
-/** Whether a `uiautomator dump` shows the version line the UI renders once `app_info` has answered. */
+/** Whether a `uiautomator dump` shows home, and none of the "Couldn't load …" messages of `src/session/startup.ts`. */
 export function androidUiReady(dump: string): boolean {
-  return /text="Version [^"]+"/.test(dump);
+  return dump.includes('text="About"') && !/text="Couldn(?:'|&apos;|&#39;)t load /.test(dump);
 }
 
 /** The process id in `adb shell pidof` output, or `null` if the app isn't running. */
@@ -146,7 +146,7 @@ async function android(apk: string, out: string): Promise<void> {
     console.log(start.trim());
 
     let dump = "";
-    await waitFor("the UI (the version line in the UI hierarchy)", () => {
+    await waitFor("the UI (home's About button in the UI hierarchy)", () => {
       dump = run(adb, ["exec-out", "uiautomator", "dump", "/dev/tty"], false).stdout;
       return androidUiReady(dump);
     });

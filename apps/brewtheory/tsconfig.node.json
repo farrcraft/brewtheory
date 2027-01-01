@@ -10,8 +10,17 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
     "emitDeclarationOnly": true,
+    "rootDir": "../..",
     "outDir": "node_modules/.tmp/tsconfig.node"
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "e2e"]
+  "include": [
+    "vite.config.ts",
+    "playwright.config.ts",
+    "e2e",
+    "../../tools/repo-tools/src/js-licenses.ts",
+    "../../tools/repo-tools/src/third-party.ts",
+    "../../tools/repo-tools/src/third-party"
+  ]
 }

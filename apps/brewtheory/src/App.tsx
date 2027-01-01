@@ -9,6 +9,7 @@ import { CalculatorFormsProvider, PreferencesProvider, useStartup } from "./sess
 
 const CalculatorScreen = lazy(() => import("./features/calculator"));
 const UnitsScreen = lazy(() => import("./features/units"));
+const AboutScreen = lazy(() => import("./features/about"));
 
 function CurrentScreen({ groups, version }: { groups: CalculatorGroup[]; version: string | null }) {
   const { screen } = useNavigation();
@@ -19,9 +20,11 @@ function CurrentScreen({ groups, version }: { groups: CalculatorGroup[]; version
   const shown =
     screen.name === "units" ? (
       <UnitsScreen />
+    ) : screen.name === "about" ? (
+      <AboutScreen version={version} />
     ) : calculator === undefined ? (
       // Also for a calculator that doesn't exist (ADR-0011 Decision 1).
-      <Home groups={groups} version={version} />
+      <Home groups={groups} />
     ) : (
       <CalculatorScreen calculator={calculator} />
     );

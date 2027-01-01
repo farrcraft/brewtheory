@@ -22,14 +22,21 @@ describe("UI_READY_MARKER", () => {
 });
 
 describe("androidUiReady", () => {
-  test("is true once the version line is in the UI hierarchy", () => {
-    const dump = '<node text="BrewTheory" /><node text="Version 0.0.0" /><node text="Gravity to °Plato" />';
+  test("is true once home is in the UI hierarchy", () => {
+    const dump = '<node text="BrewTheory" /><node text="Units" /><node text="About" /><node text="Reference A" />';
     assert.equal(androidUiReady(dump), true);
   });
 
   test("is false while the UI is loading or blank", () => {
     assert.equal(androidUiReady('<node text="" /><node text="Loading…" />'), false);
     assert.equal(androidUiReady(""), false);
+  });
+
+  test("is false if something couldn't be loaded", () => {
+    for (const quote of ["'", "&apos;", "&#39;"]) {
+      const dump = `<node text="Couldn${quote}t load the app information." /><node text="About" />`;
+      assert.equal(androidUiReady(dump), false);
+    }
   });
 });
 

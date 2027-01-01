@@ -1,13 +1,36 @@
+import path from "node:path";
 import process from "node:process";
 import react from "@vitejs/plugin-react";
+import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+import { collectThirdParty } from "../../tools/repo-tools/src/third-party.ts";
 
 // Set by `tauri dev` when the app runs on a device (mobile) that must reach the dev server over the network.
 const host = process.env.TAURI_DEV_HOST;
 
+/**
+ * The module with the About screen's license list (SPEC-0002 R-5), made when it is first needed. The build fails if a package
+ * that ships has no license text.
+ */
+function thirdPartyPlugin(): Plugin {
+  const name = "virtual:third-party";
+  // The prefix keeps other plugins from looking for a file of that name.
+  const resolved = `\0${name}`;
+  return {
+    name: "third-party",
+    resolveId: (id) => (id === name ? resolved : undefined),
+    load(id) {
+      if (id !== resolved) return undefined;
+      const list = JSON.stringify(collectThirdParty(path.resolve(import.meta.dirname, "../..")));
+      // Engines read a long JSON string faster than the same object in JavaScript.
+      return `export default JSON.parse(${JSON.stringify(list)})`;
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), thirdPartyPlugin()],
 
   // Tauri prints Rust errors to the same terminal; don't clear them away.
   clearScreen: false,
