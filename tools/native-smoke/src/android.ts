@@ -1,0 +1,82 @@
+import os from "node:os";
+import path from "node:path";
+import process from "node:process";
+import { setTimeout as sleep } from "node:timers/promises";
+import { sdkLocation } from "../../repo-tools/src/android.ts";
+import { APP_ID, run, runToFile, type Phone } from "./phone.ts";
+
+/** From `android.text.InputType`: a number, with a decimal separator. */
+const TYPE_CLASS_MASK = 0xf;
+const TYPE_CLASS_NUMBER = 0x2;
+const TYPE_NUMBER_FLAG_DECIMAL = 0x2000;
+
+/** Why `dumpsys input_method` doesn't show an open decimal keyboard, or `null` if it does. */
+export function androidKeyboardProblem(dump: string): string | null {
+  if (!dump.includes("mInputShown=true")) return "no keyboard is open";
+  const types = [...dump.matchAll(/\binputType=0x([0-9a-f]+)/g)].map((match) => parseInt(match[1] ?? "", 16));
+  const isDecimal = types.some(
+    (type) => (type & TYPE_CLASS_MASK) === TYPE_CLASS_NUMBER && (type & TYPE_NUMBER_FLAG_DECIMAL) !== 0,
+  );
+  return isDecimal ? null : `the field asks for input types ${types.map((type) => type.toString(16)).join(", ")}`;
+}
+
+/** An Android emulator, driven through adb. Appium is only the way into the webview. */
+export function androidPhone(): Phone {
+  const sdk = sdkLocation(process.env, process.platform, os.homedir());
+  const adb = path.join(sdk, "platform-tools", "adb");
+  const shell = (...args: string[]) => run(adb, ["shell", ...args]);
+  const isRunning = () => run(adb, ["shell", "pidof", APP_ID], false).trim() !== "";
+  return {
+    capabilities: {
+      platformName: "Android",
+      "appium:automationName": "UiAutomator2",
+      "appium:appPackage": APP_ID,
+      "appium:appActivity": ".MainActivity",
+      "appium:autoLaunch": false,
+      "appium:noReset": true,
+      // The app ends and starts again during the test, and its webview with it.
+      "appium:recreateChromeDriverSessions": true,
+      "appium:newCommandTimeout": 300,
+    },
+    environment: { ANDROID_HOME: sdk },
+    largeText: { textScale: 2 },
+    reset: () => {
+      shell("pm", "clear", APP_ID);
+    },
+    launch: () => {
+      shell("am", "start", "-W", "-n", `${APP_ID}/.MainActivity`);
+    },
+    endBySystem: async () => {
+      // `am kill` ends only what is in the background, as the system does.
+      shell("input", "keyevent", "KEYCODE_HOME");
+      for (let attempt = 0; attempt < 15; attempt++) {
+        await sleep(1_000);
+        shell("am", "kill", APP_ID);
+        if (!isRunning()) return;
+      }
+      throw new Error("the system didn't end the app in the background");
+    },
+    setLargeText: (isLarge) => {
+      shell("settings", "put", "system", "font_scale", isLarge ? "2.0" : "1.0");
+    },
+    tap: (_session, { x, y }, pixelRatio) => {
+      shell("input", "tap", String(Math.round(x * pixelRatio)), String(Math.round(y * pixelRatio)));
+      return Promise.resolve();
+    },
+    type: (_session, text) => {
+      shell("input", "text", text);
+      return Promise.resolve();
+    },
+    decimalKeyboardProblem: () => Promise.resolve(androidKeyboardProblem(shell("dumpsys", "input_method"))),
+    back: () => {
+      shell("input", "keyevent", "KEYCODE_BACK");
+    },
+    isInFront: () =>
+      /(?:topResumedActivity|mResumedActivity)=.*$/m
+        .exec(shell("dumpsys", "activity", "activities"))?.[0]
+        .includes(APP_ID) ?? false,
+    screenshot: (file) => {
+      runToFile(adb, ["exec-out", "screencap", "-p"], file);
+    },
+  };
+}

@@ -113,7 +113,7 @@
 }
 
 /* The keyboard is open. The value needs the space more (SPEC-0002 R-43). */
-@container (height < 30rem) {
+@container (height < 39rem) {
   .scale {
     margin-block: 0;
   }

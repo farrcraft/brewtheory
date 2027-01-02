@@ -1,0 +1,8 @@
+{
+  "extends": "../repo-tools/tsconfig.json",
+  "compilerOptions": {
+    /* src/page.ts runs in the app's webview. */
+    "lib": ["ES2024", "DOM", "DOM.Iterable"]
+  },
+  "include": ["src"]
+}

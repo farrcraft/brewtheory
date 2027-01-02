@@ -111,7 +111,10 @@ export function checkLicenses(packages: InstalledPackage[], policy: Policy): str
   return problems;
 }
 
-/** Every installed package, or those that `filter` and `scope` select. Callers pass fixed options only, never input. */
+/**
+ * The installed packages of the workspace's root, or of the packages that `filter` selects (`--recursive` is all of them), within
+ * `scope`. Callers pass fixed options only, never input.
+ */
 export function installedPackages(root: string, filter = "", scope = ""): PackageFiles[] {
   // pnpm is a .cmd shim on Windows, which only a shell can run. The command has no input in it, so the shell is safe.
   const result = spawnSync(`pnpm ${filter} licenses list --json ${scope}`, {
@@ -133,7 +136,7 @@ function main(): void {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const root = path.resolve(here, "../../..");
   const policy = JSON.parse(readFileSync(path.join(here, "../js-licenses.json"), "utf8")) as Policy;
-  const packages = installedPackages(root);
+  const packages = installedPackages(root, "--recursive");
   const problems = checkLicenses(packages, policy);
   for (const problem of problems) {
     console.error(`error: ${problem}`);

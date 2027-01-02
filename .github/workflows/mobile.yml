@@ -1,6 +1,7 @@
 # Mobile builds and launch smoke (ADR-0005 Decision 7, PLAN-0002 T6): an unsigned debug Android APK and iOS simulator
 # app, each installed on an emulator or simulator, launched, and checked to still be running after its UI loads
-# (tools/repo-tools/src/mobile-smoke.ts). It runs on pushes to main that touch the app (ADR-0007), nightly, and by hand.
+# (tools/repo-tools/src/mobile-smoke.ts). Then Appium uses the app there (tools/native-smoke, SPEC-0002 AC-34).
+# It runs on pushes to main that touch the app (ADR-0007), nightly, and by hand.
 # It doesn't run on PRs and isn't a required check: emulators are slow and can be flaky.
 name: mobile
 
@@ -50,7 +51,7 @@ jobs:
             echo "app=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          pattern='^(apps/|crates/|Cargo\.(toml|lock)$|package\.json$|pnpm-(lock|workspace)\.yaml$|\.npmrc$|rust-toolchain\.toml$|\.node-version$|justfile$|tools/repo-tools/(src/)?(third-party|js-licenses\.ts$)|tools/repo-tools/src/mobile-smoke\.ts$|\.github/workflows/mobile\.yml$)'
+          pattern='^(apps/|crates/|Cargo\.(toml|lock)$|package\.json$|pnpm-(lock|workspace)\.yaml$|\.npmrc$|rust-toolchain\.toml$|\.node-version$|justfile$|tools/repo-tools/(src/)?(third-party|js-licenses\.ts$)|tools/repo-tools/src/mobile-smoke\.ts$|tools/native-smoke/|\.github/workflows/mobile\.yml$)'
           if git diff --name-only --no-renames "$BEFORE" HEAD | grep -qE "$pattern"; then
             echo "app=true" >> "$GITHUB_OUTPUT"
           else
@@ -119,7 +120,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       # An emulator that fails to boot is retried once (PLAN-0002 risks). A crash on launch fails both attempts.
-      - name: Launch smoke
+      - name: Launch and native smoke
         id: smoke
         continue-on-error: true
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
@@ -130,8 +131,11 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: node tools/repo-tools/src/mobile-smoke.ts android --apk "$APK" --out mobile-smoke/android
-      - name: Launch smoke (retry)
+          # Each line runs by itself, and the first failure ends the step.
+          script: |
+            node tools/repo-tools/src/mobile-smoke.ts android --apk "$APK" --out mobile-smoke/android
+            node tools/native-smoke/src/main.ts android --out native-smoke/android
+      - name: Launch and native smoke (retry)
         if: steps.smoke.outcome == 'failure'
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
@@ -141,9 +145,12 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: node tools/repo-tools/src/mobile-smoke.ts android --apk "$APK" --out mobile-smoke/android-retry
+          # Each line runs by itself, and the first failure ends the step.
+          script: |
+            node tools/repo-tools/src/mobile-smoke.ts android --apk "$APK" --out mobile-smoke/android-retry
+            node tools/native-smoke/src/main.ts android --out native-smoke/android-retry
 
-      - name: Upload the APK, screenshot, and logs
+      - name: Upload the APK, screenshots, and logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -151,6 +158,7 @@ jobs:
           path: |
             ${{ env.APK }}
             mobile-smoke/
+            native-smoke/
           if-no-files-found: warn
           retention-days: 14
 
@@ -196,7 +204,21 @@ jobs:
           node tools/repo-tools/src/mobile-smoke.ts ios --device "$IOS_SIMULATOR" \
             --app apps/brewtheory/src-tauri/gen/apple/build/arm64-sim/BrewTheory.app --out mobile-smoke/ios
 
-      - name: Upload the simulator app, screenshot, and logs
+      # Building WebDriverAgent, Appium's helper on the simulator, took 8 to 10 minutes (PLAN-0004, T3 results). Its release
+      # has one that is built.
+      - name: Download WebDriverAgent
+        working-directory: tools/native-smoke
+        run: |
+          node node_modules/appium/index.js driver run xcuitest download-wda -- \
+            --kind=sim --platform=ios --outdir="$RUNNER_TEMP/wda"
+          wda=$(find "$RUNNER_TEMP/wda" -name 'WebDriverAgentRunner-Runner.app' | head -n 1)
+          [ -n "$wda" ] || { echo "no WebDriverAgent was downloaded"; exit 1; }
+          echo "WDA=$wda" >> "$GITHUB_ENV"
+
+      - name: Native smoke
+        run: node tools/native-smoke/src/main.ts ios --device "$IOS_SIMULATOR" --wda "$WDA" --out native-smoke/ios
+
+      - name: Upload the simulator app, screenshots, and logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -204,5 +226,6 @@ jobs:
           path: |
             apps/brewtheory/src-tauri/gen/apple/build/arm64-sim/BrewTheory.app
             mobile-smoke/
+            native-smoke/
           if-no-files-found: warn
           retention-days: 14

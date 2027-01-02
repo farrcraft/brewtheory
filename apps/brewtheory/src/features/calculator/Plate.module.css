@@ -88,7 +88,8 @@
   overflow-wrap: anywhere;
 }
 
-@container (height < 30rem) {
+/* A full plate sticks only from twice its own height, about 38 rem. Below that the small one does (Plate.tsx). */
+@container (height < 39rem) {
   .plate {
     --reading: calc(var(--size-reading) / 2);
     display: grid;

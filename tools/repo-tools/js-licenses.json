@@ -28,6 +28,31 @@
       "package": "caniuse-lite",
       "license": "CC-BY-4.0",
       "reason": "Browser-support data, not code; attribution-only. Dev-only: browserslist under the React hooks ESLint plugin; not shipped in the app."
+    },
+    {
+      "package": "lru-cache",
+      "license": "BlueOak-1.0.0",
+      "reason": "Permissive and OSI-approved (no copyleft). Dev-only: a cache under jsdom and Appium; not shipped in the app."
+    },
+    {
+      "package": "isexe",
+      "license": "BlueOak-1.0.0",
+      "reason": "Permissive and OSI-approved (no copyleft). Dev-only: under Appium; not shipped in the app."
+    },
+    {
+      "package": "argparse",
+      "license": "PSF-2.0",
+      "reason": "Permissive (Python's license, no copyleft). Dev-only: Appium's command line; not shipped in the app."
+    },
+    {
+      "package": "truncate-utf8-bytes",
+      "license": "WTFPL",
+      "reason": "Permissive, without conditions. Dev-only: under Appium; not shipped in the app."
+    },
+    {
+      "package": "spdx-exceptions",
+      "license": "CC-BY-3.0",
+      "reason": "A list of license names, not code; attribution-only. Dev-only: under Appium; not shipped in the app."
     }
   ]
 }

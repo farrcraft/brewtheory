@@ -1,0 +1,44 @@
+import { spawnSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import type { Point } from "./page.ts";
+import type { Session } from "./webdriver.ts";
+
+export const APP_ID = "com.farrcraft.brewtheory";
+
+/** What the two platforms do differently. */
+export interface Phone {
+  readonly capabilities: Record<string, unknown>;
+  /** What Appium needs in its environment. */
+  readonly environment: Record<string, string>;
+  /** The webview's text size at the largest setting up to 200 %, to check that the setting has arrived (T3 results). */
+  readonly largeText: { rootFontPx: number } | { textScale: number };
+  /** Ends the app and empties what it stored. */
+  reset(): void;
+  launch(): void;
+  /** Ends the app the way the system does when it needs room. */
+  endBySystem(): Promise<void>;
+  setLargeText(isLarge: boolean): void;
+  tap(session: Session, point: Point, pixelRatio: number): Promise<void>;
+  /** Types on the open keyboard. */
+  type(session: Session, text: string): Promise<void>;
+  /** Why the open keyboard isn't a decimal one, or `null` if it is. */
+  decimalKeyboardProblem(session: Session): Promise<string | null>;
+  /** Presses the system's back button, on the platform that has one. */
+  back?(): void;
+  isInFront?(): boolean;
+  screenshot(file: string): void;
+}
+
+/** Runs a command without a shell and returns what it prints. Throws if it fails, unless `check` is false. */
+export function run(command: string, args: string[], check = true): string {
+  const { status, stdout, stderr, error } = spawnSync(command, args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  if (check && status !== 0) {
+    throw new Error(`${command} ${args.join(" ")} failed: ${error?.message ?? (stderr.trim() || stdout.trim())}`);
+  }
+  return stdout;
+}
+
+/** Runs a command whose output is a picture. */
+export function runToFile(command: string, args: string[], file: string): void {
+  writeFileSync(file, spawnSync(command, args, { maxBuffer: 64 * 1024 * 1024 }).stdout);
+}
