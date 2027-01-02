@@ -2,18 +2,19 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * SPEC-0002's ergonomics criteria, checked on whatever the page shows (AC-19 to AC-23). A test opens a screen, or brings it
+ * SPEC-0002's ergonomics criteria, checked on whatever the page shows (AC-19 to AC-23, AC-28). A test opens a screen, or brings it
  * into a state, and calls `expectErgonomic`. What these checks can't know:
  * - Which text is body text. They hold controls and the page's default to 16 px, and all other text to 14 px.
  * - Borders, focus rings, and icons. tokens.test.ts checks their colors.
  */
 
 const PHONE = { width: 360, height: 640 };
+const LANDSCAPE = { width: 640, height: 360 };
 const DESKTOP = { width: 1280, height: 800 };
 
 const SIZES = {
   phone: PHONE,
-  "phone, landscape": { width: 640, height: 360 },
+  "phone, landscape": LANDSCAPE,
   "320 px wide": { width: 320, height: 640 },
   desktop: DESKTOP,
   // Zooming a page to 200 % halves its size in CSS pixels, and changes nothing else about its layout.
@@ -162,6 +163,23 @@ function layoutProblems(): string[] {
     }
   });
   problems.push(...overlaps);
+
+  // Controls that no scrolling brings out from under something else, or into view at all.
+  const canPress = (element: Element) => {
+    // Script can scroll what the brewer can't.
+    for (let outer = element.parentElement; outer !== null; outer = outer.parentElement) {
+      if (/hidden|clip/.test(getComputedStyle(outer).overflowY)) outer.scrollTop = 0;
+    }
+    const { left, top, width, height } = element.getBoundingClientRect();
+    return element.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+  };
+  for (const element of targets) {
+    const isReachable = (["end", "center", "start"] as const).some((block) => {
+      element.scrollIntoView({ block, behavior: "instant" });
+      return canPress(element);
+    });
+    if (!isReachable) problems.push(`can't be reached: ${describe(element)}`);
+  }
   return problems;
 }
 
@@ -271,14 +289,15 @@ export async function ergonomicsProblems(page: Page): Promise<string[]> {
     await page.setViewportSize(viewport);
     add(name, await settledLayoutProblems(page));
   }
-  for (const viewport of [PHONE, DESKTOP]) {
-    await page.setViewportSize(viewport);
-    const size = viewport === PHONE ? "phone" : "desktop";
+  for (const size of ["phone", "phone, landscape", "desktop"] as const) {
+    await page.setViewportSize(SIZES[size]);
     for (const setting of TEXT_SETTINGS) {
       const undo = await enlargeText(page, setting);
       add(`${size} with ${setting} text at 200 %`, await settledLayoutProblems(page));
       await undo();
     }
+    // Turning the phone changes no color.
+    if (size === "phone, landscape") continue;
     for (const colorScheme of ["dark", "light"] as const) {
       await appearance(colorScheme);
       add(`${size}, ${colorScheme}`, [...(await accessibilityProblems(page)), ...(await primaryResultProblems(page))]);

@@ -145,6 +145,33 @@ impl Recorder {
         self.record("gravity \"12\" in °P", A, read_again, json!({}));
     }
 
+    /// Fills in the whole form, then switches a unit and the model, as the keyboard-only run does (SPEC-0002 AC-24).
+    fn fill_in_both(&mut self) {
+        let with_volume =
+            |gravity: Value| json!({ "volume": { "entry": { "typed": "5" } }, "gravity": gravity });
+        for text in ["1", "1.", "1.0", "1.05", "1.050"] {
+            let inputs = with_volume(json!({ "entry": { "typed": text } }));
+            let name = format!("volume \"5\", gravity \"{text}\"");
+            self.record(&name, A, inputs, json!({}));
+        }
+        let in_plato = with_volume(
+            json!({ "entry": { "held": { "value": 1.05, "unit": "sg" } }, "unit": "plato" }),
+        );
+        self.record(
+            "volume \"5\", gravity switched to °P",
+            A,
+            in_plato.clone(),
+            json!({}),
+        );
+        let gentle = json!({ "temperature": { "model": "gentle" } });
+        self.record(
+            "volume \"5\", gravity in °P, gentle chosen",
+            A,
+            in_plato,
+            gentle,
+        );
+    }
+
     /// Starts again with what was saved of a form, and leaves a form that has both one-off switches (SPEC-0002 AC-13, AC-32).
     fn restore(&mut self) {
         self.record("held gravity", A, held_gravity(), json!({}));
@@ -245,6 +272,7 @@ fn us() -> Recorder {
     }
     us.switch_units();
     us.switch_models();
+    us.fill_in_both();
     us.restore();
     us.record(
         "fields switched to other units",

@@ -3,6 +3,9 @@ import { ergonomicsProblems } from "./ergonomics";
 
 // The ergonomics checks themselves, on pages that break one rule each.
 
+// Each page is checked in every size and appearance, as in screens.spec.ts.
+test.describe.configure({ timeout: 90_000 });
+
 async function problemsOf(page: Page, body: string, css = ""): Promise<string[]> {
   await page.setContent(`<!doctype html>
     <html lang="en">
@@ -110,6 +113,14 @@ const BROKEN: Record<string, { body: string; css?: string; problem: RegExp }> = 
   "a field that is too low for large text": {
     body: "<input aria-label='Gravity' value='1.050' style='height: 48px; padding: 8px'>",
     problem: /^phone with Android text at 200 %: text cut off: in input "Gravity"/,
+  },
+  "a control under something else": {
+    body: "<button>Clear</button><div style='position: fixed; inset: 0; background: #fff'></div>",
+    problem: /^phone, landscape: can't be reached: button "Clear"$/,
+  },
+  "a control below a page that doesn't scroll": {
+    body: "<div style='height: 300px; overflow: hidden'><div style='height: 400px'></div><button>Clear</button></div>",
+    problem: /^phone, landscape: can't be reached: button "Clear"$/,
   },
   "large text on top of other text": {
     body: "<div style='height: 20px'>One</div><div>Two</div>",

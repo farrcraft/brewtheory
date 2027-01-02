@@ -36,7 +36,8 @@ Each session plays **one role on one artifact** (draft a spec, draft an ADR, wri
   (`unwrap`, `expect`, `panic!`, or indexing; tests are exempt). The crate manifests' lints, `crates/clippy.toml`,
   `cargo xtask check-arch` (layer direction and per-layer dependency allowlist), and `cargo xtask deny-core` enforce this.
   Don't loosen them to make code compile.
-- **All units and calculations live in Rust.** The UI never converts units or applies domain rules.
+- **All units and calculations live in Rust.** The UI never converts units or applies domain rules. ESLint's
+  `boundary/no-arithmetic` rejects arithmetic, rounding, and number parsing in it. Code that measures pixels or counts disables it with a reason.
 - **Formulas cite their sources** and state their validity ranges. Calculations have golden tests and property tests.
   `cargo xtask check-citations` (in `just lint`) requires `# Source` and `# Validity` doc sections on every public
   calculation (a `pub fn` returning `Calculated`), every `f64`/`f32` `const` or `static` in `bt-*`, and every public free

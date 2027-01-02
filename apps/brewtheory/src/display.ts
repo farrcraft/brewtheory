@@ -2,6 +2,7 @@
  * What CSS can't find out about the display by itself. Both go into custom properties, so stylesheets do the rest
  * (docs/design/README.md).
  */
+/* eslint-disable boundary/no-arithmetic -- It measures pixels and the text size, never a quantity. */
 
 /** The least height a keyboard takes. A smaller difference is rounding. */
 const KEYBOARD_MIN_PX = 50;

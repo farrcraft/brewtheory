@@ -3,7 +3,7 @@ id: PLAN-0004
 title: Calculator shell, result scale, and unit screens
 status: approved
 created: 2026-12-24
-updated: 2026-12-31
+updated: 2027-01-01
 spec: SPEC-0002
 milestone: M1
 adrs: [ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0010, ADR-0011]
@@ -324,7 +324,7 @@ text-size and viewport work.
   run; every screen with the network blocked. A lint for AC-30 that rejects rounding and number parsing (`toFixed`, `Math`,
   `parseFloat`, `Number()`) and arithmetic in the calculator and units features.
 - **Verification:** `just e2e` on both engines; lint tests with good and bad code
-- [ ] done (PR: #…)
+- [x] done (PR: #80)
 
 ### T17: Native smoke test, and close
 - **ACs:** SPEC-0002/AC-3 (Android back), AC-31 (ended by the system), AC-34
@@ -707,6 +707,20 @@ WebView 83, in the real app. An Android 7 emulator (the oldest version we suppor
   - **The version moved from home to About.** The Android smoke test now waits for home's About button and fails if the app says that
     something couldn't be loaded.
   - **The header of a screen wraps.** With text at 200 %, two buttons left no room for the title on home.
+- 2027-01-01: T16: the whole-app checks are in. They found two faults, which are fixed. What to know:
+  - **With large text, the plate could cover everything else.** With iOS's text at 200 %, as the browser tests imitate it, it was as high as a phone in landscape, and in one
+    state also as high as one in portrait. It stuck to the top, so no field could be reached. Now it sticks only while it takes at most half of
+    the screen area, and otherwise scrolls away. SPEC-0002 R-26 says that it SHOULD stay visible, so that is allowed.
+  - **WebKit drops `:focus-visible` from a radio that an arrow key moves to,** so the choice lost its focus ring. `RadioRows` now
+    notes that the keyboard is in use.
+  - **`expectErgonomic` also checks that every control can be reached** by scrolling, and isn't under something else. It checks 200 % text in
+    landscape too.
+  - **`boundary/no-arithmetic`** (`tools/repo-tools/src/ui-arithmetic.ts`) covers the whole UI, not only the calculator and units
+    features. It can't tell a quantity from a pixel, so the seven files that measure or count disable it with a reason.
+  - `e2e/keyboard.spec.ts` is the keyboard-only run, and `e2e/offline.spec.ts` visits every screen with the network blocked. A new
+    screen belongs in the second one too.
+  - **The manual screen-reader pass for AC-25 is still to do.** It needs a person with a screen reader.
+  - The evaluation fixtures take 241 KB now.
 
 ## Retro (on completion)
 n/a until the plan is done.

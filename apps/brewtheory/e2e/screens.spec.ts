@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectErgonomic } from "./ergonomics";
 import { useGentleModel } from "./models";
 
-// Every screen and state, against SPEC-0002's ergonomics criteria (AC-19 to AC-23). Add new ones here.
+// Every screen and state, against SPEC-0002's ergonomics criteria (AC-19 to AC-23, AC-28). Add new ones here.
 
 const heading = (page: Page, name: string) => page.getByRole("heading", { name, exact: true, level: 1 });
 
@@ -17,17 +17,45 @@ test.describe("a calculator", () => {
   // Each state is checked in every size and appearance, twice with axe.
   test.slow();
 
-  const STATES = { empty: null, "a result": "1.050", "a warning": "1.140", "an error": "1.350" };
+  // The mock has no answer for 1.2, so that command fails.
+  const STATES = {
+    empty: null,
+    "a result": "1.050",
+    "a warning": "1.140",
+    "a value below the scale": "0.970",
+    "an error": "1.350",
+    "a failed command": "1.2",
+  };
   for (const [state, gravity] of Object.entries(STATES)) {
     test(`with ${state}`, async ({ page }) => {
       await page.goto("/calculators/reference_a");
       if (gravity === null) await expect(page.getByText("Enter gravity").first()).toBeVisible();
       else await page.getByRole("textbox", { name: "Gravity" }).fill(gravity);
       if (state === "a warning") await expect(page.getByRole("img", { name: "Warning" })).toHaveCount(2);
-      if (state === "an error") await expect(page.getByRole("img", { name: "Error" })).toHaveCount(1);
+      if (state === "a value below the scale") await expect(page.locator("[data-marker=below]")).toHaveCount(1);
+      if (state === "an error" || state === "a failed command") {
+        await expect(page.getByRole("img", { name: "Error" })).toHaveCount(1);
+      }
       await expectErgonomic(page, `Reference A with ${state}`);
     });
   }
+});
+
+test("a calculator with one result blocked", async ({ page }) => {
+  test.slow();
+  await page.goto("/calculators/reference_a");
+  await page.getByRole("textbox", { name: "Gravity" }).fill("1.050");
+  await page.getByRole("textbox", { name: "Volume" }).fill("-1");
+  await expect(page.getByText("Check volume").first()).toBeVisible();
+  await expectErgonomic(page, "Reference A with one result blocked");
+});
+
+test("a calculator without a scale", async ({ page }) => {
+  test.slow();
+  await page.goto("/calculators/reference_b");
+  await page.getByRole("textbox", { name: "Gravity" }).fill("1.140");
+  await expect(page.getByRole("img", { name: "Warning" })).toBeVisible();
+  await expectErgonomic(page, "Reference B with a warning");
 });
 
 test("a calculator after Clear", async ({ page }) => {
@@ -61,6 +89,16 @@ test("the formula detail", async ({ page }) => {
   await expectErgonomic(page, "the formula detail, with a default model");
 });
 
+test("the formula detail without a result", async ({ page }) => {
+  test.slow();
+  await page.goto("/calculators/reference_a");
+  await page.getByRole("textbox", { name: "Gravity" }).fill("1.350");
+  await expect(page.getByRole("img", { name: "Error" })).toHaveCount(1);
+  await page.getByRole("button", { name: "How is this calculated? Test temperature" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Check gravity");
+  await expectErgonomic(page, "the formula detail without a result");
+});
+
 test("a conversion's formula detail", async ({ page }) => {
   test.slow();
   await page.goto("/calculators/reference_a");
@@ -73,6 +111,7 @@ test("Units, and the sheet for a quantity", async ({ page }) => {
   test.slow();
   await page.goto("/units");
   await expect(heading(page, "Units")).toBeVisible();
+  await expectErgonomic(page, "Units");
   await page.getByRole("button", { name: "SG, unit of Gravity" }).click();
   await page.getByRole("radio", { name: "°P" }).click();
   await expect(page.getByRole("button", { name: "Use the US default" })).toBeVisible();
@@ -108,6 +147,16 @@ test("the unit of a field", async ({ page }) => {
   await page.getByRole("radio", { name: "°P" }).click();
   await expect(page.getByRole("button", { name: "Use °P by default" })).toBeVisible();
   await expectErgonomic(page, "the unit of a field");
+});
+
+test("the unit of a result", async ({ page }) => {
+  test.slow();
+  await page.goto("/calculators/reference_a");
+  await page.getByRole("textbox", { name: "Gravity" }).fill("1.050");
+  await page.getByRole("button", { name: "°F, unit of Test temperature" }).click();
+  await page.getByRole("radio", { name: "°C" }).click();
+  await expect(page.getByRole("button", { name: "Use °C by default" })).toBeVisible();
+  await expectErgonomic(page, "the unit of a result");
 });
 
 test.describe("the screen area", () => {

@@ -24,6 +24,8 @@ enormous, everything around it is quiet, and nothing is there only for decoratio
 - **The `body` is the screen area, and it scrolls,** not the page. It ends above the on-screen keyboard and keeps out of the safe
   areas, so `position: sticky` works while the brewer types. Only something fixed to the edge of the display, such as a sheet, has
   to allow for `env(safe-area-inset-*)` itself.
+- **Something sticky must leave room for the rest,** also with large text in landscape. The plate sticks only while it takes at most half of
+  the screen area ([`Plate.tsx`](../../apps/brewtheory/src/features/calculator/Plate.tsx)).
 - **Layouts follow the size of the `body`, not the window's:** `@container (width >= 40rem)`, not `@media`. Only the `body` gets smaller when
   the keyboard opens, so `@container (height < 30rem)` is how the plate knows to shrink.
 - **Avoid the `font` shorthand** with values. It resets the tabular figures that `base.css` sets, and digits then jump while the
@@ -146,7 +148,8 @@ the text is large, and every sheet opens through
 
 **Every screen and state is checked** in [`e2e/screens.spec.ts`](../../apps/brewtheory/e2e/screens.spec.ts) with `expectErgonomic`: the
 sizes and spacing of controls, text sizes, contrast, the primary result (which it finds by `data-primary-result`), WCAG 2.2 AA,
-cut-off or overlapping text, and sideways scrolling. It covers each test size, both appearances, and 200 % text. Add a new one there.
+cut-off or overlapping text, sideways scrolling, and controls that can't be reached. It covers each test size, both appearances, and 200 %
+text. Add a new one there, and a new screen in [`e2e/offline.spec.ts`](../../apps/brewtheory/e2e/offline.spec.ts) too.
 
 ## Motion and focus
 - A scale's marker and liquid move together, in `--motion-reading`. Hover and press change color in `--motion-press`. Nothing

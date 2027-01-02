@@ -6,17 +6,27 @@ import { ResultUnit } from "./ResultUnit";
 import { Scale } from "./Scale";
 import type { ShownResult } from "./shown";
 
-/** Tells CSS how much of the screen area the plate covers, so that a field with focus is never scrolled under it. */
-function usePlateHeight() {
+/**
+ * Lets the plate stick only while it leaves half of the screen area to the rest. With large text it can be higher than a phone
+ * in landscape, and nothing under it could be reached (SPEC-0002 R-28, R-29). Also tells CSS how much it covers while it
+ * sticks, so that a field with focus is never scrolled under it.
+ */
+function useStickyPlate() {
   const area = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const element = area.current;
     if (element === null) return;
-    const { style } = document.body;
+    const { body } = document;
+    const { style } = body;
     const observer = new ResizeObserver(() => {
-      style.setProperty("--plate-height", `${String(element.offsetHeight)}px`);
+      const height = element.offsetHeight;
+      // eslint-disable-next-line boundary/no-arithmetic -- It compares heights in pixels.
+      const sticks = height * 2 <= body.clientHeight;
+      element.toggleAttribute("data-sticks", sticks);
+      style.setProperty("--plate-height", `${String(sticks ? height : 0)}px`);
     });
-    observer.observe(element);
+    // The area gets lower when the keyboard opens.
+    for (const each of [element, body]) observer.observe(each);
     return () => {
       observer.disconnect();
       style.removeProperty("--plate-height");
@@ -25,10 +35,10 @@ function usePlateHeight() {
   return area;
 }
 
-/** The primary result, on the screen's one plate. On a phone it stays in view while the inputs scroll (SPEC-0002 R-26). */
+/** The primary result, on the screen's one plate. On a phone it stays in view while the inputs scroll, if it fits (SPEC-0002 R-26). */
 export function Plate({ result }: { result: ShownResult }) {
   const { id, label, model, shown, scale } = result;
-  const area = usePlateHeight();
+  const area = useStickyPlate();
   const labelId = useId();
   return (
     <div className={styles.area} ref={area}>

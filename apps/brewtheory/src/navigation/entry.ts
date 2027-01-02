@@ -18,6 +18,7 @@ export function currentEntry(): Entry {
 
 /** Adds an entry after the current one, at `path` or else at the same one. */
 export function pushEntry(sheet: string | null, path?: string): void {
+  // eslint-disable-next-line boundary/no-arithmetic -- It counts history entries.
   const entry: Entry = { depth: currentEntry().depth + 1, sheet };
   window.history.pushState(entry, "", path);
 }
