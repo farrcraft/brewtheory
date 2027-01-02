@@ -28,8 +28,7 @@ export function findControl(name: string): Point | null {
   if (control === undefined) return null;
   control.scrollIntoView({ block: "nearest", behavior: "instant" });
   const { left, top, width, height } = control.getBoundingClientRect();
-  const view = window.visualViewport;
-  return { x: left + width / 2 - (view?.offsetLeft ?? 0), y: top + height / 2 - (view?.offsetTop ?? 0) };
+  return { x: left + width / 2, y: top + height / 2 };
 }
 
 /** What the test compares: where the app is, what it shows, and how large the webview draws text. */
@@ -50,10 +49,9 @@ export function readState() {
 
 /** What is wrong with where the plate is, and the field with focus if there is one (SPEC-0002 R-26, AC-22, AC-42). */
 export function plateProblems(): string[] {
-  const view = window.visualViewport;
   const area = document.body.getBoundingClientRect();
-  const top = Math.max(area.top, view?.offsetTop ?? 0);
-  const bottom = Math.min(area.bottom, (view?.offsetTop ?? 0) + (view?.height ?? window.innerHeight));
+  // Not with `visualViewport.offsetTop`: on iOS 26 it still has a value after the page is back in its place.
+  const bottom = Math.min(area.bottom, window.visualViewport?.height ?? window.innerHeight);
   const plate = document.querySelector("[data-primary-result]")?.closest("[role=group]");
   if (plate == null) return ["there is no plate"];
   const problems: string[] = [];
@@ -64,14 +62,14 @@ export function plateProblems(): string[] {
       problems.push(`${what} isn't in view: ${px(box.top)} to ${px(box.bottom)}, of ${px(from)} to ${px(bottom)}`);
     }
   };
-  check("the plate", plate, top);
+  check("the plate", plate, Math.max(area.top, 0));
   const field = document.activeElement;
   // The plate must not cover the field, which scrolls under it.
   if (field instanceof HTMLInputElement) check("the field", field, plate.getBoundingClientRect().bottom);
   return problems;
 }
 
-/** Whether the keyboard has left less room, and the page has followed. */
-export function hasRoomForKeyboard(): boolean {
-  return document.documentElement.style.getPropertyValue("--viewport-height") !== "";
+/** The height of the screen area, which gets lower when a keyboard opens. */
+export function areaHeight(): number {
+  return document.body.clientHeight;
 }

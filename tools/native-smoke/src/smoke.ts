@@ -2,7 +2,7 @@
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { layoutProblems } from "../../../apps/brewtheory/e2e/layoutProblems.ts";
-import { findControl, hasRoomForKeyboard, plateProblems, readState } from "./page.ts";
+import { areaHeight, findControl, plateProblems, readState } from "./page.ts";
 import type { Phone } from "./phone.ts";
 import type { Session } from "./webdriver.ts";
 
@@ -15,6 +15,8 @@ const GRAVITY = "1.050";
 const RESULT = "158.0 °F";
 const DETAIL = "How is this calculated? Test temperature";
 const TIMEOUT_MS = 60_000;
+/** No keyboard is lower than this. */
+const KEYBOARD_MIN_PX = 100;
 /** For animations, and for what follows the size of something else. */
 const SETTLE_MS = 1_500;
 
@@ -64,9 +66,9 @@ class Smoke {
   }
 
   /** The first keyboard after a start can take seconds. */
-  async #waitForKeyboard(): Promise<void> {
+  async #waitForKeyboard(heightBefore: number): Promise<void> {
     const deadline = Date.now() + TIMEOUT_MS;
-    while (!(await this.#session.page(hasRoomForKeyboard))) {
+    while ((await this.#session.page(areaHeight)) > heightBefore - KEYBOARD_MIN_PX) {
       if (Date.now() > deadline) throw new Error("the page never made room for a keyboard");
       await sleep(500);
     }
@@ -95,8 +97,9 @@ class Smoke {
     this.#screenshot("calculator");
     this.#check("the calculator", await this.#session.page(plateProblems));
 
+    const heightBefore = await this.#session.page(areaHeight);
     await this.#tap("Gravity");
-    await this.#waitForKeyboard();
+    await this.#waitForKeyboard(heightBefore);
     this.#screenshot("keyboard");
     const problem = await this.#phone.decimalKeyboardProblem(this.#session);
     this.#check("the keyboard", problem === null ? [] : [problem]);
@@ -115,19 +118,19 @@ class Smoke {
   }
 
   /** AC-3: back closes a sheet, then goes home, then leaves the app. */
-  async goBack(back: () => void, isInFront: () => boolean): Promise<void> {
+  async goBack({ press, isAppInFront }: NonNullable<Phone["backButton"]>): Promise<void> {
     await this.#tap(DETAIL);
     await this.#until("the sheet", ({ isSheetOpen }) => isSheetOpen);
     await sleep(SETTLE_MS);
-    back();
+    press();
     await this.#until("the calculator without the sheet", (s) => !s.isSheetOpen && s.heading === CALCULATOR);
-    back();
+    press();
     await this.#until("home", ({ heading }) => heading === HOME);
-    if (!isInFront()) throw new Error("the app isn't in front, although it shows home");
+    if (!isAppInFront()) throw new Error("the app isn't in front, although it shows home");
     await this.#session.toNative();
-    back();
+    press();
     await sleep(2 * SETTLE_MS);
-    if (isInFront()) this.#check("back", ["it didn't leave the app from home"]);
+    if (isAppInFront()) this.#check("back", ["it didn't leave the app from home"]);
     this.#phone.launch();
     await this.#openCalculator();
   }
@@ -159,13 +162,13 @@ class Smoke {
 /** Runs every step and returns the problems. A step that can't go on throws. */
 export async function smoke(phone: Phone, session: Session, out: string): Promise<string[]> {
   const test = new Smoke(phone, session, out);
-  const { back, isInFront } = phone;
+  const { backButton } = phone;
   const steps: [string, () => Promise<void>][] = [
     ["the result in view, and a decimal keyboard (AC-34)", () => test.typeGravity()],
     ["inputs after the system ends the app (AC-31)", () => test.restore()],
   ];
-  if (back !== undefined && isInFront !== undefined) {
-    steps.push(["back (AC-3)", () => test.goBack(back, isInFront)]);
+  if (backButton !== undefined) {
+    steps.push(["back (AC-3)", () => test.goBack(backButton)]);
   }
   steps.push(["the largest text up to 200 % (AC-34)", () => test.enlargeText()]);
   for (const [name, step] of steps) {

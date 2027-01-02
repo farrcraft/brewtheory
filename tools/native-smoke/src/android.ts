@@ -36,6 +36,9 @@ export function androidPhone(): Phone {
       "appium:noReset": true,
       // The app ends and starts again during the test, and its webview with it.
       "appium:recreateChromeDriverSessions": true,
+      // Emulators are slow, most of all in CI. The defaults are 20 s and 30 s.
+      "appium:adbExecTimeout": 120_000,
+      "appium:uiautomator2ServerLaunchTimeout": 120_000,
       "appium:newCommandTimeout": 300,
     },
     environment: { ANDROID_HOME: sdk },
@@ -59,22 +62,28 @@ export function androidPhone(): Phone {
     setLargeText: (isLarge) => {
       shell("settings", "put", "system", "font_scale", isLarge ? "2.0" : "1.0");
     },
-    tap: (_session, { x, y }, pixelRatio) => {
+    tap: async (session, { x, y }, pixelRatio) => {
+      // A busy emulator can take over 5 s to start the app, and then asks whether to close it.
+      if (shell("dumpsys", "window", "windows").includes(`Application Not Responding: ${APP_ID}`)) {
+        console.log("  Android said that the app isn't responding. Waiting for it.");
+        await session.press('//*[@resource-id="android:id/aerr_wait"]');
+      }
       shell("input", "tap", String(Math.round(x * pixelRatio)), String(Math.round(y * pixelRatio)));
-      return Promise.resolve();
     },
     type: (_session, text) => {
       shell("input", "text", text);
       return Promise.resolve();
     },
     decimalKeyboardProblem: () => Promise.resolve(androidKeyboardProblem(shell("dumpsys", "input_method"))),
-    back: () => {
-      shell("input", "keyevent", "KEYCODE_BACK");
+    backButton: {
+      press: () => {
+        shell("input", "keyevent", "KEYCODE_BACK");
+      },
+      isAppInFront: () =>
+        /(?:topResumedActivity|mResumedActivity)=.*$/m
+          .exec(shell("dumpsys", "activity", "activities"))?.[0]
+          .includes(APP_ID) ?? false,
     },
-    isInFront: () =>
-      /(?:topResumedActivity|mResumedActivity)=.*$/m
-        .exec(shell("dumpsys", "activity", "activities"))?.[0]
-        .includes(APP_ID) ?? false,
     screenshot: (file) => {
       runToFile(adb, ["exec-out", "screencap", "-p"], file);
     },

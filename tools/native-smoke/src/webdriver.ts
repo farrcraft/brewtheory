@@ -4,6 +4,7 @@
  */
 import http from "node:http";
 import { setTimeout as sleep } from "node:timers/promises";
+import { APP_ID } from "./phone.ts";
 
 const HOST = "127.0.0.1";
 const NATIVE = "NATIVE_APP";
@@ -43,9 +44,12 @@ export async function isReady(port: number): Promise<boolean> {
   }
 }
 
-/** The app's webview among Appium's contexts, or `undefined` while there is none. */
-export function webViewOf(contexts: readonly string[]): string | undefined {
-  return contexts.find((name) => name.startsWith("WEBVIEW_"));
+/**
+ * The app's webview among Appium's contexts, or `undefined` while there is none. On Android its name has the app's id, and other
+ * apps have webviews too. On iOS the names are numbers, and only the app is running.
+ */
+export function webViewOf(contexts: readonly string[], appId: string): string | undefined {
+  return contexts.find((name) => name === `WEBVIEW_${appId}` || /^WEBVIEW_[\d.]+$/.test(name));
 }
 
 /** The script that calls a function of ours in the page. The function can't use anything outside it. */
@@ -79,7 +83,7 @@ export class Session {
     let problem = "Appium lists no webview";
     while (Date.now() < deadline) {
       try {
-        const name = webViewOf((await this.#send("GET", "/contexts")) as string[]);
+        const name = webViewOf((await this.#send("GET", "/contexts")) as string[], APP_ID);
         if (name !== undefined) {
           await this.#send("POST", "/context", { name });
           this.#inWebView = true;

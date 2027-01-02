@@ -1,7 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { findSimulator } from "../../repo-tools/src/mobile-smoke.ts";
 import { APP_ID, run, type Phone } from "./phone.ts";
-import type { Session } from "./webdriver.ts";
 
 /** The names of the keys on the keyboard in Appium's XML of the screen. */
 export function keysOf(source: string): string[] {

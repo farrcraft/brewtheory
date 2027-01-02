@@ -23,9 +23,8 @@ export interface Phone {
   type(session: Session, text: string): Promise<void>;
   /** Why the open keyboard isn't a decimal one, or `null` if it is. */
   decimalKeyboardProblem(session: Session): Promise<string | null>;
-  /** Presses the system's back button, on the platform that has one. */
-  back?(): void;
-  isInFront?(): boolean;
+  /** The system's back button, on the platform that has one. */
+  readonly backButton?: { press: () => void; isAppInFront: () => boolean };
   screenshot(file: string): void;
 }
 

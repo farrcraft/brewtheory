@@ -20,7 +20,7 @@ describe("androidKeyboardProblem", () => {
 });
 
 describe("the iOS keyboard", () => {
-  const DIGITS = [..."1234567890"];
+  const DIGITS = "1 2 3 4 5 6 7 8 9 0".split(" ");
   const key = (name: string) => `<XCUIElementTypeKey type="XCUIElementTypeKey" name="${name}" label="${name}"/>`;
 
   test("reads the keys, and nothing else", () => {
@@ -41,8 +41,10 @@ describe("the iOS keyboard", () => {
 
 describe("the webview", () => {
   test("is found among the contexts", () => {
-    assert.equal(webViewOf(["NATIVE_APP", "WEBVIEW_123.1"]), "WEBVIEW_123.1");
-    assert.equal(webViewOf(["NATIVE_APP"]), undefined);
+    const find = (...names: string[]) => webViewOf(["NATIVE_APP", ...names], "com.example.app");
+    assert.equal(find("WEBVIEW_123.1"), "WEBVIEW_123.1");
+    assert.equal(find("WEBVIEW_stetho_com.example.other", "WEBVIEW_com.example.app"), "WEBVIEW_com.example.app");
+    assert.equal(find("WEBVIEW_stetho_com.example.other"), undefined);
   });
 
   test("gets a function with its arguments", () => {
