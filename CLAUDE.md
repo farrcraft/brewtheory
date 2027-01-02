@@ -94,4 +94,4 @@ The macOS desktop build isn't required, because GitHub often has no runner for i
 
 ## Repository layout
 `crates/bt-*` (pure Rust core) · `apps/brewtheory/` (React UI; `src-tauri/` is the app crate) · `xtask/` (Rust checks) ·
-`tools/repo-tools/` (docs lint, JS licenses, setup doctor) · `docs/` (specs, ADRs, plans, design, process).
+`tools/repo-tools/` (docs lint, JS licenses, setup doctor) · `tools/native-smoke/` (Appium, for the `mobile` workflow) · `docs/` (specs, ADRs, plans, design, process).

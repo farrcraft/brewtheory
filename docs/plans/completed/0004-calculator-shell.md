@@ -1,9 +1,9 @@
 ---
 id: PLAN-0004
 title: Calculator shell, result scale, and unit screens
-status: approved
+status: done
 created: 2026-12-24
-updated: 2027-01-01
+updated: 2027-01-02
 spec: SPEC-0002
 milestone: M1
 adrs: [ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0010, ADR-0011]
@@ -12,12 +12,12 @@ adrs: [ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0008, ADR-0010, ADR-0011]
 # PLAN-0004: Calculator shell, result scale, and unit screens
 
 ## Scope
-This plan delivers all of [SPEC-0002](../specs/0002-calculator-shell-and-brew-day-ergonomics.md), **AC-1 to AC-42**. It also
-finishes the UI half of [SPEC-0001](../specs/0001-units-scales-and-preferences.md) that
-[PLAN-0003](completed/0003-units-scales-and-preferences.md#scope) left open: **AC-14, AC-15, AC-17, AC-19, AC-21 to AC-24,
+This plan delivers all of [SPEC-0002](../../specs/0002-calculator-shell-and-brew-day-ergonomics.md), **AC-1 to AC-42**. It also
+finishes the UI half of [SPEC-0001](../../specs/0001-units-scales-and-preferences.md) that
+[PLAN-0003](0003-units-scales-and-preferences.md#scope) left open: **AC-14, AC-15, AC-17, AC-19, AC-21 to AC-24,
 AC-28, and AC-31**. When it is done, both specs can become `implemented`.
 
-It also does ADR-0010's [work for this plan](../adr/0010-ui-components-and-styling.md#consequences): tokens, fonts, shared
+It also does ADR-0010's [work for this plan](../../adr/0010-ui-components-and-styling.md#consequences): tokens, fonts, shared
 components, the token check, the browser baseline, and the native checks.
 
 **Out of scope:**
@@ -29,8 +29,8 @@ components, the token check, the browser baseline, and the native checks.
 ## Approach
 
 ### Decisions that need an ADR first
-[ADR-0004](../adr/0004-ui-framework.md) left its UI architecture follow-up open (routing, async state, forms).
-[ADR-0011](../adr/0011-ui-architecture.md) (T1) settles it, and no UI task starts until it is merged. It confirmed all four
+[ADR-0004](../../adr/0004-ui-framework.md) left its UI architecture follow-up open (routing, async state, forms).
+[ADR-0011](../../adr/0011-ui-architecture.md) (T1) settles it, and no UI task starts until it is merged. It confirmed all four
 answers this plan assumed. It also has the React conventions that every UI task follows.
 
 | Question | Answer | Why |
@@ -333,7 +333,7 @@ text-size and viewport work.
 - **Work:** an Appium test in the `mobile` workflow on both platforms, on Reference A, plus Android back and a restore after the
   app is killed. [T3's notes](#for-the-native-test) say what to expect of Appium. Then fill in the retro, set both specs to `implemented`, and close the plan.
 - **Verification:** a green `mobile` run on the branch, and a red one with a deliberate layout fault
-- [ ] done (PR: #…)
+- [x] done (PR: #81)
 
 ## Test strategy
 E2E runs on Chromium and WebKit against the browser build with mocks. Expected values come from generated fixtures, so none are
@@ -396,8 +396,8 @@ so reverting T7 leaves at most an unread file behind and doesn't touch the unit 
 lowered again, because no release has shipped.
 
 ## Open questions
-The owner answered 1 to 6 on 2026-12-24, when they approved the plan: each takes the recommended option. T3 added 7 and
-T15 added 8, which are open.
+The owner answered 1 to 6 on 2026-12-24, when they approved the plan, and 7 and 8 (from T3 and T15) on 2027-01-02. Each takes the
+recommended option.
 
 1. [x] **The specs disagree about one-off unit switches.** SPEC-0001 AC-31 says a switched field is back in the preferred unit
    "when the calculator is reopened or the app restarts". SPEC-0002 R-15 and AC-13 keep the switch until the app restarts.
@@ -421,19 +421,22 @@ T15 added 8, which are open.
    instead of a broken screen, and set the macOS minimum to 13.3, the release that brought Safari 16.4. The alternative is
    to raise the minimum versions only, which can't cover Android or Linux.
    **Answer (owner, 2026-12-24):** show the update page, and set the macOS minimum to 13.3.
-6. [x] **Appium for AC-34,** as [PLAN-0002 recommended](completed/0002-hello-calculator-spike.md#automating-spec-0002-ac-34).
+6. [x] **Appium for AC-34,** as [PLAN-0002 recommended](0002-hello-calculator-spike.md#automating-spec-0002-ac-34).
    **Recommended:** yes, as a dev dependency used only by the `mobile` workflow.
    **Answer (owner, 2026-12-24):** yes.
-7. [ ] **The iOS edge swipe** (SPEC-0002 R-3, which names it as an extra to the home control). T3 turned WKWebView's setting on,
+7. [x] **The iOS edge swipe** (SPEC-0002 R-3, which names it as an extra to the home control). T3 turned WKWebView's setting on,
    but a simulated swipe never went back ([results](#edge-swipe)). We don't know whether the app or the simulated gesture is at
    fault. Keeping it takes `unsafe` code in the app crate, a direct dependency on `objc2`, and a check by hand.
    **Recommended:** move the swipe to SPEC-0002's **Later** and the backlog. The home control still goes back in one tap.
    **Alternative:** try it by hand on the Mac first, and keep it if it works. This must be settled before T17.
-8. [ ] **Android's own libraries on the About screen.** The APK also contains AndroidX, Material Components, and the Kotlin libraries
+   **Answer (owner, 2027-01-02):** move it to Later. SPEC-0002 R-3 no longer asks for it.
+8. [x] **Android's own libraries on the About screen.** The APK also contains AndroidX, Material Components, and the Kotlin libraries
    that Gradle adds. SPEC-0002 R-5 covers them, but T15 lists only crates, npm packages, and fonts, and only Gradle knows the full
    set. **Recommended:** before the first APK goes to anyone else, add a step to the Android build that lists them, as part of the
    release work. **Alternative:** name the five direct dependencies by hand in `third-party.json` now, which leaves out what
    they bring along. This must be settled before SPEC-0002 becomes `implemented` in T17.
+   **Answer (owner, 2027-01-02):** with the release work, before the first APK goes to anyone else. It is in the
+   [backlog](../../roadmap/backlog.md#from-plan-0004).
 
 ## T3 results
 Measured on 2026-12-24 with a throwaway build. **Android:** the Pixel 9 emulator, Android 15, WebView 159, also set to
@@ -477,7 +480,7 @@ The keyboard shrinks only the *visual* viewport on both platforms, so `position:
 
 | Android, sticky | Android, visual viewport | iPhone SE, visual viewport |
 |---|---|---|
-| ![The plate has scrolled out of sight above the fourth field](images/0004-t3-android-sticky.png) | ![The plate and the fourth field are both visible above the keyboard](images/0004-t3-android-viewport.png) | ![The plate and the fourth field are both visible above the keyboard](images/0004-t3-ios-se-viewport.png) |
+| ![The plate has scrolled out of sight above the fourth field](../images/0004-t3-android-sticky.png) | ![The plate and the fourth field are both visible above the keyboard](../images/0004-t3-android-viewport.png) | ![The plate and the fourth field are both visible above the keyboard](../images/0004-t3-ios-se-viewport.png) |
 
 - **The plate still has to shrink while the keyboard is open.** Android draws the app under the status bar, so
   `env(safe-area-inset-top)` (52 px here) comes off the 385 px. That leaves 333 px, and the plate with one labelled field needs
@@ -496,7 +499,7 @@ The keyboard shrinks only the *visual* viewport on both platforms, so `position:
 `public/baseline.js` shows it when the webview lacks a feature from either side of the baseline. It appeared on Android 11 with
 WebView 83, in the real app. An Android 7 emulator (the oldest version we support) hung in CI, so that version isn't tested.
 
-![The update page on Android 11](images/0004-t3-update-page-webview-83.png)
+![The update page on Android 11](../images/0004-t3-update-page-webview-83.png)
 
 ### For the native test
 - Appium's XCUITest driver starts on the CI runner, but **a session took 8 to 10 minutes to start**, longer than Node's `fetch`
@@ -508,13 +511,13 @@ WebView 83, in the real app. An Android 7 emulator (the oldest version we suppor
 ## Changelog
 - 2026-12-24: drafted
 - 2026-12-24: approved by the owner, with the recommended answer to each open question
-- 2026-12-24: T1: [ADR-0011](../adr/0011-ui-architecture.md) confirms the assumed answers. What changed here:
+- 2026-12-24: T1: [ADR-0011](../../adr/0011-ui-architecture.md) confirms the assumed answers. What changed here:
   - Android back is handled by Tauri's `AppPlugin`, not by wry, whose handler Tauri turns off. The outcome is the same.
   - T3 also checks the iOS edge swipe, which is off by default and has no Tauri setting.
   - T8 and T9 split the sheet's work, and T9 gains a lint for `history`, `location`, and browser storage.
   - State that outlives a screen lives in the new shared module `src/session/`.
 - 2026-12-24: T2: the tokens, fonts, token check, and browser baseline are in, with the usage rules in
-  [docs/design/](../design/README.md). Notes for later tasks:
+  [docs/design/](../../design/README.md). Notes for later tasks:
   - Type styles are separate size, weight, and line-height tokens, not `font` shorthands, because the shorthand resets tabular
     figures.
   - The motion tokens become 0 ms under `prefers-reduced-motion`, so components need no rule of their own.
@@ -721,6 +724,39 @@ WebView 83, in the real app. An Android 7 emulator (the oldest version we suppor
     screen belongs in the second one too.
   - **The manual screen-reader pass for AC-25 is still to do.** It needs a person with a screen reader.
   - The evaluation fixtures take 241 KB now.
+- 2027-01-02: T17: the native smoke test is in (`tools/native-smoke`), and runs in `mobile` after the launch smoke. It found three faults, which
+  are fixed. What to know:
+  - **On a mid-size phone the plate scrolled away while typing.** A Pixel 9's keyboard leaves 576 px. That was too high for the small plate, and
+    the full one took more than half of it, so T16's rule kept it from sticking. The plate is now small below 39 rem, not 30.
+  - **On WebViews older than 139, the keyboard covered the field and the status bar covered the header.** They are within our baseline (Chrome 111),
+    but don't tell the page about either. `MainActivity.kt` now keeps the webview clear of both there. T3 and the checks since then ran on
+    WebView 159, so nobody saw it. CI's Android 15 image has an older one, so CI tests the one way and a current emulator the other.
+  - **`just deps` checked only the licenses of the root package.** It now checks the whole workspace. Nothing that ships had a wrong one.
+  - **The test finds a control in the page and taps its place on the screen,** because Android's native tree has no names for home's rows. It
+    runs the same layout checks as the browser tests (`e2e/layoutProblems.ts`).
+  - **Appium on iOS:** `additionalWebviewBundleIds` makes it find the webview, and a WebDriverAgent that is already built brings the start of a
+    session down to 2 or 3 minutes, from 8 to 10.
+  - **`sharp` is left out of the install** (`pnpm-workspace.yaml`), because its binaries contain LGPL code. Appium's drivers use it only to compare pictures.
+  - **Reopening the app within moments of leaving it with back can end it again** on a slow device: the old activity is still ending, and takes
+    the process with it. This appears to come from Tauri, not from our code. The test waits for the process to end.
 
 ## Retro (on completion)
-n/a until the plan is done.
+**What differed from the plan:**
+- **Some tasks were larger than planned.** T6, T8, and T9 were split at the seams that § Risks names. T5, T10, and T17 stayed whole but
+  passed 400 lines.
+- **The checks on real screens found the most.** T16 and T17 came last and found five faults in finished screens, most of them about how little room
+  a phone leaves. The next plan should run the native test with its first screen, not its last.
+- **The browser can't stand in for the keyboard.** Setting `display.ts`'s properties by hand tested one height, and the fault was at another.
+- **The iOS edge swipe** isn't there ([open question 7](#open-questions)).
+
+**What SPEC-0003's plan inherits:**
+- **How to add a calculator:** a definition and a pure function in its own feature, registered in `lib.rs`. T5's changelog lists what the
+  definitions can't express yet, for SPEC-0004 and SPEC-0005.
+- **Scales with 4, 6, or 8 steps** lose numbers evenly when space is short. A prime number of steps doesn't (T11).
+- **New screens and states** go in `e2e/screens.spec.ts` and `e2e/offline.spec.ts`, and their requests in `export_fixtures/`.
+- **The native test uses Reference A,** which release builds don't have. `mobile` builds debug apps, so that can stay.
+
+**Follow-ups:**
+- **A pass with a screen reader** (AC-25). The automated checks pass, but nobody has listened to it yet.
+- **List Android's own libraries on the About screen** before the first APK goes to anyone else ([open question 8](#open-questions)).
+- **The mobile performance budget ADR,** once the first real calculator gives it something to measure.
