@@ -10,6 +10,8 @@ import { APP_ID } from "./phone.ts";
 const HOST = "127.0.0.1";
 const NATIVE = "NATIVE_APP";
 const WEB_VIEW_TIMEOUT_MS = 120_000;
+/** The slowest is the first session on iOS. */
+const REQUEST_TIMEOUT_MS = 600_000;
 
 /** One request to Appium. Throws with Appium's message if it fails. */
 async function request(port: number, method: string, path: string, body?: unknown): Promise<unknown> {
@@ -23,6 +25,9 @@ async function request(port: number, method: string, path: string, body?: unknow
       response.on("end", () => {
         resolve({ status: response.statusCode ?? 0, text: Buffer.concat(chunks).toString("utf8") });
       });
+    });
+    call.setTimeout(REQUEST_TIMEOUT_MS, () => {
+      call.destroy(new Error(`${method} ${path} got no answer`));
     });
     call.on("error", reject);
     call.end(payload);

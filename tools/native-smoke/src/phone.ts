@@ -31,9 +31,16 @@ export interface Phone {
   screenshot(file: string): void;
 }
 
+/** A device that stops answering would otherwise hold the test up for good. */
+const COMMAND_TIMEOUT_MS = 180_000;
+
 /** Runs a command without a shell and returns what it prints. Throws if it fails, unless `check` is false. */
 export function run(command: string, args: string[], check = true): string {
-  const { status, stdout, stderr, error } = spawnSync(command, args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const { status, stdout, stderr, error } = spawnSync(command, args, {
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+    timeout: COMMAND_TIMEOUT_MS,
+  });
   if (check && status !== 0) {
     throw new Error(`${command} ${args.join(" ")} failed: ${error?.message ?? (stderr.trim() || stdout.trim())}`);
   }
@@ -42,5 +49,5 @@ export function run(command: string, args: string[], check = true): string {
 
 /** Runs a command whose output is a picture. */
 export function runToFile(command: string, args: string[], file: string): void {
-  writeFileSync(file, spawnSync(command, args, { maxBuffer: 64 * 1024 * 1024 }).stdout);
+  writeFileSync(file, spawnSync(command, args, { maxBuffer: 64 * 1024 * 1024, timeout: COMMAND_TIMEOUT_MS }).stdout);
 }

@@ -48,6 +48,15 @@ async function startAppium(log: string, environment: Record<string, string>): Pr
   throw new Error(`Appium didn't start; see ${log}`);
 }
 
+/** Runs a step that may fail without hiding what went wrong before it. */
+async function attempt(what: string, step: () => unknown): Promise<void> {
+  try {
+    await step();
+  } catch (error) {
+    console.error(`couldn't ${what}: ${String(error)}`);
+  }
+}
+
 function choosePhone(platform: string | undefined, device: string | undefined, wda: string | undefined): Phone {
   if (platform === "android") return androidPhone();
   if (platform === "ios" && device !== undefined && wda !== undefined) return iosPhone(device, path.resolve(wda));
@@ -76,13 +85,17 @@ async function main(argv: string[]): Promise<void> {
     const problems = await smoke(phone, session, out);
     if (problems.length > 0) throw new Error(`${String(problems.length)} problems:\n${problems.join("\n")}`);
   } catch (error) {
-    phone.screenshot(path.join(out, "failed.png"));
-    const source = await session?.source().catch(String);
-    writeFileSync(path.join(out, "failed.xml"), source ?? "");
+    await attempt("save what the screen shows", async () => {
+      phone.screenshot(path.join(out, "failed.png"));
+      writeFileSync(path.join(out, "failed.xml"), (await session?.source()) ?? "");
+    });
     throw error;
   } finally {
-    phone.setLargeText(false);
-    await session?.end().catch(() => undefined);
+    // The device may be gone. Whatever fails here, Appium has to stop, or this process never ends.
+    await attempt("put the text size back", () => {
+      phone.setLargeText(false);
+    });
+    await attempt("end the session", () => session?.end());
     stopAppium();
   }
   console.log(`native-smoke: passed; artifacts in ${out}`);

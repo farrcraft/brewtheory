@@ -119,10 +119,12 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # An emulator that fails to boot is retried once (PLAN-0002 risks). A crash on launch fails both attempts.
+      # An emulator that fails to boot, or goes offline, is retried once (PLAN-0002 risks). A crash on launch or a fault in the
+      # layout fails both attempts.
       - name: Launch and native smoke
         id: smoke
         continue-on-error: true
+        timeout-minutes: 20
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ env.ANDROID_API_LEVEL }}
@@ -137,6 +139,7 @@ jobs:
             node tools/native-smoke/src/main.ts android --out native-smoke/android
       - name: Launch and native smoke (retry)
         if: steps.smoke.outcome == 'failure'
+        timeout-minutes: 20
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ env.ANDROID_API_LEVEL }}
@@ -216,6 +219,7 @@ jobs:
           echo "WDA=$wda" >> "$GITHUB_ENV"
 
       - name: Native smoke
+        timeout-minutes: 20
         run: node tools/native-smoke/src/main.ts ios --device "$IOS_SIMULATOR" --wda "$WDA" --out native-smoke/ios
 
       - name: Upload the simulator app, screenshots, and logs
