@@ -4,6 +4,7 @@
  */
 import http from "node:http";
 import { setTimeout as sleep } from "node:timers/promises";
+import type { Point } from "./page.ts";
 import { APP_ID } from "./phone.ts";
 
 const HOST = "127.0.0.1";
@@ -121,6 +122,13 @@ export class Session {
     await this.toNative();
     const element = (await this.#send("POST", "/element", { using: "xpath", value: xpath })) as Record<string, string>;
     await this.#send("POST", `/element/${Object.values(element)[0] ?? ""}/click`, {});
+  }
+
+  /** The top left corner of a native element, found by XPath, in the screen's own pixels. */
+  async corner(xpath: string): Promise<Point> {
+    await this.toNative();
+    const element = (await this.#send("POST", "/element", { using: "xpath", value: xpath })) as Record<string, string>;
+    return (await this.#send("GET", `/element/${Object.values(element)[0] ?? ""}/rect`)) as Point;
   }
 
   /** The app's native elements, as XML. */

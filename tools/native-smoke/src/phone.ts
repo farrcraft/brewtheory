@@ -17,12 +17,15 @@ export interface Phone {
   launch(): void;
   /** Ends the app the way the system does when it needs room. */
   endBySystem(): Promise<void>;
+  /** May end the app, and starts it again if the text is to be large. */
   setLargeText(isLarge: boolean): void;
   tap(session: Session, point: Point, pixelRatio: number): Promise<void>;
   /** Types on the open keyboard. */
   type(session: Session, text: string): Promise<void>;
   /** Why the open keyboard isn't a decimal one, or `null` if it is. */
   decimalKeyboardProblem(session: Session): Promise<string | null>;
+  /** Whether the status bar covers the screen area, which starts at `areaTop` in the webview. Only where it can be measured. */
+  statusBarProblem?(session: Session, areaTop: number, pixelRatio: number): Promise<string | null>;
   /** The system's back button, on the platform that has one. */
   readonly backButton?: { press: () => void; isAppInFront: () => boolean };
   screenshot(file: string): void;

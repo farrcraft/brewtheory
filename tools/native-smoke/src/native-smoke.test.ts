@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { androidKeyboardProblem } from "./android.ts";
+import { androidKeyboardProblem, statusBarBottom } from "./android.ts";
 import { iosKeyboardProblem, keysOf } from "./ios.ts";
 import { pageScript, webViewOf } from "./webdriver.ts";
 
@@ -16,6 +16,15 @@ describe("androidKeyboardProblem", () => {
     assert.match(androidKeyboardProblem(dump(false, "2002")) ?? "", /no keyboard/);
     assert.match(androidKeyboardProblem(dump(true, "2")) ?? "", /input types 2$/);
     assert.match(androidKeyboardProblem(dump(true, "a1")) ?? "", /input types a1$/);
+  });
+});
+
+describe("statusBarBottom", () => {
+  test("reads the status bar's frame", () => {
+    const line = (type: string, bottom: number) =>
+      `InsetsSource id=1 type=${type} frame=[0,0][1080,${String(bottom)}] visible=true`;
+    assert.equal(statusBarBottom([line("ime", 900), line("statusBars", 142)].join("\n")), 142);
+    assert.equal(statusBarBottom(line("ime", 900)), null);
   });
 });
 

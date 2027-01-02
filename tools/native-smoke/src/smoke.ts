@@ -2,7 +2,7 @@
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { layoutProblems } from "../../../apps/brewtheory/e2e/layoutProblems.ts";
-import { areaHeight, findControl, plateProblems, readState } from "./page.ts";
+import { findControl, plateProblems, readArea, readState } from "./page.ts";
 import type { Phone } from "./phone.ts";
 import type { Session } from "./webdriver.ts";
 
@@ -68,7 +68,7 @@ class Smoke {
   /** The first keyboard after a start can take seconds. */
   async #waitForKeyboard(heightBefore: number): Promise<void> {
     const deadline = Date.now() + TIMEOUT_MS;
-    while ((await this.#session.page(areaHeight)) > heightBefore - KEYBOARD_MIN_PX) {
+    while ((await this.#session.page(readArea)).height > heightBefore - KEYBOARD_MIN_PX) {
       if (Date.now() > deadline) throw new Error("the page never made room for a keyboard");
       await sleep(500);
     }
@@ -97,9 +97,13 @@ class Smoke {
     this.#screenshot("calculator");
     this.#check("the calculator", await this.#session.page(plateProblems));
 
-    const heightBefore = await this.#session.page(areaHeight);
+    const { top, height } = await this.#session.page(readArea);
+    const { pixelRatio } = await this.#session.page(readState);
+    const covered = await this.#phone.statusBarProblem?.(this.#session, top, pixelRatio);
+    this.#check("the calculator", covered == null ? [] : [covered]);
+
     await this.#tap("Gravity");
-    await this.#waitForKeyboard(heightBefore);
+    await this.#waitForKeyboard(height);
     this.#screenshot("keyboard");
     const problem = await this.#phone.decimalKeyboardProblem(this.#session);
     this.#check("the keyboard", problem === null ? [] : [problem]);
@@ -131,6 +135,8 @@ class Smoke {
     press();
     await sleep(2 * SETTLE_MS);
     if (isAppInFront()) this.#check("back", ["it didn't leave the app from home"]);
+    // The app ends itself some time after back leaves it. Starting it again before that would end the new one too.
+    await this.#phone.endBySystem();
     this.#phone.launch();
     await this.#openCalculator();
   }
@@ -139,7 +145,7 @@ class Smoke {
   async enlargeText(): Promise<void> {
     await this.#session.toNative();
     this.#phone.setLargeText(true);
-    // Android reloads the page, at home. iOS changes it in place.
+    // Android starts at home again. iOS changes the page in place.
     await sleep(2 * SETTLE_MS);
     const { largeText } = this.#phone;
     const { heading } = await this.#until("large text", (state) =>

@@ -69,7 +69,7 @@ export function plateProblems(): string[] {
   return problems;
 }
 
-/** The height of the screen area, which gets lower when a keyboard opens. */
-export function areaHeight(): number {
-  return document.body.clientHeight;
+/** The screen area, which gets lower when a keyboard opens. */
+export function readArea() {
+  return { top: document.body.getBoundingClientRect().top, height: document.body.clientHeight };
 }
