@@ -119,7 +119,8 @@ Each item is also in the [backlog](../roadmap/backlog.md#from-spec-0001).
   Switching converts the displayed value (the physical quantity stays the same); it doesn't reinterpret the number.
   A per-field switch lasts for the current calculation, isn't saved, and doesn't change the user's preferences. Next to a
   switched field, the user MUST be offered a one-step action to make that unit the default for its quantity kind (R-17)
-  (owner, Q4).
+  (owner, Q4). Exception: a unit converter's results have no switch, because they already show every other unit
+  ([SPEC-0003](0003-unit-conversion-calculators.md) R-7).
 - **R-19** When the user changes a preference, every open calculator MUST redisplay its inputs and results in the new units
   without losing or changing the underlying values.
 - **R-20** On first launch, the default system SHOULD follow the device's region: **US** for the United States (and its
@@ -393,3 +394,4 @@ Q1 to Q5 were answered by the owner on 2026-12-15.
 - 2026-12-24: corrected AC-31, approved by the owner with PLAN-0004 (its open question 1): a one-off unit switch lasts until
   the app restarts, not until the calculator is reopened. This matches SPEC-0002 R-15 and AC-13.
 - 2027-01-02: implemented, by PLAN-0003 and PLAN-0004
+- 2027-01-02: R-18: a unit converter's results have no unit switch, approved by the owner (SPEC-0003 Q2)

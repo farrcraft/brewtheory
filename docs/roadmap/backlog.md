@@ -65,6 +65,15 @@ Source: [SPEC-0002 § Later](../specs/0002-calculator-shell-and-brew-day-ergonom
 | Target ranges on a result scale, and a scale colored like the beer | Need style data; belong with the recipe designer |
 | The edge swipe on iOS, as a second way back | Needs `unsafe` code and `objc2`, and a check by hand ([PLAN-0004](../plans/completed/0004-calculator-shell.md#edge-swipe)) |
 
+## From SPEC-0003
+
+Source: [SPEC-0003 § Later](../specs/0003-unit-conversion-calculators.md#later).
+
+| Idea | Notes |
+|---|---|
+| Converting between size classes, such as 1 lb to grams or 1 gal to fl oz | SPEC-0001 R-2 keeps batch and bottle volumes apart, and grain and hop weights |
+| Converters for pressure, carbonation, and temperature change | SPEC-0001 supports their units; the M1 cut doesn't list them |
+
 ## From PLAN-0004
 
 Source: [PLAN-0004 § Retro](../plans/completed/0004-calculator-shell.md#retro-on-completion).
