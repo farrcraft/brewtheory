@@ -50,6 +50,7 @@ export function useLatestAnswer<T>(): [answer: LatestAnswer<T>, ask: Ask<T>] {
   // Stable, because effects ask too.
   const ask = useCallback<Ask<T>>(
     (call) => {
+      // eslint-disable-next-line boundary/no-arithmetic -- It counts requests.
       latest.current += 1;
       const request = latest.current;
       // The wait counts from the first request without an answer, so steady typing can't keep an old answer on the screen.
@@ -67,6 +68,7 @@ export function useLatestAnswer<T>(): [answer: LatestAnswer<T>, ask: Ask<T>] {
 
   useEffect(
     () => () => {
+      // eslint-disable-next-line boundary/no-arithmetic -- It counts requests.
       latest.current += 1;
       stopWaiting();
     },

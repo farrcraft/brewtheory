@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import styles from "./RadioRows.module.css";
 
 export interface RadioOption {
@@ -19,8 +19,19 @@ interface RadioRowsProps {
 /** A short list to pick one from, with a full-width row for each option. */
 export function RadioRows({ legend, options, value, onChange }: RadioRowsProps) {
   const name = useId();
+  // WebKit drops `:focus-visible` from a radio that an arrow key moves to.
+  const [byKeyboard, setByKeyboard] = useState(false);
   return (
-    <fieldset className={styles.group}>
+    <fieldset
+      className={styles.group}
+      data-keyboard={byKeyboard}
+      onKeyDown={() => {
+        setByKeyboard(true);
+      }}
+      onPointerDown={() => {
+        setByKeyboard(false);
+      }}
+    >
       <legend className={styles.legend}>{legend}</legend>
       <div className={styles.rows}>
         {options.map((option) => (

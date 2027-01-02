@@ -40,7 +40,8 @@
 }
 
 /* The whole row is the target, so the ring goes around it. */
-.row:has(:focus-visible) {
+.row:has(:focus-visible),
+.group[data-keyboard="true"] .row:has(:focus) {
   outline: 3px solid var(--enamel);
   outline-offset: 2px;
 }
@@ -53,6 +54,6 @@
   accent-color: var(--enamel);
 }
 
-.radio:focus-visible {
+.radio:focus {
   outline: none;
 }

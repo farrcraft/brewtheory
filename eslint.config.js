@@ -8,6 +8,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 import { featureImportProblem } from "./tools/repo-tools/src/feature-imports.ts";
+import { noArithmetic } from "./tools/repo-tools/src/ui-arithmetic.ts";
 
 const UI_SRC = path.join(import.meta.dirname, "apps/brewtheory/src");
 
@@ -99,6 +100,14 @@ export default defineConfig(
   { files: ["apps/brewtheory/src/**"], ignores: TEST_FILES, rules: reject(HISTORY, STORAGE) },
   { files: ["apps/brewtheory/src/navigation/**"], ignores: TEST_FILES, rules: reject(STORAGE) },
   { files: ["apps/brewtheory/src/commands/**/mock.ts"], rules: reject(HISTORY) },
+
+  // All units and calculations live in Rust (SPEC-0002 AC-30).
+  {
+    files: ["apps/brewtheory/src/**/*.{ts,tsx}"],
+    ignores: TEST_FILES,
+    plugins: { boundary: { rules: { "no-arithmetic": noArithmetic } } },
+    rules: { "boundary/no-arithmetic": "error" },
+  },
 
   // Size and complexity (ADR-0008 Decision 6). A limit is a prompt to split by responsibility. For code that really has
   // one job, disable the rule in place and say why: `/* eslint-disable max-lines -- <reason> */`. ESLint reports a

@@ -11,6 +11,7 @@ function useFittingNumbers() {
     const numbers = [...element.children];
     const observer = new ResizeObserver(() => {
       const interval = leastInterval(numbers.map((number) => number.getBoundingClientRect()));
+      // eslint-disable-next-line boundary/no-arithmetic -- It counts numbers.
       numbers.forEach((number, index) => number.toggleAttribute("data-left-out", index % interval !== 0));
     });
     // The row follows the width of the plate, and the numbers follow the text size and the font.

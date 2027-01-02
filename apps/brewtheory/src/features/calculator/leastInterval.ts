@@ -1,3 +1,5 @@
+/* eslint-disable boundary/no-arithmetic -- It counts graduations and measures pixels, never a quantity. */
+
 /** The least space between two numbers, in px. */
 const MIN_GAP = 6;
 
