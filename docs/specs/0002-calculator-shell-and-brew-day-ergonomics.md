@@ -1,9 +1,9 @@
 ---
 id: SPEC-0002
 title: Calculator shell and brew-day ergonomics
-status: accepted
+status: implemented
 created: 2026-12-15
-updated: 2026-12-24
+updated: 2027-01-02
 milestone: M1
 depends_on: [SPEC-0001]
 adrs: [ADR-0002, ADR-0003, ADR-0004, ADR-0010]
@@ -56,6 +56,8 @@ Each item is also in the [backlog](../roadmap/backlog.md#from-spec-0002).
 - **A manual light/dark theme switch.** M1 follows the operating system's setting (R-27); a manual switch is a stored
   preference.
 - **A brew-day "big number" mode** that shows only the primary result, in very large type, for reading across a room.
+- **The edge swipe on iOS** as a second way back, next to the home control. It needs native code, and a simulated swipe never
+  worked ([PLAN-0004](../plans/completed/0004-calculator-shell.md#edge-swipe)).
 - **Target ranges on a scale**, such as a beer style's range, and **a scale colored like the beer**. They need reference
   data that M1 doesn't have, and they arrive with the recipe designer (Q7).
 
@@ -102,7 +104,7 @@ Each item is also in the [backlog](../roadmap/backlog.md#from-spec-0002).
 - **R-2** Any calculator MUST be reachable from launch in **at most two taps** (or clicks). Scrolling the home list is
   allowed, and doesn't count as a tap.
 - **R-3** From any calculator, the brewer MUST be able to return to the home screen in one tap, and the platform's back
-  action (Android back, browser-style back on desktop, edge swipe on iOS as an extra, not the only way) MUST do the same.
+  action (Android back, browser-style back on desktop) MUST do the same. iOS has no such action; its edge swipe is [Later](#later).
 - **R-4** The **Units** settings screen ([SPEC-0001 UX notes](0001-units-scales-and-preferences.md#ux-notes)) MUST be
   reachable in one tap from the home screen and from every calculator, and returning from it MUST bring the brewer back
   to where they were, with their inputs intact.
@@ -449,3 +451,6 @@ All answered by the owner: Q1 to Q5 on 2026-12-15, and Q6 to Q8 (from the result
   non-text contrast, Later, and Not doing extended to match; raised Q6 to Q8
 - 2026-12-24: recorded the owner's answers to Q6 to Q8, as recommended; corrected R-5's privacy statement to match R-33
 - 2026-12-24: amendment accepted by the owner
+- 2027-01-02: moved the iOS edge swipe from R-3 to Later, decided by the owner (PLAN-0004, open question 7)
+- 2027-01-02: implemented, by PLAN-0004. One gap, accepted by the owner (its open question 8): the About screen doesn't list
+  Android's own libraries yet (R-5). That comes before the first APK goes to anyone else

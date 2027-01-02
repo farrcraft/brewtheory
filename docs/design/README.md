@@ -17,17 +17,18 @@ enormous, everything around it is quiet, and nothing is there only for decoratio
 - **Components have no dark rules of their own.** `tokens.css` redefines the colors for dark appearance.
 - **Transitions use the motion tokens,** which become 0 ms when the system asks for reduced motion.
 - **Let boxes grow with their text:** `min-height`, never a fixed `height`, on anything that holds text. Android's text-size setting
-  enlarges fonts but not `rem` lengths ([measured in PLAN-0004](../plans/0004-calculator-shell.md#text-size)).
+  enlarges fonts but not `rem` lengths ([measured in PLAN-0004](../plans/completed/0004-calculator-shell.md#text-size)).
 - **Cap a size with `--text-scale`.** On Android, divide every length that isn't in `rem` by it, as in
   `min(var(--size-reading), 26vw / var(--text-scale))`. The webview enlarges the result afterwards, so `min()` alone caps nothing. It is
   1 everywhere else. [`display.ts`](../../apps/brewtheory/src/display.ts) sets it.
 - **The `body` is the screen area, and it scrolls,** not the page. It ends above the on-screen keyboard and keeps out of the safe
   areas, so `position: sticky` works while the brewer types. Only something fixed to the edge of the display, such as a sheet, has
-  to allow for `env(safe-area-inset-*)` itself.
+  to allow for `env(safe-area-inset-*)` itself. On Android WebViews older than 139 the page isn't told about either, so
+  `MainActivity.kt` keeps the webview clear of them.
 - **Something sticky must leave room for the rest,** also with large text in landscape. The plate sticks only while it takes at most half of
   the screen area ([`Plate.tsx`](../../apps/brewtheory/src/features/calculator/Plate.tsx)).
 - **Layouts follow the size of the `body`, not the window's:** `@container (width >= 40rem)`, not `@media`. Only the `body` gets smaller when
-  the keyboard opens, so `@container (height < 30rem)` is how the plate knows to shrink.
+  the keyboard opens, so `@container (height < 39rem)` is how the plate knows to shrink. That is where a full plate would no longer leave half of the screen area.
 - **Avoid the `font` shorthand** with values. It resets the tabular figures that `base.css` sets, and digits then jump while the
   brewer types. Set the family, size, weight, and line height separately. `font: inherit` is fine.
 - **Styles for one component** go in a `.module.css` file beside it. `base.css` holds only defaults for plain elements.

@@ -72,6 +72,13 @@ launches the APK, waits for the UI, checks the app keeps running, and saves a sc
 node tools/repo-tools/src/mobile-smoke.ts android --apk <apk> --out mobile-smoke
 ```
 
+Then the native smoke test can use the app there: the keyboard, back, large text, and inputs after a restart. It empties the app's
+stored data and resets the emulator's text size.
+
+```sh
+node tools/native-smoke/src/main.ts android --out native-smoke
+```
+
 ### iOS
 
 iOS builds need a Mac with Apple silicon. Only iOS builds need these:
@@ -94,7 +101,9 @@ On Windows and Linux, `just build-ios` says that iOS needs macOS and fails. The 
 The launch smoke works here too: `node tools/repo-tools/src/mobile-smoke.ts ios --app <app> --device "iPhone 17"
 --out mobile-smoke` (it boots the named simulator if needed).
 
-The `mobile` workflow builds both apps and runs the launch smoke on pushes to `main` that touch the app, nightly, and by
+On iOS the native smoke test also needs a built WebDriverAgent. The `mobile` workflow shows how to download it.
+
+The `mobile` workflow builds both apps and runs both smoke tests on pushes to `main` that touch the app, nightly, and by
 hand (Actions → mobile → Run workflow). It doesn't run on PRs and isn't a required check.
 
 ## History

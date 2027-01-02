@@ -4,8 +4,8 @@ Process: [lifecycle.md § Specs](../process/lifecycle.md#specs-the-what) · Temp
 
 | ID | Title | Milestone | Status |
 |---|---|---|---|
-| [SPEC-0001](0001-units-scales-and-preferences.md) | Units, scales, and unit preferences | M1 | accepted |
-| [SPEC-0002](0002-calculator-shell-and-brew-day-ergonomics.md) | Calculator shell and brew-day ergonomics | M1 | accepted |
+| [SPEC-0001](0001-units-scales-and-preferences.md) | Units, scales, and unit preferences | M1 | implemented |
+| [SPEC-0002](0002-calculator-shell-and-brew-day-ergonomics.md) | Calculator shell and brew-day ergonomics | M1 | implemented |
 
 ## Candidate specs (from the [feature catalog](../inventory/README.md#consolidated-feature-catalog))
 

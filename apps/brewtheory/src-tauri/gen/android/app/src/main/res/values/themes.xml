@@ -1,6 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Theme.brewtheory" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your theme here. -->
+        <!-- Shows before the page does, and behind the system's bars on older WebViews (MainActivity). -->
+        <item name="android:windowBackground">@color/ground</item>
     </style>
 </resources>

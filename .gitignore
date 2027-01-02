@@ -44,5 +44,6 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 
-# Local output of tools/repo-tools/src/mobile-smoke.ts
+# Local output of tools/repo-tools/src/mobile-smoke.ts and tools/native-smoke
 mobile-smoke/
+/native-smoke/

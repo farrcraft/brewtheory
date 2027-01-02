@@ -14,7 +14,7 @@ related: [ADR-0002, ADR-0004, ADR-0008, ADR-0010, SPEC-0002, PLAN-0004]
 ## Context
 [ADR-0004](0004-ui-framework.md) chose React and left the UI architecture open: routing, async state for commands, forms, and
 local state, plus React conventions for agents. [ADR-0008](0008-code-organization.md) has since settled the folders, and
-[ADR-0010](0010-ui-components-and-styling.md) the components and styling. [PLAN-0004](../plans/0004-calculator-shell.md) builds
+[ADR-0010](0010-ui-components-and-styling.md) the components and styling. [PLAN-0004](../plans/completed/0004-calculator-shell.md) builds
 the first real screens, so the rest has to be decided now.
 
 What M1 needs is small:

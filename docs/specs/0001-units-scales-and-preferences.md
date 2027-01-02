@@ -1,9 +1,9 @@
 ---
 id: SPEC-0001
 title: Units, scales, and unit preferences
-status: accepted
+status: implemented
 created: 2026-12-15
-updated: 2026-12-24
+updated: 2027-01-02
 milestone: M1
 depends_on: []
 adrs: [ADR-0002, ADR-0003]
@@ -392,3 +392,4 @@ Q1 to Q5 were answered by the owner on 2026-12-15.
   the time unit; the core uses **minutes** in both systems, pending the owner's review.
 - 2026-12-24: corrected AC-31, approved by the owner with PLAN-0004 (its open question 1): a one-off unit switch lasts until
   the app restarts, not until the calculator is reopened. This matches SPEC-0002 R-15 and AC-13.
+- 2027-01-02: implemented, by PLAN-0003 and PLAN-0004

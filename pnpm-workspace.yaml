@@ -8,3 +8,7 @@ saveExact: true
 
 # pnpm's default minimum release age stays on: a just-published version is not installed until it has
 # had time to be vetted. Don't add minimumReleaseAgeExclude entries without a reason in the PR.
+
+# Appium's drivers use sharp only to compare pictures, which we don't. Its binaries contain LGPL code (ADR-0005 Decision 6).
+overrides:
+  sharp: "-"

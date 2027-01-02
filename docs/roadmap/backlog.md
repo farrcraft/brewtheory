@@ -63,3 +63,12 @@ Source: [SPEC-0002 § Later](../specs/0002-calculator-shell-and-brew-day-ergonom
 | Manual light/dark theme switch | M1 follows the operating system; a switch is a stored preference |
 | Brew-day "big number" mode: only the primary result, very large | |
 | Target ranges on a result scale, and a scale colored like the beer | Need style data; belong with the recipe designer |
+| The edge swipe on iOS, as a second way back | Needs `unsafe` code and `objc2`, and a check by hand ([PLAN-0004](../plans/completed/0004-calculator-shell.md#edge-swipe)) |
+
+## From PLAN-0004
+
+Source: [PLAN-0004 § Retro](../plans/completed/0004-calculator-shell.md#retro-on-completion).
+
+| Idea | Notes |
+|---|---|
+| List the libraries that Gradle adds to the APK on the About screen | **Required before the first APK goes to anyone else** (SPEC-0002 R-5). A step in the Android build, as part of the release work |

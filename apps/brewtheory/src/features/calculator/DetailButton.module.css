@@ -3,7 +3,7 @@
 }
 
 /* The same height at which the plate gets smaller (Plate.module.css). */
-@container (height < 30rem) {
+@container (height < 39rem) {
   .words:not(:only-child) {
     display: none;
   }

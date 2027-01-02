@@ -105,6 +105,23 @@ test("on a phone, the primary result is in view at once and stays while typing (
   }
 });
 
+test("the primary result stays in view above any keyboard (SPEC-0002 R-26)", async ({ page }) => {
+  await page.setViewportSize({ width: 411, height: 923 });
+  await page.goto("/calculators/reference_a");
+  await expect(result(page, "Test temperature")).toContainText("Enter gravity");
+  // What keyboards leave of phones from small to large. A Pixel 9's leaves 576 px, where the plate once neither shrank nor stuck.
+  for (const height of [333, 436, 500, 576, 620, 660]) {
+    await page.evaluate((left) => {
+      document.documentElement.style.setProperty("--viewport-height", `${String(left)}px`);
+    }, height);
+    await field(page, "Volume").focus();
+    await field(page, "Gravity").focus();
+    await expect(page.locator("[data-sticks]"), `with ${String(height)} px`).toHaveCount(1);
+    await expect(result(page, "Test temperature")).toBeInViewport({ ratio: 1 });
+    await expect(field(page, "Gravity")).toBeInViewport({ ratio: 0.9 });
+  }
+});
+
 test("on desktop, the inputs are on the left of the results", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/calculators/reference_a");

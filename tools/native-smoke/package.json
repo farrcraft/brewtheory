@@ -1,0 +1,19 @@
+{
+  "name": "@brewtheory/native-smoke",
+  "private": true,
+  "version": "0.0.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "The native smoke test of the mobile workflow (SPEC-0002 AC-34): Appium on the Android emulator and the iOS simulator",
+  "scripts": {
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "appium": "4.2.0",
+    "appium-uiautomator2-driver": "10.13.3",
+    "appium-xcuitest-driver": "13.17.3",
+    "typescript": "6.0.3"
+  }
+}
