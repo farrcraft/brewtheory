@@ -6,6 +6,7 @@ Process: [lifecycle.md § Specs](../process/lifecycle.md#specs-the-what) · Temp
 |---|---|---|---|
 | [SPEC-0001](0001-units-scales-and-preferences.md) | Units, scales, and unit preferences | M1 | implemented |
 | [SPEC-0002](0002-calculator-shell-and-brew-day-ergonomics.md) | Calculator shell and brew-day ergonomics | M1 | implemented |
+| [SPEC-0003](0003-unit-conversion-calculators.md) | Unit conversion calculators | M1 | draft |
 
 ## Candidate specs (from the [feature catalog](../inventory/README.md#consolidated-feature-catalog))
 
