@@ -239,19 +239,22 @@ Each calculator's input is stored as SPEC-0002 R-33 says. Nothing else is stored
 formulas come from the core with the rest of each calculator's definition (SPEC-0002 R-31).
 
 ## Open questions
-Each needs the owner before acceptance. The draft is written for the recommended answer.
+All answered by the owner on 2027-01-02, as recommended.
 
-- [ ] **Q1: Seven calculators, or five?** The M1 cut lists volume and mass once each. SPEC-0001 R-2 gives each of them two size
+- [x] **Q1: Seven calculators, or five?** The M1 cut lists volume and mass once each. SPEC-0001 R-2 gives each of them two size
       classes, with their own units and preferences. **Recommended: seven.** It follows the accepted rules, each screen stays
       short, and each scale can suit its values. The cost is that no screen converts 1 lb to grams (Later). With one "Volume"
       and one "Weight", every unit would be on one screen. But that needs a change to SPEC-0001, no scale would suit both hops and
       grain, and fixed precision would show 1 mL as 0.00 gal.
-- [ ] **Q2: Results that follow the input's unit.** R-4 to R-7 mean that the input's unit decides the results, and that a result has
-      no unit switch. SPEC-0001 R-18 asks for a switch on every output, so accepting this also accepts an exception there, to be
-      added to its text. **Recommended: as drafted.** The alternative is a fixed list, with every unit always shown. It needs no
+      **Answer:** seven.
+- [x] **Q2: Results that follow the input's unit.** R-4 to R-7 mean that the input's unit decides the results, and that a result has
+      no unit switch. SPEC-0001 R-18 asks for a switch on every output, so this needs an exception there. **Recommended: as drafted.** The alternative is a fixed list, with every unit always shown. It needs no
       exception, but one result would always repeat the input, and for many brewers it would be the large one.
-- [ ] **Q3: Scale ends.** Are the ends in the [table](#results-and-scales) right for how you brew? They are judgments, not
+      **Answer:** as drafted. SPEC-0001 R-18 now has the exception.
+- [x] **Q3: Scale ends.** Are the ends in the [table](#results-and-scales) right for how you brew? They are judgments, not
       sourced values. The ones to look at are batch volume (60 L / 16 gal) and color, where roasted malts are off the scale.
+      **Answer:** as drafted.
 
 ## Changelog
 - 2027-01-02: created (draft)
+- 2027-01-02: recorded the owner's answers to Q1 to Q3, as recommended
